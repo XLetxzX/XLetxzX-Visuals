@@ -133,13 +133,18 @@ subprojects { p ->
             mappings loom.officialMojangMappings()
             modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
             modImplementation "net.fabricmc.fabric-api:fabric-api:${t[0]}"
-            // newer MixinExtras inside the jar (Fabric picks the newest one): 0.5.4 from Fabric Loader 0.19.3
-            // crashes with mods like Not Enough Animations 1.12.8 ("ArrayList cannot be cast to AnnotationNode")
-            include "io.github.llamalad7:mixinextras-fabric:0.5.5"
+            // No own MixinExtras copy (ratscanner showed "obfuscated" because of it). The mod uses the MixinExtras
+            // the loader brings (since 0.15.0). The old crash with MixinExtras 0.5.4 came from @Redirect - never use
+            // @Redirect, then older loaders work too (fabric.mod.json: fabricloader >= 0.15.0).
         } else {
             implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
             implementation "net.fabricmc.fabric-api:fabric-api:${t[0]}"
         }
+    }
+
+    // test runs with another Java (e.g. old Fabric Loaders on Java 21): gradlew :1.21.4:runClient -PrunJava=<path to java.exe>
+    if (project.hasProperty('runJava')) {
+        tasks.withType(JavaExec).configureEach { javaLauncher.unset(); executable = project.property('runJava') }
     }
 
     def ppDir = layout.buildDirectory.dir('pp')
