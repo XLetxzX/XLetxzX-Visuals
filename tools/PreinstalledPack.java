@@ -14,16 +14,15 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Builds src/res/xletxzx_pre/preinstalled.bin from a folder of item folders (one zip per texture set).
+ * Builds src/res/xletxzx_pre/preinstalled.zip (a normal zip: names.txt, files.txt, f/*.png) from a folder of item folders (one zip per texture set).
  * Only assets/minecraft/textures/** (.png, .png.mcmeta) is taken. PNGs are made smaller WITHOUT changing a pixel
  * (palette PNG when there are at most 256 colours, else re-encoded; the smallest exact one wins), and every
  * identical file is stored only once.
- * Run: java tools/PreinstalledPack.java <source folder> <out file>
- * Format (DataOutputStream): "XPRE1", names.txt (UTF), blob count, blobs (int length + bytes),
- * file count, files (UTF "pNNN/textures/..." , int blob).
+ * Run: java tools/PreinstalledPack.java <source folder> src/res/xletxzx_pre/preinstalled.zip
  */
 public class PreinstalledPack {
     public static void main(String[] a) throws Exception {
+        if (a[0].equals("--from-bin")) { fromBin(Paths.get(a[1]), Paths.get(a[2])); return; }
         Path src = Paths.get(a[0]), out = Paths.get(a[1]);
         List<byte[]> blobs = new ArrayList<>();
         Map<String, Integer> byHash = new HashMap<>();
@@ -70,19 +69,85 @@ public class PreinstalledPack {
                 i++;
             }
         }
-        Files.createDirectories(out.getParent());
-        long after = 0;
-        try (DataOutputStream d = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(out)))) {
-            d.writeBytes("XPRE1");
-            byte[] nm = names.toString().getBytes(StandardCharsets.UTF_8);
-            d.writeInt(nm.length); d.write(nm);
-            d.writeInt(blobs.size());
-            for (byte[] b : blobs) { d.writeInt(b.length); d.write(b); after += b.length; }
-            d.writeInt(paths.size());
-            for (int j = 0; j < paths.size(); j++) { d.writeUTF(paths.get(j)); d.writeInt(refs.get(j)); }
+        List<String> exts = new ArrayList<>();
+        for (int j = 0; j < blobs.size(); j++) exts.add(null);
+        for (int j = 0; j < paths.size(); j++) if (exts.get(refs.get(j)) == null) exts.set(refs.get(j), paths.get(j).endsWith(".mcmeta") ? ".mcmeta" : ".png");
+        long after = write(out, names.toString(), blobs, exts, paths, refs);
+        System.out.println(i + " sets, " + paths.size() + " files, " + blobs.size() + " unique; textures " + before / 1024 + " KB -> " + after / 1024 + " KB");
+    }
+
+    /**
+     * Plain, readable layout (no own file format): out/names.txt, out/files.txt ("pNNN/textures/...<TAB>f/NNNNN.png"),
+     * out/f/NNNNN.png|.mcmeta = normal PNG / mcmeta files. The first line of files.txt is a hash of everything, so the
+     * game unpacks again only when something changed.
+     */
+    static long write(Path zipFile, String names, List<byte[]> blobs, List<String> exts, List<String> paths, List<Integer> refs) throws Exception {
+        Path out = Files.createTempDirectory("xpre");
+        long n = writeDir(out, names, blobs, exts, paths, refs);
+        Files.deleteIfExists(zipFile);
+        Files.createDirectories(zipFile.toAbsolutePath().getParent());
+        try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(zipFile));
+             java.util.stream.Stream<Path> s = Files.walk(out)) {
+            z.setLevel(9);
+            for (Path p : (Iterable<Path>) s.filter(Files::isRegularFile).sorted()::iterator) {
+                z.putNextEntry(new ZipEntry(out.relativize(p).toString().replace('\\', '/')));
+                Files.copy(p, z);
+                z.closeEntry();
+            }
         }
-        System.out.println(i + " sets, " + paths.size() + " files, " + blobs.size() + " unique; textures " + before / 1024 + " KB -> " + after / 1024
-            + " KB; file " + Files.size(out) / 1024 + " KB");
+        System.out.println("zip " + Files.size(zipFile) / 1024 + " KB");
+        return n;
+    }
+
+    static long writeDir(Path out, String names, List<byte[]> blobs, List<String> exts, List<String> paths, List<Integer> refs) throws Exception {
+        if (Files.exists(out)) try (java.util.stream.Stream<Path> s = Files.walk(out)) {
+            for (Path p : (Iterable<Path>) s.sorted(Comparator.reverseOrder())::iterator) Files.delete(p);
+        }
+        Files.createDirectories(out.resolve("f"));
+        MessageDigest all = MessageDigest.getInstance("SHA-1");
+        long size = 0;
+        List<String> fn = new ArrayList<>();
+        for (int j = 0; j < blobs.size(); j++) {
+            String f = String.format("f/%05d%s", j, exts.get(j) == null ? ".png" : exts.get(j));
+            fn.add(f);
+            Files.write(out.resolve(f), blobs.get(j));
+            all.update(blobs.get(j));
+            size += blobs.get(j).length;
+        }
+        StringBuilder idx = new StringBuilder();
+        for (int j = 0; j < paths.size(); j++) idx.append(paths.get(j)).append('\t').append(fn.get(refs.get(j))).append('\n');
+        all.update(names.getBytes(StandardCharsets.UTF_8));
+        all.update(idx.toString().getBytes(StandardCharsets.UTF_8));
+        Files.writeString(out.resolve("names.txt"), names, StandardCharsets.UTF_8);
+        Files.writeString(out.resolve("files.txt"), "#" + HexFormat.of().formatHex(all.digest()) + "\n" + idx, StandardCharsets.UTF_8);
+        return size;
+    }
+
+    /** One-time: turns an old preinstalled.bin ("XPRE1") into the plain layout. java PreinstalledPack.java --from-bin <bin> <out zip> */
+    static void fromBin(Path bin, Path out) throws Exception {
+        try (DataInputStream d = new DataInputStream(new BufferedInputStream(Files.newInputStream(bin)))) {
+            byte[] magic = new byte[5];
+            d.readFully(magic);
+            if (!"XPRE1".equals(new String(magic, StandardCharsets.US_ASCII))) throw new IOException("bad bin");
+            byte[] nm = new byte[d.readInt()];
+            d.readFully(nm);
+            List<byte[]> blobs = new ArrayList<>();
+            int bc = d.readInt();
+            for (int j = 0; j < bc; j++) { byte[] b = new byte[d.readInt()]; d.readFully(b); blobs.add(b); }
+            List<String> paths = new ArrayList<>();
+            List<Integer> refs = new ArrayList<>();
+            List<String> exts = new ArrayList<>();
+            for (int j = 0; j < bc; j++) exts.add(null);
+            int n = d.readInt();
+            for (int j = 0; j < n; j++) {
+                String p = d.readUTF();
+                int r = d.readInt();
+                paths.add(p); refs.add(r);
+                if (exts.get(r) == null) exts.set(r, p.endsWith(".mcmeta") ? ".mcmeta" : ".png");
+            }
+            long size = write(out, new String(nm, StandardCharsets.UTF_8), blobs, exts, paths, refs);
+            System.out.println(n + " files, " + bc + " unique, " + size / 1024 + " KB");
+        }
     }
 
     static String hash(byte[] b) throws Exception { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(b)); }
