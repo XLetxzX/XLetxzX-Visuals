@@ -179,6 +179,8 @@ public class MenuScreen extends Screen {
         String label;
         boolean selected;
         String emoji;    // own emoji in front of the text (tiles of the start page)
+        net.minecraft.world.item.ItemStack icon;   // old GUI: item icon on a start page tile
+        boolean gold;    // animated gold button ("Customize this menu")
     }
 
     private static final java.util.Set<String> startupMods = new java.util.HashSet<>();
@@ -860,12 +862,12 @@ public class MenuScreen extends Screen {
         } else glass(ctx, b.x, b.y, b.w, b.h, b.h > 18 ? 6 : 5, hov ? gFill(true) : gFill(false), glassLine(hov, acc));
         String[] il = b.kind == 4 ? new String[]{null, b.label} : de.xletxzx.visuals.Icons.forLabel(b.label);
         String lab = il[0] == null ? b.label : il[1];
-        int iw = b.kind == 4 ? 23 : il[0] != null ? 11 : 0;
+        int iw = b.kind == 4 ? DC_IW : il[0] != null ? 11 : 0;
         float v = slide(b, hov);
         int fw = Math.round(v * b.w);   // a light fill slides in from the left, the text moves with it
         if (fw > 2) de.xletxzx.visuals.XTitleScreen.round(ctx, b.x, b.y, fw, b.h, crn(b.h > 18 ? 6 : 5), b.kind == 1 ? 0x40FFFFFF : 0x1CFFFFFF, false);
         int tx = b.x + (b.w - iw - tw(lab)) / 2 + Math.round(v * Math.max(0, Math.min(slideMax(), (b.w - iw - tw(lab)) / 2 - 2)));
-        if (b.kind == 4) drawDiscordIcon(ctx, tx, b.y + (b.h - 15) / 2);
+        if (b.kind == 4) drawDiscordIcon(ctx, tx, b.y + (b.h - DC_H) / 2);
         else if (il[0] != null) de.xletxzx.visuals.Icons.draw(ctx, il[0], tx, b.y + (b.h - 7) / 2, text);
         ctx.drawString(font, lit(lab), tx + iw, b.y + (b.h - 8) / 2, tc(text), false);
     }
@@ -930,13 +932,7 @@ public class MenuScreen extends Screen {
             de.xletxzx.visuals.XTitleScreen.round(ctx, A[0] + 8, A[1] + 5, 5, 4, 2, (glow << 24) | 0x3DDC84, false);
             ctx.drawString(font, lit(s), A[0] + 18, A[1] + 3, tc(0xFFE6E8F0), false);
         }
-
-        // one quiet line at the bottom, right of the Discord button
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime xmas = LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
-        if (now.isAfter(xmas)) xmas = xmas.plusYears(1);
-        Duration d = Duration.between(now, xmas);
-        ctx.drawString(font, lit("v" + VERSION + "  ·  Christmas in " + d.toDays() + "d " + d.toHoursPart() + "h"), dcRight + 10, H - 16, tc(0xB0FFFFFF), false);
+        // (version + Christmas countdown are on the Settings page now)
     }
 
     /** Area of the start page the current tour step points at (window coordinates). */
@@ -1399,9 +1395,32 @@ public class MenuScreen extends Screen {
         add(13, W - 100, 5, 20, 18, "Changelog", page == CHANGELOG, () -> { page = CHANGELOG; rebuildWidgets(); });
         add(14, W - 76, 5, 20, 18, "Look & backgrounds", page == DESIGN, () -> { page = DESIGN; rebuildWidgets(); });
         add(6, W - 52, 5, 20, 18, "Texture packs", page == IMPORT, () -> { page = IMPORT; rebuildWidgets(); });
-        add(8, W - 28, 5, 20, 18, "Settings", page == SETTINGS, () -> { page = SETTINGS; rebuildWidgets(); });
+        add(8, W - 28, 5, 20, 18, "Settings", page == SETTINGS && !setLook, () -> { page = SETTINGS; setLook = false; rebuildWidgets(); });
 
-        if (page == HOME) {
+        if (page == HOME && Config.get().oldGui) {
+            // the old start page (before 12.12.): three buttons in the middle, 2 x 3 item tiles on the right
+            int img = (W - 176) / 3;
+            int regionStart = 20 + img + 20;
+            int regionEnd = W - 176 - 10;
+            int bx = (regionStart + regionEnd) / 2 - 95;
+            int gy = H < 300 ? 25 : 28;
+            int bh = H < 300 ? 20 : 22;
+            int by = Math.max(80, H / 2 - 10 - (H < 300 ? 28 : 0));
+            add(1, bx, by, 190, bh, "Continue", false, this::onClose);
+            add(0, bx, by + gy, 190, bh, "TXT textures", false, () -> { page = PACKS; rebuildWidgets(); });
+            add(0, bx, by + gy * 2, 190, bh, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); });
+            int tx = W - 168, ty = 44, tw = 78, th = 40, tg = 4;
+            String[] names = {"Extras|" + Core.num("hudOn") + " HUD on", "TXT|" + Core.num("mixChanged") + " changed", "Settings|FPS & keys", "Look|Themes", "Changelog|What's new", "Tuto|How it works"};
+            net.minecraft.world.item.Item[] items = {net.minecraft.world.item.Items.NETHER_STAR, net.minecraft.world.item.Items.END_CRYSTAL, net.minecraft.world.item.Items.COMPARATOR,
+                    net.minecraft.world.item.Items.PAINTING, net.minecraft.world.item.Items.WRITABLE_BOOK, net.minecraft.world.item.Items.COMPASS};
+            int[] pages = {EXTRAS, PACKS, SETTINGS, DESIGN, CHANGELOG, -1};
+            for (int i = 0; i < names.length; i++) {
+                final int pg = pages[i];
+                add(10, tx + (i % 2) * (tw + tg), ty + (i / 2) * (th + tg), tw, th, names[i], false, () -> {
+                    if (pg < 0) startTour(); else { page = pg; if (pg == SETTINGS) setLook = false; if (pg == EXTRAS) Core.call("extrasHome"); rebuildWidgets(); }
+                }).icon = new net.minecraft.world.item.ItemStack(items[i]);
+            }
+        } else if (page == HOME) {
             int[] L = homeL();
             int bx = L[0] - L[1] / 2, by = L[6];
             add(1, bx, by, L[1], 22, "Continue", false, this::onClose).glass = true;
@@ -1415,17 +1434,19 @@ public class MenuScreen extends Screen {
             for (int i = 0; i < names.length; i++) {
                 final int pg = pages[i];
                 add(10, T[0], T[1] + i * (T[3] + T[4]), T[2], T[3], names[i], false, () -> {
-                    if (pg < 0) startTour(); else { page = pg; if (pg == EXTRAS) Core.call("extrasHome"); rebuildWidgets(); }
+                    if (pg < 0) startTour(); else { page = pg; if (pg == SETTINGS) setLook = false; if (pg == EXTRAS) Core.call("extrasHome"); rebuildWidgets(); }
                 }).emoji = icons[i];
             }
         } else if (page == DESIGN) {
             add(0, 20, 36, 60, 16, "< Back", false, () -> { page = HOME; rebuildWidgets(); });
+        } else if (page == SETTINGS && setLook) {
+            // "Customize this menu" (gold button on the start page): only the colours + background, nothing of the Settings
+            add(0, 20, 36, 60, 16, "< Back", false, () -> { page = HOME; setLook = false; rebuildWidgets(); });
         } else if (page == SETTINGS) {
             int bw = 170;
-            // right side: performance, or the colours and the background of the menu
-            int sx = SET_X, sw1 = Math.max(tw("Performance") + 16, 80), sw2 = tw("Colours & background") + 16;
-            add(5, sx, 37, sw1, 16, "Performance", !setLook, () -> { setLook = false; rebuildWidgets(); });
-            add(5, sx + sw1 + 4, 37, sw2, 16, "Colours & background", setLook, () -> { setLook = true; rebuildWidgets(); });
+            // right side: performance
+            int sx = SET_X, sw1 = Math.max(tw("Performance") + 16, 80);
+            add(5, sx, 37, sw1, 16, "Performance", true, () -> {});
             // menu width (60 - 130 %), right next to the title
             // menu width (60 - 130 %): drag bar right next to the title, drawn in render (winBar)
             int hb = (bw - 4) / 2;
@@ -1448,7 +1469,11 @@ public class MenuScreen extends Screen {
             add(2, 20, 139, bw, 18, "Title screen: " + (ct ? "XLetxzX" : "Minecraft"), ct, () -> { Core.call("setCleanTitle", !ct); rebuildWidgets(); });
             add(0, 20, 160, bw, 18, "Protection  >", false, () -> { page = PRIVACY; rebuildWidgets(); });
             add(0, 20, 181, bw, 18, "Restore video settings", false, () -> applyFps(-1));
-            add(2, 20, 202, bw, 18, listenKey ? "Press a key..." : "Menu key: " + XLetxzXVisualsMenu.keyName(), listenKey, () -> { listenKey = !listenKey; rebuildWidgets(); });
+            add(2, 20, 202, hb, 18, listenKey ? "Press a key..." : "Menu key: " + XLetxzXVisualsMenu.keyName(), listenKey, () -> { listenKey = !listenKey; rebuildWidgets(); });
+            add(2, 20 + hb + 4, 202, bw - hb - 4, 18, "Old GUI: " + (c.oldGui ? "ON" : "OFF"), c.oldGui, () -> {
+                c.oldGui = !c.oldGui;
+                Config.save(); rebuildWidgets();
+            });
             Object cur = Core.call("language");
             for (int i = 0; i < LANG_CODES.length; i++) {
                 final String code = LANG_CODES[i];
@@ -1604,10 +1629,16 @@ public class MenuScreen extends Screen {
         }
         // help on Discord: bottom left
         String dcLabel = "Join Discord for help";
-        int dcW = tw(dcLabel) + 23 + 14;
+        int dcW = tw(dcLabel) + DC_IW + 14;
         dcRight = 6 + dcW;
         add(4, 6, H - 20, dcW, 16, dcLabel, false, () -> de.xletxzx.visuals.V.confirmLink(this, DISCORD_URL)).glass = true;
         add(0, W - 66, H - 20, 60, 16, "Close", false, this::onClose).glass = true;
+        // start page: long gold "Customize this menu" right next to the Discord button -> colours + background
+        if (page == HOME) {
+            String cl = "Customize this menu";
+            int cw = Math.max(goldTextW(Core.tr(cl)) + 16 + 40, 190);
+            add(0, dcRight + 6, H - 20, cw, 16, cl, false, () -> { page = SETTINGS; setLook = true; rebuildWidgets(); }).gold = true;
+        }
     }
 
     @Override
@@ -1695,6 +1726,8 @@ public class MenuScreen extends Screen {
             if (hov) ctx.fill(b.x, b.y, b.x + b.w, b.y + b.h, 0x22FFFFFF);
             return;
         }
+        if (b.gold) { drawGoldBtn(ctx, b, hov); return; }
+        if (b.kind == 10 && b.icon != null) { drawOldTile(ctx, b, hov, acc); return; }
         if (b.glass) { drawGlass(ctx, b, hov, acc); return; }
         if (b.kind == 10) { drawTile(ctx, b, hov, acc); return; }
         if (b.kind == 12) { drawToggleRow(ctx, b, hov, acc); return; }
@@ -1766,9 +1799,9 @@ public class MenuScreen extends Screen {
         if (d3 && hov) b.y -= 2;
         int tx = b.x + (b.w - tw) / 2 + sl;
         if (b.kind == 4) {
-            int ix = b.x + (b.w - (23 + tw)) / 2 + sl;
-            drawDiscordIcon(ctx, ix, b.y + (b.h - 15) / 2);
-            tx = ix + 23;
+            int ix = b.x + (b.w - (DC_IW + tw)) / 2 + sl;
+            drawDiscordIcon(ctx, ix, b.y + (b.h - DC_H) / 2);
+            tx = ix + DC_IW;
         } else if (il[0] != null && b.h >= 9) {   // pixel symbol (arrow, check, cross ...) in front of the text
             int gap = lab.isEmpty() ? 0 : 4;
             int ix = b.x + (b.w - (7 + gap + tw)) / 2 + sl;
@@ -1803,6 +1836,61 @@ public class MenuScreen extends Screen {
         if (font.width(t) <= maxW) return t;
         while (t.length() > 1 && font.width(t + "..") > maxW) t = t.substring(0, t.length() - 1);
         return t + "..";
+    }
+
+    /** Gold button: the gold flows all the time (dark - light - dark) with a soft shine running over it, text in the middle. */
+    private void drawGoldBtn(GuiGraphics ctx, Btn b, boolean hov) {
+        long now = System.currentTimeMillis();
+        int r = 3;   // round corners
+        for (int i = 0; i < b.w; i++) {
+            double ph = (i / (double) b.w) * Math.PI * 2 - now / 700.0;
+            float f = (float) (0.5 + 0.5 * Math.sin(ph));
+            if (hov) f = 0.35f + f * 0.65f;   // a bit lighter under the mouse
+            int c = lerpCol(0xFFB8860B, 0xFFFFE27A, f);
+            int e = Math.min(i, b.w - 1 - i), cut = e >= r ? 0 : r - (int) Math.round(Math.sqrt(r * r - (r - e - 0.5) * (r - e - 0.5)));
+            ctx.fill(b.x + i, b.y + cut, b.x + i + 1, b.y + b.h - cut, c);
+        }
+        float sp = ((now % 2600L) / 2600f) * (b.w + 40) - 20;
+        for (int i = 0; i < b.w; i++) {
+            float d = Math.abs(i - sp);
+            if (d >= 8) continue;
+            int a = (int) (80 * (1 - d / 8f));
+            int e = Math.min(i, b.w - 1 - i), cut = e >= r ? 0 : r - (int) Math.round(Math.sqrt(r * r - (r - e - 0.5) * (r - e - 0.5)));
+            ctx.fill(b.x + i, b.y + cut, b.x + i + 1, b.y + b.h - cut, (a << 24) | 0xFFFFFF);
+        }
+        ctx.fill(b.x + r, b.y, b.x + b.w - r, b.y + 1, 0x66FFFFFF);
+        ctx.fill(b.x + r, b.y + b.h - 1, b.x + b.w - r, b.y + b.h, 0x55000000);
+        // sparkles emoji in front, gold that pulses (deep gold <-> warm amber) and twinkles a little, then the wide text
+        String s = Core.tr(b.label);
+        int sw = goldTextW(s), es = 11, gap = 5;
+        int x0 = b.x + (b.w - (es + gap + sw)) / 2;
+        float pulse = (float) (0.5 + 0.5 * Math.sin(now / 420.0));
+        float es2 = es + pulse * 1.4f;
+        de.xletxzx.visuals.Emoji.draw(ctx, "i_sparkles", x0 + (es - es2) / 2f, b.y + (b.h - es2) / 2f, es2, lerpCol(0xFF6A4000, 0xFFB86E00, pulse));
+        int tx = x0 + es + gap, ty = b.y + (b.h - 8) / 2;
+        for (int i = 0; i < s.length(); i++) {
+            String ch = String.valueOf(s.charAt(i));
+            ctx.drawString(font, Component.literal(ch), tx, ty, 0xFF3A2600, false);
+            tx += font.width(ch) + GOLD_SPACING;
+        }
+    }
+
+    private static final int GOLD_SPACING = 2;   // extra space between the letters: the gold text is drawn wide
+
+    private int goldTextW(String s) { return font.width(s) + Math.max(0, s.length() - 1) * GOLD_SPACING; }
+
+    /** Old GUI start page tile: item icon top right, title and a short line below, accent strip on hover. */
+    private void drawOldTile(GuiGraphics ctx, Btn b, boolean hov, int acc) {
+        box(ctx, b.x, b.y, b.w, b.h, hov ? (acc & 0x00FFFFFF) | 0xCC000000 : 0xFF262A3B, hov ? 0xF01C2030 : 0xE6141722, true);
+        if (hov) ctx.fill(b.x + 1, b.y + 4, b.x + 3, b.y + b.h - 4, acc);
+        boolean icon = !b.icon.isEmpty();
+        if (icon) ctx.renderItem(b.icon, b.x + b.w - 20, b.y + 5);
+        String[] parts = b.label.split("\\|", 2);
+        int textW = b.w - 14 - (icon ? 20 : 0);
+        boolean two = parts.length > 1;
+        int ty = two ? b.y + (b.h - 20) / 2 : b.y + (b.h - 8) / 2;
+        ctx.drawString(font, Component.literal(fitText(parts[0], textW)), b.x + 8, ty, 0xFFFFFFFF, false);
+        if (two) ctx.drawString(font, Component.literal(fitText(parts[1], b.w - 14)), b.x + 8, ty + 12, hov ? 0xFFB8BACB : 0xFF8487A3, false);
     }
 
     /** Row of the list on the start page: icon, name, short info on the right. */
@@ -1842,8 +1930,11 @@ public class MenuScreen extends Screen {
     /** Small pixel-art Discord face. */
     private static final Identifier DISCORD = Identifier.fromNamespaceAndPath("xletxzx", "discord.png");
 
+    private static final int DC_H = 11, DC_IW = 15;   // small Discord emoji; DC_IW = emoji + gap before the text
+
+    /** The own Discord emoji (blue rounded square with the white face, see tools/EmojiSheet). */
     private void drawDiscordIcon(GuiGraphics ctx, int x, int y) {
-        ctx.blit(RenderPipelines.GUI_TEXTURED, DISCORD, x, y, 0f, 0f, 20, 15, 40, 30, 40, 30);
+        de.xletxzx.visuals.Emoji.draw(ctx, "discord", x, y, DC_H);
     }
 
     private void drawImportIcon(GuiGraphics ctx, Btn b, boolean hov, int acc) {
@@ -3928,13 +4019,18 @@ public class MenuScreen extends Screen {
         bgA = 1f;
 
         // header: no bar, no line, no name - only a soft shade behind the tabs
-        ctx.fillGradient(0, 0, W, 34, shade, 0x00000000);
+        final boolean oldGui = Config.get().oldGui;
+        if (oldGui) {
+            // old GUI: calm solid bar with a thin accent line
+            ctx.fill(0, 0, W, 28, ao(0xE60B0B14));
+            ctx.fill(0, 28, W, 29, (acc & 0x00FFFFFF) | 0xAA000000);
+        } else ctx.fillGradient(0, 0, W, 34, shade, 0x00000000);
         boolean owner = Core.bool("isOwner");
         int onl = owner ? Core.num("onlineCount") : -1;
         // top left on every page: only "N modules" (click = everything that is on)
         String ms = modules().size() + " " + Core.tr("modules");
         int[] mr = {10, 6, 8 + 5 + 5 + font.width(ms) + 8, 16};
-        int[] or = owner && page == HOME ? activeRect(activeText(onl)) : null;   // "N active" on the start page (owner only)
+        int[] or = owner && page == HOME && !oldGui ? activeRect(activeText(onl)) : null;   // "N active" on the start page (owner only)
         boolean hovM = tourStep < 0 && inRect(mouseX, mouseY, mr[0], mr[1], mr[2], mr[3]);
         boolean hovO = or != null && tourStep < 0 && inRect(mouseX, mouseY, or[0], or[1], or[2], or[3]);
         boolean hovA = hovO;
@@ -3958,10 +4054,14 @@ public class MenuScreen extends Screen {
         if (tipOpen) { designClick = false; rawMx = rawMy = mouseX = mouseY = -9999; }
 
         // bottom: the same soft shade
-        ctx.fillGradient(0, H - 34, W, H, 0x00000000, shade);
+        if (oldGui) {
+            ctx.fill(0, H - 24, W, H, ao(0xE60B0B14));
+            ctx.fill(0, H - 24, W, H - 23, 0x1FFFFFFF);
+        } else ctx.fillGradient(0, H - 34, W, H, 0x00000000, shade);
         if (page == HOME) {
             int img = (W - 176) / 3;
             int boxH = (int) ((H - 90) * 0.8f), top = 28 + (H - 52 - boxH - 16) / 2;   // your player: a bit smaller, in the middle of the height
+            if (oldGui) { boxH = H - 90; top = 40; }
             Minecraft mc = Minecraft.getInstance();
             String who = "XLetxzX";
             if (mc.player != null) {
@@ -4029,16 +4129,44 @@ public class MenuScreen extends Screen {
                 }
                 try { who = mc.getUser().getName(); } catch (Throwable ignored) {}
             }
-            drawCentered(ctx, who, 20 + img / 2, top + boxH + 8, 0xFFFFFFFF);
-            drawHomeHead(ctx, owner, onl, hovA, acc, t, lmx, lmy);
+            if (oldGui) {
+                ctx.fill(20, top + boxH + 6, 20 + img, top + boxH + 8, acc);
+                drawCentered(ctx, who, 20 + img / 2, top + boxH + 14, 0xFFFFFFFF);
+                int regionStart = 20 + img + 20, regionEnd = W - 176 - 10;
+                int cx = (regionStart + regionEnd) / 2;
+                int gy = H < 300 ? 25 : 28;
+                int by = Math.max(80, H / 2 - 10 - (H < 300 ? 28 : 0));
+                panel(ctx, cx - 115, by - 62, 230, gy * 2 + 22 + 62 + 32, acc);
+                drawCentered(ctx, "XLetxzX Visual´s", cx, by - 50, acc);
+                drawCentered(ctx, "v" + VERSION, cx, by - 38, 0xFF8888AA);
+                java.time.LocalDateTime now = java.time.LocalDateTime.now();
+                java.time.LocalDateTime xmas = java.time.LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
+                if (now.isAfter(xmas)) xmas = xmas.plusYears(1);
+                java.time.Duration d = java.time.Duration.between(now, xmas);
+                drawCentered(ctx, "Christmas in " + d.toDays() + "d " + d.toHoursPart() + "h " + d.toMinutesPart() + "m", cx, by - 24, 0xFFFFD27A);
+            } else {
+                drawCentered(ctx, who, 20 + img / 2, top + boxH + 8, 0xFFFFFFFF);
+                drawHomeHead(ctx, owner, onl, hovA, acc, t, lmx, lmy);
+            }
         } else if (page == DESIGN) {
             ctx.drawString(font, lit("Look"), 90, 40, tc(0xFFFFFFFF), false);
             designPage(ctx, mouseX, mouseY, designClick, t, acc);
+        } else if (page == SETTINGS && setLook) {
+            ctx.drawString(font, lit("Customize this menu"), 90, 40, tc(0xFFFFFFFF), false);
         } else if (page == SETTINGS) {
             ctx.drawString(font, lit("Settings"), 20, 40, tc(0xFFFFFFFF), false);
             winBar(ctx, mouseX, mouseY, acc);
             drawSection(ctx, "GENERAL", 62, 190);
             drawSection(ctx, "LANGUAGES", 226, 190);
+            // version and the Christmas countdown (was at the bottom of the start page)
+            int iy = 240 + ((LANG_CODES.length + 2) / 3) * 22 + 6;
+            if (iy + 10 < H - 26) {
+                LocalDateTime now = LocalDateTime.now();
+                LocalDateTime xmas = LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
+                if (now.isAfter(xmas)) xmas = xmas.plusYears(1);
+                Duration d = Duration.between(now, xmas);
+                ctx.drawString(font, lit("v" + VERSION + "  ·  Christmas in " + d.toDays() + "d " + d.toHoursPart() + "h"), 20, iy, tc(0xB0FFFFFF), false);
+            }
         } else if (page == PRESETS) {
             ctx.drawString(font, lit("Presets"), 90, 40, tc(0xFFFFFFFF), false);
         } else if (page == CREDITS) {
@@ -4075,6 +4203,30 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "! Needs Fabric Loader 0.20.1 or newer now (it brings MixinExtras itself, so the mod has no copy of it and scanners show no \"obfuscated\" hint)",
+                "! Works with older Fabric Loaders again (0.15.0 or newer) - still no MixinExtras copy inside, so scanners still show no \"obfuscated\" hint",
+                "+ Animated Names: only the owner can make one - everyone with the mod sees the owner's animated name (above the head and in the tab list)",
+                "+ Names: \"No box behind your name\" works on 26.2 and 26.3 too",
+                "+ Animated Names: with the style \"Wave\" the letters go up and down exactly like the Lyrics \"Wave\" effect",
+                "+ Online counter: the server reads far less data (stays inside the free limit)",
+                "+ Glow outline: placed respawn anchors, end crystals and every block you pick glow softly in the world (size, strength, pulse; never through walls)",
+                "+ Settings: \"Old GUI\" switches the start page back to the old look (the new look stays the default)",
+                "! TXT: preinstalled textures are sorted A - Z between your own packs, with a new animated gold PREINSTALLED badge",
+                "! TXT: your packs and the preinstalled textures are now mixed up instead of A - Z",
+                "+ Start page: gold \"Customize this menu\" button in the middle of the bottom (opens Colours & background)",
+                "! Version and the Christmas countdown are on the Settings page now",
+                "! Settings: the \"Colours & background\" tab is gone, it opens with \"Customize this menu\" on the start page",
+                "! TXT: the mixed list keeps the same order, nothing moves any more",
+                "! \"Customize this menu\" is longer and sits right next to the Discord button; it shows only the colours + background",
+                "! Discord button: smaller icon, dark blue",
+                "! Discord button: own Discord emoji as icon, colour like before",
+                "+ \"Customize this menu\": wide text and a gold sparkles emoji that pulses",
+                "+ Extras > Names: Animated name - your name in moving colours above your head (F5) and in the tab list (5 styles, colour sets, own colours, speed, bold)",
+                "+ New Extra \"Animated Names\": wave through up to 6 own colours, 12 colour sets, 6 styles, direction, speed, wave length, bold, italic",
+                "! Animated Names use almost no FPS (made only 25 times a second, the same text is reused in between)",
+                "+ Animated Names: the letters go up and down in a wave (0 - 4 pixels)",
+                "! Animated Names work on every version of the mod (1.21.4, 1.21.8, 1.21.11, 26.2, 26.3)",
+                "+ Animated Names: \"Colour style\" and \"Letters up and down\" can each be switched on and off",
                 "+ TXT Preinstalled: 7 new totems, named after their eye colour",
                 "! New players start with the standard settings again (everything off except the basics)",
                 "! Preinstalled textures are now normal PNG files in the mod, so mod scanners can look inside",
@@ -4581,12 +4733,13 @@ public class MenuScreen extends Screen {
         if (tourStep >= 0 && page == HOME && !tipOpen) drawTour(ctx, mouseX, mouseY, designClick, acc);
         if (page == PRIVACY) drawPrivacyPage(ctx, acc);
         if (tipOpen) drawProtectTip(ctx, tipMx, tipMy, tipClick, acc);
-        if (page == SETTINGS) {
+        if (page == SETTINGS && !setLook) {
             for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, 247 + (i / 3) * 22);
         }
         ctx.pose().popMatrix();
         if (page == SETTINGS && setLook) {
-            Core.call("renderLook", ctx, OX + SET_X, OY + 60, W - SET_X - 20, H - 92, (int) rawMx, (int) rawMy, accent());
+            int lw = Math.min(W - 40, 460);
+            Core.call("renderLook", ctx, OX + (W - lw) / 2, OY + 60, lw, H - 92, (int) rawMx, (int) rawMy, accent());
         } else if (page == SETTINGS) {
             Core.call("renderPerf", ctx, OX + SET_X, OY + 60, W - SET_X - 20, H - 92, (int) rawMx, (int) rawMy, accent());
         }

@@ -28,7 +28,8 @@ public class Config {
     public boolean autoScale = true; // the menu finds the best size for every screen + GUI scale by itself
     public boolean tourAuto = true;  // show the tour by itself the first time the menu opens, until it was finished or skipped
     public boolean tutoDone = false; // new longer tutorial: shown once again for everyone
-    public int defVer = 0;           // OwnerDefaults.DEF_VER = the owner's menu look was taken over
+    public boolean oldGui = false;   // Settings: the old start page from before 12.12. (solid bars, item tiles); new look is the default
+    public int defVer = 0;          // OwnerDefaults.DEF_VER = the owner's menu look was taken over
 
     // ---- Settings > Colours & background. Colours: 0 = automatic, else 0xFFrrggbb
     public int panelCol = 0, lineCol = 0, textCol = 0;        // panels + buttons, outlines, text
