@@ -53,11 +53,11 @@ final class SearchPanel {
 
     static void scroll(double amount) { scroll = Math.max(0, Math.min(max, scroll - (int) (amount * 26))); }
 
-    private static String low(String s) { return s.toLowerCase(Locale.ROOT); }
+    private static String lowerCase(CharSequence s) { return s.toString().toLowerCase(Locale.ROOT); }
 
     /** How well a name fits: 0 = starts with it, 1 = a word starts with it, 2 = inside, 3 = only the page fits, -1 = not at all. */
     private static int rank(String name, String sub, String[] words) {
-        String n = low(name), t = low(Tr.t(name)), all = n + " " + t + " " + low(sub) + " " + low(Tr.t(sub));
+        String n = lowerCase(name), t = lowerCase(Tr.t(name)), all = n + " " + t + " " + lowerCase(sub) + " " + lowerCase(Tr.t(sub));
         for (String w : words) if (!all.contains(w)) return -1;
         String w = words[0];
         if (n.startsWith(w) || t.startsWith(w)) return 0;
@@ -85,15 +85,15 @@ final class SearchPanel {
 
     private static void find(String q) {
         hits = new ArrayList<>();
-        String[] words = low(q).trim().split("\\s+");
+        String[] words = lowerCase(q).trim().split("\\s+");
         if (words[0].isEmpty()) return;
 
         // ---- Extras: pages, HUD modules, every switch and slider, other words for them
         Set<String> seen = new HashSet<>();
         for (int p : ExtrasPanel.SIDE_TABS) {
             add(0, pageName(p), "Extras", pageIcon(p), "ex|" + p + "||", words);
-            seen.add(p + low(pageName(p)));
-            if (Tone.can(p)) for (int i = 0; i < Tone.count(p); i++) if (seen.add(p + low(Tone.NAMES[i]))) add(0, Tone.NAMES[i], pageName(p), "#palette", "ex|" + p + "||" + Tone.NAMES[i], words);
+            seen.add(p + lowerCase(pageName(p)));
+            if (Tone.can(p)) for (int i = 0; i < Tone.count(p); i++) if (seen.add(p + lowerCase(Tone.NAMES[i]))) add(0, Tone.NAMES[i], pageName(p), "#palette", "ex|" + p + "||" + Tone.NAMES[i], words);
             if (Ego.can(p)) add(0, Ego.LABEL, pageName(p), "#eye", "ex|" + p + "||" + Ego.LABEL, words);
         }
         for (int i = 0; i < HudRenderer.KEYS.length; i++)
@@ -101,11 +101,11 @@ final class SearchPanel {
                 add(0, HudRenderer.LABELS[i], "HUD Modules", ExtrasPanel.HUD_GLYPH[i], "ex|" + ExtrasPanel.HUD + "|" + HudRenderer.KEYS[i] + "|", words);
         for (Map.Entry<Integer, String[]> e : SearchIndex.OPTIONS.entrySet()) {
             int p = e.getKey();
-            for (String n : e.getValue()) if (seen.add(p + low(n))) add(0, n, pageName(p), pageIcon(p), "ex|" + p + "||" + n, words);
+            for (String n : e.getValue()) if (seen.add(p + lowerCase(n))) add(0, n, pageName(p), pageIcon(p), "ex|" + p + "||" + n, words);
         }
         for (String[] it : ExtrasPanel.ITEMS) {
             int p = Integer.parseInt(it[1]);
-            String n = low(it[0]);
+            String n = lowerCase(it[0]);
             boolean known = false;
             for (String s : seen) if (s.startsWith(p + n)) { known = true; break; }
             if (!known && seen.add(p + n)) add(0, it[0], pageName(p), pageIcon(p), "ex|" + p + "||", words);

@@ -45,8 +45,8 @@ final class LyricsFinder {
     static Result find(String artist, String title, String album, double dur) {
         Result r = new Result();
         List<JsonObject> all = new ArrayList<>();
-        JsonElement e = json("get?artist_name=" + enc(artist) + "&track_name=" + enc(title)
-            + (album.isEmpty() ? "" : "&album_name=" + enc(album)) + (dur > 0 ? "&duration=" + Math.round(dur) : ""), r);
+        JsonElement e = json("get?artist_name=" + urlEncode(artist) + "&track_name=" + urlEncode(title)
+            + (album.isEmpty() ? "" : "&album_name=" + urlEncode(album)) + (dur > 0 ? "&duration=" + Math.round(dur) : ""), r);
         if (e != null && e.isJsonObject()) {
             all.add(e.getAsJsonObject());
             if (exact(all, dur, r)) return r;
@@ -65,12 +65,12 @@ final class LyricsFinder {
         }
         for (List<String> t : tries) {
             if (t.get(1).isBlank()) continue;
-            add(all, json("search?track_name=" + enc(t.get(1)) + (t.get(0).isBlank() ? "" : "&artist_name=" + enc(t.get(0))), r), t.get(0), t.get(1));
+            add(all, json("search?track_name=" + urlEncode(t.get(1)) + (t.get(0).isBlank() ? "" : "&artist_name=" + urlEncode(t.get(0))), r), t.get(0), t.get(1));
             if (exact(all, dur, r)) return r;
         }
         for (List<String> t : new ArrayList<>(tries).subList(tries.size() - 1, tries.size())) {   // free text search
             if (t.get(1).isBlank()) continue;
-            add(all, json("search?q=" + enc((t.get(0) + " " + t.get(1)).trim()), r), t.get(0), t.get(1));
+            add(all, json("search?q=" + urlEncode((t.get(0) + " " + t.get(1)).trim()), r), t.get(0), t.get(1));
             if (exact(all, dur, r)) return r;
         }
         if (r.netError && r.waitSec > 0) return r;   // not searched to the end: again after the break
@@ -220,7 +220,7 @@ final class LyricsFinder {
         return null;
     }
 
-    private static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }
+    private static String urlEncode(CharSequence s) { return URLEncoder.encode(s.toString(), StandardCharsets.UTF_8); }
     private static String str(JsonObject o, String k) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : ""; }
     private static double num(JsonObject o, String k) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsDouble() : 0; }
 }

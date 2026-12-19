@@ -17,8 +17,8 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Textures that come with the mod (totems, pearls, swords ... in many colours). They are only offered in TXT,
- * they are no resource packs: they never show up in the pack list. Inside the jar they are one zip
- * (xletxzx_pre/preinstalled.zip, made by tools/make-preinstalled.ps1); it is unpacked once into the cache folder.
+ * they are no resource packs: they never show up in the pack list. Inside the jar they are normal PNG files in a normal zip
+ * (xletxzx_pre/preinstalled.zip, made by tools/PreinstalledPack.java); they are copied once into the cache folder.
  */
 final class Preinstalled {
     private Preinstalled() {}
@@ -50,7 +50,8 @@ final class Preinstalled {
         java.util.Map.entry("saphir", "Sapphire"), java.util.Map.entry("schatten", "Shadow"), java.util.Map.entry("sonnenuntergang", "Sunset"),
         java.util.Map.entry("smaragd", "Emerald"), java.util.Map.entry("polarlicht", "Aurora"), java.util.Map.entry("goldglanz", "Gold Shine"),
         java.util.Map.entry("neon", "Neon"), java.util.Map.entry("galaxie", "Galaxy"), java.util.Map.entry("gift", "Poison"),
-        java.util.Map.entry("herbst", "Autumn"), java.util.Map.entry("kirschblüte", "Cherry Blossom"), java.util.Map.entry("ozean", "Ocean"));
+        java.util.Map.entry("herbst", "Autumn"), java.util.Map.entry("kirschblüte", "Cherry Blossom"), java.util.Map.entry("ozean", "Ocean"),
+        java.util.Map.entry("augen", "Eyes"));
 
     /** The name to show: German as it is in German, else every German word in English, every word with a capital letter. */
     static String display(String name) {
@@ -74,14 +75,13 @@ final class Preinstalled {
     /** All preinstalled sets (slow the first time: call it off the render thread). Never null. */
     static List<PackManager.Pack> packs() {
         List<PackManager.Pack> out = new ArrayList<>();
-        try (InputStream in = Preinstalled.class.getResourceAsStream("/xletxzx_pre/preinstalled.bin")) {
-            if (in == null) return out;
-            byte[] zip = in.readAllBytes();
-            CRC32 crc = new CRC32();
-            crc.update(zip);
-            String stamp = Long.toHexString(crc.getValue()) + "_" + zip.length;
+        try {
+            String index = res("files.txt");
+            if (index == null) return out;
+            String stamp = index.substring(0, Math.max(0, index.indexOf('\n'))).trim();
             Path root = root(), mark = root.resolve("stamp.txt");
-            if (!Files.exists(mark) || !Files.readString(mark).trim().equals(stamp)) unpack(zip, root, stamp);
+            if (!Files.exists(mark) || !Files.readString(mark).trim().equals(stamp)) unpack(index, root, stamp);
+            synchronized (Preinstalled.class) { zip = null; }   // free the memory
             Path names = root.resolve("names.txt");
             if (!Files.exists(names)) return out;
             for (String line : Files.readAllLines(names, StandardCharsets.UTF_8)) {
@@ -105,7 +105,28 @@ final class Preinstalled {
         return out;
     }
 
-    private static void unpack(byte[] zip, Path root, String stamp) throws Exception {
+    /** The files of xletxzx_pre/preinstalled.zip (a normal zip: names.txt, files.txt, f/*.png), read once. */
+    private static java.util.Map<String, byte[]> zip;
+
+    private static synchronized byte[] bytes(String name) throws java.io.IOException {
+        if (zip == null) {
+            java.util.Map<String, byte[]> m = new java.util.HashMap<>();
+            try (InputStream in = Preinstalled.class.getResourceAsStream("/xletxzx_pre/preinstalled.zip")) {
+                if (in != null) try (ZipInputStream z = new ZipInputStream(in, StandardCharsets.UTF_8)) {
+                    for (ZipEntry e; (e = z.getNextEntry()) != null; ) if (!e.isDirectory()) m.put(e.getName().replace('\\', '/'), z.readAllBytes());
+                }
+            }
+            zip = m;
+        }
+        return zip.get(name);
+    }
+
+    private static String res(String name) throws java.io.IOException {
+        byte[] b = bytes(name);
+        return b == null ? null : new String(b, StandardCharsets.UTF_8);
+    }
+
+    private static void unpack(String index, Path root, String stamp) throws Exception {
         if (Files.exists(root)) {
             try (Stream<Path> s = Files.walk(root)) {
                 for (Path p : (Iterable<Path>) s.sorted(Comparator.reverseOrder())::iterator) Files.deleteIfExists(p);
@@ -113,28 +134,25 @@ final class Preinstalled {
         }
         Files.createDirectories(root);
         Path base = root.toAbsolutePath().normalize();
-        // preinstalled.bin (tools/PreinstalledPack.java): names.txt, every file once, then "pNNN/textures/..." -> file
-        try (java.io.DataInputStream d = new java.io.DataInputStream(new ByteArrayInputStream(zip))) {
-            byte[] magic = new byte[5];
-            d.readFully(magic);
-            if (!"XPRE1".equals(new String(magic, StandardCharsets.US_ASCII))) throw new java.io.IOException("bad preinstalled.bin");
-            byte[] names = new byte[d.readInt()];
-            d.readFully(names);
-            Files.write(base.resolve("names.txt"), names);
-            byte[][] blobs = new byte[d.readInt()][];
-            for (int i = 0; i < blobs.length; i++) { blobs[i] = new byte[d.readInt()]; d.readFully(blobs[i]); }
-            int n = d.readInt();
-            for (int i = 0; i < n; i++) {
-                String p = d.readUTF();
-                int b = d.readInt();
-                int s = p.indexOf('/');
-                if (s < 0 || b < 0 || b >= blobs.length) continue;
-                Path dst = base.resolve(p.substring(0, s) + "/assets/minecraft/" + p.substring(s + 1)).normalize();
-                if (!dst.startsWith(base)) continue;   // never outside the folder
-                Files.createDirectories(dst.getParent());
-                Files.write(dst, blobs[b]);
-            }
+        // preinstalled.zip (tools/PreinstalledPack.java): names.txt, files.txt
+        // ("pNNN/textures/...<TAB>f/NNNNN.png"), f/*.png = normal PNG pictures.
+        byte[] names = bytes("names.txt");
+        if (names != null) Files.write(base.resolve("names.txt"), names);
+        java.util.Map<String, byte[]> seen = new java.util.HashMap<>();
+        for (String line : index.split("\n")) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] p = line.trim().split("\t");
+            if (p.length < 2 || !p[1].matches("f/\\d+\\.(png|mcmeta)")) continue;
+            int s = p[0].indexOf('/');
+            if (s < 0) continue;
+            byte[] b = seen.get(p[1]);
+            if (b == null) { b = bytes(p[1]); if (b == null) continue; seen.put(p[1], b); }
+            Path dst = base.resolve(p[0].substring(0, s) + "/assets/minecraft/" + p[0].substring(s + 1)).normalize();
+            if (!dst.startsWith(base)) continue;   // never outside the folder
+            Files.createDirectories(dst.getParent());
+            Files.write(dst, b);
         }
+        zip = null;   // free the memory
         Files.writeString(root.resolve("stamp.txt"), stamp);
     }
 }

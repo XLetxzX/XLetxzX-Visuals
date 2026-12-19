@@ -920,9 +920,9 @@ public class Config {
             save();
             Waypoints.firstStart();
         }
-        // new players and everyone after this update: the owner's settings once (not Protection / online counter)
+        // Owner jar: the owner's settings on a fresh start. Normal jar: standard settings, who got the owner's back to standard
         if (inst.defVer < OwnerDefaults.DEF_VER) {
-            OwnerDefaults.apply(inst, "main.json", GSON);
+            OwnerDefaults.update(inst, "main.json", GSON, inst.defVer);
             inst.fix();
             inst.defVer = OwnerDefaults.DEF_VER;
             save();
