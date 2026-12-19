@@ -23,6 +23,10 @@ public abstract class TabIconMixin {
             // Nick: your own line in the tab list shows your nick too
             de.xletxzx.visuals.Config.Nick n = de.xletxzx.visuals.Config.get().nick;
             if (self && n != null && n.on && n.name != null && !n.name.isBlank()) name = Component.literal(n.name);
+            // animated name: your own line in moving colours too
+            // (yourself: Owner jar only; the owner seen by others with the mod: the owner's settings)
+            de.xletxzx.visuals.Config.Names nm = de.xletxzx.visuals.NameAnim.forPlayer(info.getProfile().name(), self);
+            if (nm != null && nm.animTab) name = de.xletxzx.visuals.NameAnim.apply(name, info.getProfile().name(), nm);
             boolean icon = de.xletxzx.visuals.Config.get().privacy.icons && (self || OnlineCounter.isModUser(info.getProfile().name()));
             if (icon) cir.setReturnValue(OnlineCounter.withTabIcon(name, OnlineCounter.isOwnerName(info.getProfile().name())));
             else if (name != cir.getReturnValue()) cir.setReturnValue(name);

@@ -1,4 +1,4 @@
-//#file MC >= 1.21.9
+//#file MC >= 1.21.9 && MC < 26.1
 package de.xletxzx.visuals.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;

@@ -52,11 +52,18 @@ public abstract class SelfStateMixin {
             // Names: your own (real) name above your head in F5. The nick above wins when it is on.
             Config.Names nm = Config.get().names;
             net.minecraft.client.CameraType cam = Minecraft.getInstance().options.getCameraType();
-            if (nm.own && state.nameTag == null && !cam.isFirstPerson() && !de.xletxzx.visuals.V.hideGui(Minecraft.getInstance())
+            if ((nm.own || de.xletxzx.visuals.NameAnim.selfOn()) && state.nameTag == null && !cam.isFirstPerson() && !de.xletxzx.visuals.V.hideGui(Minecraft.getInstance())
                     && (nm.front || !cam.isMirrored()) && (nm.sneak || !entity.isDiscrete()) && !entity.isInvisible()) {
                 state.nameTag = entity.getDisplayName();
                 state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partial));
             }
+            // animated name: your name (or nick) in moving colours
+            if (de.xletxzx.visuals.NameAnim.selfOn() && state.nameTag != null && entity instanceof net.minecraft.world.entity.player.Player p)
+                state.nameTag = de.xletxzx.visuals.NameAnim.apply(state.nameTag, p.getGameProfile().name());
+        } else if (state.nameTag != null && entity instanceof net.minecraft.world.entity.player.Player p) {
+            // the owner's animated name: everyone with the mod sees it (settings come from the online server)
+            Config.Names oa = de.xletxzx.visuals.NameAnim.forPlayer(p.getGameProfile().name(), false);
+            if (oa != null) state.nameTag = de.xletxzx.visuals.NameAnim.apply(state.nameTag, p.getGameProfile().name(), oa);
         }
         // "Nothing through walls": no name tag while the entity is behind blocks
         try {
@@ -74,5 +81,6 @@ public abstract class SelfStateMixin {
                 state.nameTag = Component.empty().append(de.xletxzx.visuals.OnlineCounter.icon(
                     de.xletxzx.visuals.OnlineCounter.isOwnerName(p.getGameProfile().name()))).append(state.nameTag);
         } catch (Throwable ignored) {}
+        if (self) de.xletxzx.visuals.NameBgState.selfTag = state.nameTag;
     }
 }
