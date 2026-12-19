@@ -282,6 +282,14 @@ public class EmojiSheet {
         e("i_pen", () -> { w(soft(p("M9,55 L13,40 L41,12 L52,23 L24,51 Z"), 1.8)); w(soft(p("M46,7 L49,5 C52,3 61,12 59,15 L57,18 Z"), 1.5)); });
         e("i_image", () -> { ws(rr(6, 10, 52, 44, 8), 6.2); w(o(21, 24, 5)); w(cut(p("M8,52 L25,32 L36,44 L43,36 L57,50 V54 H8 Z"), rr(6, 10, 52, 44, 8))); });
         e("i_import", () -> { ws(ln(32, 7, 32, 38), 6.8); ws(p("M19,27 L32,40 L45,27"), 6.8); ws(p("M8,42 V50 C8,55 10,57 15,57 H49 C54,57 56,55 56,50 V42"), 6.8); });
+        // Discord emoji: blue rounded square with the white controller face
+        e("discord", () -> {
+            f(rr(2, 2, 60, 60, 15), 0x5865F2);
+            Shape body = p("M14,22 C19,17 25,15 27,15 L29,18 C31,17.5 33,17.5 35,18 L37,15 C39,15 45,17 50,22 C55,30 56,39 55,46 C51,50 46,52 43,52 L40,48 C42,47.5 44,46.5 46,45 C38,49 26,49 18,45 C20,46.5 22,47.5 24,48 L21,52 C18,52 13,50 9,46 C8,39 9,30 14,22 Z");
+            flat(sub(sub(body, el(25, 36, 4.2, 4.8)), el(39, 36, 4.2, 4.8)), 0xFFFFFF);
+        });
+        // white sparkles (tinted, e.g. gold on "Customize this menu")
+        e("i_sparkles", () -> { w(spark(26, 37, 22)); w(spark(50, 14, 11)); w(spark(52, 47, 8)); });
         e("i_gear", () -> { Area q = new Area(o(32, 32, 20)); for (int i = 0; i < 8; i++) q.add(new Area(rot(rr(26, 3, 12, 14, 3), i * 45, 32, 32))); w(sub(q, o(32, 32, 9))); });
     }
 
