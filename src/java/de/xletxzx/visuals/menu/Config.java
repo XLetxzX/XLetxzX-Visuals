@@ -72,7 +72,7 @@ public class Config {
         if (instance.lookVer < 2) { instance.newLook(); save(); }
         // new players and everyone after this update: the owner's menu look once
         if (instance.defVer < de.xletxzx.visuals.OwnerDefaults.DEF_VER) {
-            de.xletxzx.visuals.OwnerDefaults.apply(instance, "menu.json", GSON);
+            de.xletxzx.visuals.OwnerDefaults.update(instance, "menu.json", GSON, instance.defVer);
             instance.defVer = de.xletxzx.visuals.OwnerDefaults.DEF_VER;
             save();
         }

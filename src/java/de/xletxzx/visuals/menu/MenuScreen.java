@@ -4075,6 +4075,9 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ TXT Preinstalled: 7 new totems, named after their eye colour",
+                "! New players start with the standard settings again (everything off except the basics)",
+                "! Preinstalled textures are now normal PNG files in the mod, so mod scanners can look inside",
                 "! Cleaner Hit: new swing (flat side to you, tip up to the middle), item list with search, Select All, Select None and Show Selected",
                 "+ Cleaner Hit: all items or only the items you pick (hotbar, picked list and search like Drop Tweaks)",
                 "! Fix: crash \"Can't render an outline for this rendertype\" when a glowing player held a see-through item or shield",
