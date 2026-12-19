@@ -20,7 +20,7 @@ public final class NewMarks {
     private static final Map<Integer, List<String>> OPTIONS = new HashMap<>();
     static {
         OPTIONS.put(ExtrasPanel.EFFECTS, List.of("Own mace sound", "Lowest fall height", "Only players", "Only this close to me"));
-        OPTIONS.put(ExtrasPanel.GLOWH, List.of("The shield too", "Own look for this item"));
+        OPTIONS.put(ExtrasPanel.GLOWH, List.of("The shield too", "Own look for this item", "Glow placed blocks and crystals", "Glow size", "Glow strength", "Soft pulse"));
         OPTIONS.put(ExtrasPanel.POP, List.of("Higher / lower", "Jump on a new pop", "Second colour from", "Third colour from", "Totem size", "Left / right", "Up / down"));
         OPTIONS.put(ExtrasPanel.CROSS, List.of("Also in F5", "Other colour when you aim at someone", "Dot size"));
         OPTIONS.put(ExtrasPanel.ITEMHL, List.of("Frame width", "Pulse", "Rainbow", "Own colour for the frame"));

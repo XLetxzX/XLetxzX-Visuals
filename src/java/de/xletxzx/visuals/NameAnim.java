@@ -1,0 +1,234 @@
+package de.xletxzx.visuals;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Extras > Animated Names: your own name drawn letter by letter in colours that move all the time (a wave through
+ * as many colours as you like) - above your head (F5) and in the tab list. Only the name itself is painted; rank /
+ * clan text of the server around it keeps its own colours.
+ *
+ * FPS: the painted name is made at most 25 times a second and only when something changed; every other frame gets
+ * the same finished text back (no new objects, no colour maths).
+ */
+public final class NameAnim {
+    private NameAnim() {}
+
+    public static final String[] STYLES = {"Wave", "Rainbow", "Pulse", "Shine", "Bounce", "Static"};
+    public static final String[] DIRS = {"Right", "Left"};
+    /** {name, colours...} - quick colour sets */
+    public static final Object[][] PRESETS = {
+        {"Gold", new int[]{0xFFB8860B, 0xFFFFE27A, 0xFFFFF6C8}},
+        {"Fire", new int[]{0xFFFF2B1F, 0xFFFF8A1F, 0xFFFFD23D}},
+        {"Ocean", new int[]{0xFF0F4BFF, 0xFF2BA8FF, 0xFF3DF2FF}},
+        {"Candy", new int[]{0xFFFF4FD8, 0xFFFF9BD5, 0xFF9B6BFF}},
+        {"Aurora", new int[]{0xFF3DF2A0, 0xFF3DB8FF, 0xFFB07CFF}},
+        {"Sunset", new int[]{0xFFFF3B6B, 0xFFFF8A3D, 0xFFFFD23D}},
+        {"Toxic", new int[]{0xFF19B83A, 0xFFB6FF3D}},
+        {"Ice", new int[]{0xFF6EC8FF, 0xFFFFFFFF}},
+        {"Blood", new int[]{0xFF5A000C, 0xFFFF2B3D}},
+        {"Night", new int[]{0xFF2B1A8F, 0xFF4A2BFF, 0xFFFF4FD8}},
+        {"Mint", new int[]{0xFF00C9A7, 0xFFC4FCEF}},
+        {"Galaxy", new int[]{0xFF6A00FF, 0xFFFF00C8, 0xFF00E5FF, 0xFFFFFFFF}}};
+
+    public static final int MAX_COLS = 6;
+
+    public static Config.Names cfg() { return Config.get().names; }
+
+    /** Only the owner (Owner jar) can make an animated name - everyone else only sees the owner's one. */
+    public static boolean canUse() { return OnlineCounter.ownerBuild(); }
+
+    /** Your own animated name is on (Owner jar only). */
+    public static boolean selfOn() { return canUse() && cfg().anim; }
+
+    /**
+     * The animation settings for this player's name, or null = normal name. Yourself: your own settings (Owner jar).
+     * The owner seen by others with the mod: the settings the owner's game sent to the online server.
+     */
+    public static Config.Names forPlayer(String name, boolean self) {
+        if (self) return selfOn() ? cfg() : null;
+        if (OnlineCounter.isOwnerName(name)) {
+            Config.Names o = OnlineCounter.ownerAnim();
+            return o != null && o.anim ? o : null;
+        }
+        return null;
+    }
+
+    /** The colours of the wave (at least 2). */
+    public static List<Integer> cols() { return cols(cfg()); }
+
+    static List<Integer> cols(Config.Names c) {
+        if (c.animCols == null) c.animCols = new ArrayList<>();
+        if (c.animCols.size() < 2) { c.animCols.clear(); c.animCols.add(c.animC1); c.animCols.add(c.animC2); }
+        return c.animCols;
+    }
+
+    /** f 0..1 around the colour circle (the last colour goes back into the first: no hard edge in the wave). */
+    private static int ring(List<Integer> cs, double f) {
+        int n = cs.size();
+        f = f - Math.floor(f);
+        double p = f * n;
+        int a = (int) p % n, b = (a + 1) % n;
+        double k = p - Math.floor(p);
+        k = k * k * (3 - 2 * k);   // soft
+        return mix(cs.get(a), cs.get(b), k);
+    }
+
+    /** f 0..1 from the first to the last colour (no way back). */
+    private static int line(List<Integer> cs, double f) {
+        int n = cs.size();
+        f = Math.max(0, Math.min(1, f)) * (n - 1);
+        int a = Math.min(n - 2, (int) f);
+        return mix(cs.get(a), cs.get(a + 1), f - a);
+    }
+
+    /** The colour of letter i of n letters at time t (seconds). */
+    static int color(Config.Names c, List<Integer> cs, int i, int n, double t) {
+        double sp = Math.max(5, c.animSpeed) / 100.0;   // 100 % = normal
+        double wave = Math.max(2, c.animWave);           // letters per wave
+        double dir = c.animDir == 1 ? -1 : 1;
+        double tt = t * sp;
+        switch (c.animStyle) {
+            case 1: {   // rainbow running over the letters
+                double h = i / wave - dir * tt * 0.5;
+                return 0xFF000000 | java.awt.Color.HSBtoRGB((float) (h - Math.floor(h)), 0.72f, 1f);
+            }
+            case 2:     // the whole name goes through all colours together
+                return ring(cs, tt * 0.35);
+            case 3: {   // first colour, a light shine (last colour) sweeps over it
+                double span = n + wave;
+                double head = ((tt * 12) % (span + 6)) - wave / 2;
+                if (dir < 0) head = n - 1 - head;
+                double d = Math.abs(i - head) / (wave / 3);
+                double f = d < 1 ? 1 - d : 0;
+                return mix(cs.get(0), cs.get(cs.size() - 1), f * f * (3 - 2 * f));
+            }
+            case 4: {   // bounce: the colours slide from the first to the last and back
+                double f = 0.5 + 0.5 * Math.sin((i / wave) * Math.PI * 2 - dir * tt * 3.0);
+                return line(cs, f);
+            }
+            case 5:     // static gradient over the name, no movement
+                return line(cs, n <= 1 ? 0 : i / (double) (n - 1));
+            default:    // wave through all colours
+                return ring(cs, i / wave - dir * tt * 0.5);
+        }
+    }
+
+    /** Paints a plain text with the animation (new text every call - use paintCached for things drawn every frame). */
+    public static MutableComponent paint(String s, Style base) { return paint(s, base, cfg()); }
+
+    static MutableComponent paint(String s, Style base, Config.Names c) {
+        List<Integer> cs = cols(c);
+        MutableComponent out = Component.empty();
+        double t = System.currentTimeMillis() / 1000.0;
+        int n = s.codePointCount(0, s.length());
+        Style st0 = base;
+        if (c.animBold) st0 = st0.withBold(true);
+        if (c.animItalic) st0 = st0.withItalic(true);
+        int h = c.animMove ? Math.max(0, Math.min(4, c.animHeight)) : 0;
+        double sp = Math.max(5, c.animSpeed) / 100.0, wave = Math.max(2, c.animWave), dir = c.animDir == 1 ? -1 : 1;
+        int i = 0;
+        for (int k = 0; k < s.length(); ) {
+            int cp = s.codePointAt(k);
+            Style st = c.animColors ? st0.withColor(TextColor.fromRgb(color(c, cs, i, n, t) & 0xFFFFFF)) : st0;   // style off: own colour
+            // letters go up and down in a wave: the same Minecraft letters, drawn 1 - 4 pixels lower (fonts xletxzx:wave1-4)
+            if (h > 0 && cp < 128 && (Character.isLetterOrDigit(cp) || cp == '_')) {
+                int d = c.animStyle == 0
+                    // style "Wave": the letters move exactly like the Lyrics "Wave" (0.55 apart, one round every 1.1 s)
+                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 1000.0 / 180.0 * sp - dir * i * 0.55)) * h)
+                    : (int) Math.round((0.5 - 0.5 * Math.sin(i / wave * Math.PI * 2 - dir * t * sp * 4.0)) * h);
+                if (d > 0) st = st.withFont(WAVE[d]);
+            }
+            out.append(Component.literal(new String(Character.toChars(cp))).setStyle(st));
+            k += Character.charCount(cp);
+            i++;
+        }
+        return out;
+    }
+
+    //#if MC >= 1.21.9
+    private static final net.minecraft.network.chat.FontDescription[] WAVE = new net.minecraft.network.chat.FontDescription[5];
+    //#else
+    //$$ private static final net.minecraft.resources.Identifier[] WAVE = new net.minecraft.resources.Identifier[5];
+    //#endif
+    static { for (int d = 1; d <= 4; d++) WAVE[d] = V.font(net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", "wave" + d)); }
+
+    // ---------------------------------------------------------------- cache (FPS)
+    private static final int STEP_MS = 40;   // 25 new pictures a second: looks smooth, costs nearly nothing
+    /** plain text + name -> {time step, settings, input, result} */
+    private static final Map<String, Object[]> CACHE = new HashMap<>();
+
+    private static int settingsKey(Config.Names c) {
+        int h = c.animStyle * 31 + c.animSpeed;
+        h = h * 31 + c.animWave;
+        h = h * 31 + c.animDir;
+        h = h * 31 + c.animHeight;        h = h * 31 + (c.animColors ? 1 : 0) + (c.animMove ? 2 : 0);
+        h = h * 31 + (c.animBold ? 1 : 0) + (c.animItalic ? 2 : 0);
+        return h * 31 + cols(c).hashCode();
+    }
+
+    /**
+     * The same text, but the player's name in it is painted (rank / clan parts keep their style). When the name
+     * is not in the text (nick ...), the whole text is painted. Made again at most every 40 ms.
+     */
+    public static Component apply(Component text, String name) { return apply(text, name, cfg()); }
+
+    public static Component apply(Component text, String name, Config.Names c) {
+        if (text == null || c == null) return text;
+        try {
+            boolean still = (!c.animColors || c.animStyle == 5) && (!c.animMove || c.animHeight <= 0);
+            long step = still ? 0 : System.currentTimeMillis() / STEP_MS;   // static + no wave: never again
+            String plain = text.getString();
+            String key = plain + "\u0000" + name;
+            int sk = settingsKey(c);
+            Object[] e = CACHE.get(key);
+            if (e != null && (Long) e[0] == step && (Integer) e[1] == sk) return (Component) e[3];
+            Component out = apply0(text, plain, name, c);
+            if (CACHE.size() > 16) CACHE.clear();
+            CACHE.put(key, new Object[]{step, sk, text, out});
+            return out;
+        } catch (Throwable t) {
+            return text;
+        }
+    }
+
+    private static Component apply0(Component text, String plain, String name, Config.Names c) {
+        int at = name == null || name.isEmpty() ? -1 : plain.toLowerCase(java.util.Locale.ROOT).indexOf(name.toLowerCase(java.util.Locale.ROOT));
+        if (at < 0) return paint(plain, Style.EMPTY, c);
+        final int from = at, to = at + name.length();
+        MutableComponent out = Component.empty();
+        final int[] pos = {0};
+        final StringBuilder nameBuf = new StringBuilder();
+        final Style[] nameStyle = {Style.EMPTY};
+        text.visit((style, str) -> {
+            int s0 = pos[0], s1 = s0 + str.length();
+            // part before the name, the name part, part after the name
+            int a = Math.max(s0, Math.min(s1, from)), b = Math.max(s0, Math.min(s1, to));
+            if (a > s0) out.append(Component.literal(str.substring(0, a - s0)).setStyle(style));
+            if (b > a) {
+                if (nameBuf.length() == 0) nameStyle[0] = style;
+                nameBuf.append(str, a - s0, b - s0);
+                if (b == to) out.append(paint(nameBuf.toString(), c.animColors ? nameStyle[0].withColor((TextColor) null) : nameStyle[0], c));
+            }
+            if (s1 > b) out.append(Component.literal(str.substring(b - s0)).setStyle(style));
+            pos[0] = s1;
+            return java.util.Optional.empty();
+        }, Style.EMPTY);
+        return out;
+    }
+
+    static int mix(int a, int b, double f) {
+        f = Math.max(0, Math.min(1, f));
+        int r = (int) (((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * f);
+        int g = (int) (((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * f);
+        int bl = (int) ((a & 255) + ((b & 255) - (a & 255)) * f);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+}

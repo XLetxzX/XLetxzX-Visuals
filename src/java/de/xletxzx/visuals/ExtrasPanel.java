@@ -15,18 +15,23 @@ import java.util.Set;
 
 /** EXTRAS content of the XLetxzX menu (drawn inside the menu window). */
 final class ExtrasPanel {
-    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54;
+    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55;
     /** The order of the cards. */
-    static final int[] SIDE_TABS = {
+    static final int[] SIDE_TABS = visibleTabs(new int[]{
         HUD, ARMORT, WAYPOINTS, SPOTIFY, DURA, SCORE,                                   // HUD & Info
         CPVP, HAND, GLOWH, POP, CHAMS, SHIELD, SFIX, HIT, CHIT, CROSS, VIEWMODEL, OPAC, ITEMHL,      // PvP
         BLOCK, SKY, DROPS, PHYS, PARTS, SHADE, FULLB, BLUR, SATU, FONTS,                // Look & World
-        COS, ICONT, AURA, NEA, NICK, NAMES, EFFECTS, SOUNDS,                                   // Player & Style
+        COS, ICONT, AURA, NEA, NICK, NAMES, ANAMES, EFFECTS, SOUNDS,                                   // Player & Style
         CHATK, CHATH, SCHAT, DISC, INVSEE,                                                            // Chat & Server
-        ZOOM, GAMES, FEATURES, TWEAKS, DROPT, CLEANF3};                                                            // Game
-    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit"};
-    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords"};
-    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF};
+        ZOOM, GAMES, FEATURES, TWEAKS, DROPT, CLEANF3});                                                           // Game
+
+    /** Animated Names only in the Owner jar (everyone else only sees the owner's animated name). */
+    private static int[] visibleTabs(int[] all) {
+        return java.util.Arrays.stream(all).filter(t -> t != ANAMES || NameAnim.canUse()).toArray();
+    }
+    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names"};
+    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow"};
+    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D};
     private static final String[] MODES = {"Text", "Border", "Background"};
 
     static int tab = HUD;
@@ -107,6 +112,7 @@ final class ExtrasPanel {
                 case HIT: end = hit(cx, py, cw); break;
                 case NICK: end = nick(cx, py, cw); break;
                 case NAMES: end = namesTab(cx, py, cw); break;
+                case ANAMES: end = animNamesTab(cx, py, cw); break;
                 case SCORE: end = scoreTab(cx, py, cw); break;
                 case DURA: end = duraTab(cx, py, cw); break;
                 case PARTS: end = partsTab(cx, py, cw); break;
@@ -190,7 +196,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        AURA, "ego1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "items1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        AURA, "ego1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -416,7 +422,7 @@ final class ExtrasPanel {
     /** Text on the right of a page in the list: on / off or how many are on. */
     private String count(int i, int hudOn) {
         return i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
-                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == ICONT ? (Config.get().icon == 1 ? "hat" : "star") : i == GAMES ? (Auction.state == Auction.State.RUNNING ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on ? "on" : "off") : "";
+                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (Config.get().names.anim ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == ICONT ? (Config.get().icon == 1 ? "hat" : "star") : i == GAMES ? (Auction.state == Auction.State.RUNNING ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on ? "on" : "off") : "";
     }
 
 /** Everything that is switched on right now: "name TAB page TAB HUD key" (for the modules list in the menu). */
@@ -1855,6 +1861,91 @@ private int featuresOn() {
         return y + 24;
     }
 
+    // ================================================================ ANIMATED NAMES
+    private static int animSel = 0;   // which wave colour is being edited
+
+    private int animNamesTab(int x, int y, int w) {
+        Config.Names n = Config.get().names;
+        java.util.List<Integer> cs = NameAnim.cols();
+        Ui.text("Animated Names", x, y, Ui.text());
+        y += 16;
+        n.anim = togD("Enabled", "Your name in moving colours above your head (F5) and in the tab list.", x, y, w, n.anim); y += 30;
+        {   // live preview: your name (or nick) exactly as it is drawn
+            int ph = 40;
+            Ui.g.fillGradient(x, y, x + w, y + ph, 0xFF0B0E1E, 0xFF1A1530);
+            Ui.border(x, y, w, ph, 0x33FFFFFF);
+            String real = minecraft.player != null ? minecraft.player.getGameProfile().name() : "Player";
+            Config.Nick nk = Config.get().nick;
+            String shown = nk.on && nk.name != null && !nk.name.isBlank() ? nk.name : real;
+            net.minecraft.network.chat.Component pc = NameAnim.apply(net.minecraft.network.chat.Component.literal(shown), shown);
+            int pw = font.width(pc);
+            Ui.g.pose().pushMatrix();
+            Ui.g.pose().translate(x + w / 2f, y + ph / 2f);
+            Ui.g.pose().scale(2f, 2f);
+            Ui.g.drawString(font, pc, -pw / 2, -4, 0xFFFFFFFF, true);
+            Ui.g.pose().popMatrix();
+            y += ph + 8;
+        }
+        // ---------------- animation
+        y = section("Animation", x, y, w);
+        // the colour style and the up / down wave can each be switched on and off
+        n.animColors = togD("Colour style", "On = your name in moving colours. Off = your normal name colour.", x, y, w, n.animColors); y += 30;
+        if (n.animColors) { n.animStyle = cycle("Style", NameAnim.STYLES, Math.max(0, Math.min(NameAnim.STYLES.length - 1, n.animStyle)), x, y, w); y += 28; }
+        n.animMove = togD("Letters up and down", "The letters go up and down in a wave.", x, y, w, n.animMove); y += 30;
+        if (n.animMove) { n.animHeight = sl("naht", "Height", " px", x, y, w, Math.max(1, n.animHeight), 1, 4); y += 30; }
+        boolean colMoves = n.animColors && n.animStyle != 5;
+        boolean dirUsed = (n.animColors && n.animStyle != 2 && n.animStyle != 5) || n.animMove;
+        if (dirUsed) { n.animDir = cycle("Direction", NameAnim.DIRS, Math.max(0, Math.min(1, n.animDir)), x, y, w); y += 28; }
+        if (colMoves || n.animMove) { n.animSpeed = sl("nasp", "Speed", " %", x, y, w, n.animSpeed, 10, 300); y += 30; }
+        if (dirUsed) { n.animWave = sl("nawv", "Wave length", " letters", x, y, w, n.animWave, 2, 30); y += 30; }
+
+        // ---------------- colours of the wave
+        if (n.animColors && n.animStyle != 1) {   // rainbow has its own colours
+            y = section("Colours", x, y, w);
+            Ui.text("Colour sets", x, y, Ui.muted()); y += 12;
+            int px = x, bw = Math.max(44, (w - 3 * 4) / 4);
+            for (int i = 0; i < NameAnim.PRESETS.length; i++) {
+                Object[] p = NameAnim.PRESETS[i];
+                int[] pc = (int[]) p[1];
+                if (i > 0 && i % 4 == 0) { px = x; y += 20; }
+                boolean same = pc.length == cs.size();
+                for (int k = 0; same && k < pc.length; k++) same = cs.get(k) == pc[k];
+                if (Ui.button((String) p[0], px, y, bw, 16, same)) { cs.clear(); for (int v : pc) cs.add(v); animSel = 0; }
+                int sw = (bw - 4) / pc.length;
+                for (int k = 0; k < pc.length; k++) Ui.fill(px + 2 + k * sw, y + 14, k == pc.length - 1 ? bw - 4 - k * sw : sw, 2, pc[k]);
+                px += bw + 4;
+            }
+            y += 26;
+            // your own wave: one chip per colour, + adds one, - takes the picked one away
+            Ui.text("Your wave (" + cs.size() + " colours) - click a colour to change it", x, y, Ui.muted()); y += 12;
+            animSel = Math.max(0, Math.min(cs.size() - 1, animSel));
+            int cx = x;
+            for (int k = 0; k < cs.size(); k++) {
+                boolean hv = Ui.hover(cx, y, 26, 18), on = k == animSel;
+                Ui.card(cx, y, 26, 18, hv, on);
+                Ui.rrect(cx + 4, y + 4, 18, 10, 3, cs.get(k));
+                if (hv && Ui.pressed) { Ui.pressed = false; animSel = k; }
+                cx += 30;
+            }
+            if (cs.size() < NameAnim.MAX_COLS && Ui.button("+", cx, y, 20, 18, false)) { cs.add(NameAnim.mix(cs.get(cs.size() - 1), 0xFFFFFFFF, 0.35)); animSel = cs.size() - 1; }
+            if (cs.size() < NameAnim.MAX_COLS) cx += 24;
+            if (cs.size() > 2 && Ui.button("-", cx, y, 20, 18, false)) { cs.remove(animSel); animSel = Math.max(0, animSel - 1); }
+            y += 24;
+            animSel = Math.max(0, Math.min(cs.size() - 1, animSel));
+            cs.set(animSel, 0xFF000000 | Ui.colorEditor("nacol", x, y, w, cs.get(animSel))); y += 132;
+        }
+
+        // ---------------- text
+        y = section("Text", x, y, w);
+        n.animBold = tog("Bold", x, y, w, n.animBold); y += 22;
+        n.animItalic = tog("Italic", x, y, w, n.animItalic); y += 22;
+        n.animTab = tog("Also in the tab list", x, y, w, n.animTab); y += 22;
+        y += 6;
+        Ui.text("Uses almost no FPS: the colours are made only 25 times a second.", x, y, Ui.muted()); y += 14;
+        Ui.text("Only you see it. Others see your normal name.", x, y, Ui.muted()); y += 14;
+        return y + 24;
+    }
+
     // ================================================================ SCOREBOARD
     private int scoreTab(int x, int y, int w) {
         Config.Sb s = Config.get().sb;
@@ -2831,6 +2922,16 @@ private int featuresOn() {
         Ui.text(Ui.fit("Click an item to pick it - then you can give it its own colour and line.", w), x, y, Ui.muted()); y += 14;
         y = glowItems(g, x, y, w);
 
+        y = section("Placed in the world", x, y, w);
+        g.world = togD("Glow placed blocks and crystals", "Respawn anchors, end crystals and every block you pick glow softly where they are placed. Never through walls.", x, y, w, g.world); y += 34;
+        if (g.world) {
+            g.worldSize = sl("ghws", "Glow size", g.worldSize + " %", x, y, w, g.worldSize, 30, 250); y += 28;
+            g.worldPower = sl("ghwp", "Glow strength", g.worldPower + " %", x, y, w, g.worldPower, 10, 100); y += 28;
+            g.worldPulse = tog("Soft pulse", x, y, w, g.worldPulse); y += 22;
+            Ui.text(Ui.fit("Colour: the colour below, or the own look of the item if you picked it above.", w), x, y, Ui.muted()); y += 16;
+            y = itemPicker("glw", g.worldItems, "Glowing in the world", x, y, w);
+        }
+
         y = section("Line (all items without an own look)", x, y, w);
         g.width = sl("ghw", "Line width", g.width + " px", x, y, w, g.width, 1, 8); y += 28;
         g.glow = sl("ghg", "Glow around the line", g.glow == 0 ? "off" : g.glow + " px", x, y, w, g.glow, 0, 16); y += 32;
@@ -3151,7 +3252,7 @@ private int featuresOn() {
     }
 
     private static List<DropTweaks.Entry> chitHits = List.of();
-    private static String chitQ = null, chitLang = "";
+    private static String chitQ = null, chitLang = "", chitFor = "";
     private static boolean chitOnlySel = false;
 
     private static int countSel(java.util.Set<String> set, String q) {
@@ -3161,11 +3262,14 @@ private int featuresOn() {
     }
 
     /** Your hotbar, the picked items and every item of the game with a search: click an item to pick it or not. */
-    private int itemPicker(String id, java.util.Set<String> set, int x, int y, int w) {
+    private int itemPicker(String id, java.util.Set<String> set, int x, int y, int w) { return itemPicker(id, set, "Cleaner Hit Items", x, y, w); }
+
+    private int itemPicker(String id, java.util.Set<String> set, String title, int x, int y, int w) {
         String tip = null;
         int cell = 22, cols = Math.max(1, w / cell);
         List<DropTweaks.Entry> all = DropTweaks.all();
-        y = section("Cleaner Hit Items", x, y, w);
+        y = section(title, x, y, w);
+        if (!id.equals(chitFor)) { chitFor = id; chitQ = "\u0000"; }   // other list: search results again
         Ui.textR(set.size() + " selected", x + w, y - 14, Ui.muted());
         ctx(id, "Search an item...", x, y, w);
         y += 24;

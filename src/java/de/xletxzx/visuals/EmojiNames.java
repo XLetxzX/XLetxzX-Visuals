@@ -15,6 +15,6 @@ final class EmojiNames {
         "question", "cool", "smile", "cape", "wings", "hat", "bandana", "glasses", "halo", "scarf", "bird", "paw", 
         "creeper", "flower", "water", "portal", "atom", "christmas", "i_check", "i_cross", "i_plus", "i_minus", "i_left", "i_right", 
         "i_up", "i_down", "i_play", "i_warn", "i_info", "i_reset", "i_search", "i_copy", "i_trash", "i_chevright", "i_chevdown", "i_update", 
-        "i_presets", "i_pen", "i_image", "i_import", "i_gear"
+        "i_presets", "i_pen", "i_image", "i_import", "discord", "i_sparkles", "i_gear"
     };
 }

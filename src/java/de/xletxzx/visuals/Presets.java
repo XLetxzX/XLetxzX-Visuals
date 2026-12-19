@@ -51,7 +51,7 @@ final class Presets {
             case ExtrasPanel.CROSS: return new String[]{"cross"};
             case ExtrasPanel.HIT: return new String[]{"hit"};
             case ExtrasPanel.NICK: return new String[]{"nick"};
-            case ExtrasPanel.NAMES: return new String[]{"names"};
+            case ExtrasPanel.NAMES: case ExtrasPanel.ANAMES: return new String[]{"names"};
             case ExtrasPanel.SCORE: return new String[]{"sb"};
             case ExtrasPanel.DURA: return new String[]{"dur"};
             case ExtrasPanel.PARTS: return new String[]{"parts"};

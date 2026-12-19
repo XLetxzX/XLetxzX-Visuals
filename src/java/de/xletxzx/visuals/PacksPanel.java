@@ -300,6 +300,15 @@ final class PacksPanel {
     private int filter = 0, packFilter = 0;
     private String picking;
     private int scroll, maxScroll, pickScroll, pickMax, sideScroll, sideMax, listScroll, listMax;
+    /** Fixed place of a pack in the mixed TXT list (scrambled hash of its name, the same every time). */
+    private static long mixRank(String f) {
+        long z = f.hashCode() * 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+    private String pickKey = "";                 // what pickList was made for (tile, search, number of packs)
+    private List<String> pickList = new ArrayList<>();
     private String search = "";
     private String toast = "";
     private long toastUntil;
@@ -770,10 +779,22 @@ final class PacksPanel {
         tools(x + w - 52 - 6, y + 21, x + 21 + Ui.w("Pick a style") + 10);
 
         String q = search.toLowerCase(Locale.ROOT).trim();
-        // the player's own packs first (with Vanilla), then the textures that come with the mod (same grid, yellow badge)
-        List<String> packs = new ArrayList<>(), pre = new ArrayList<>();
-        packs.add(null);
-        for (String f : offering(t.id)) if (q.isEmpty() || packName(f).toLowerCase(Locale.ROOT).contains(q)) (Preinstalled.is(f) ? pre : packs).add(f);
+        // Vanilla first, then the player's packs and the textures that come with the mod mixed up in one list
+        // (the preinstalled ones keep their gold badge). Same order while you look (seed per tile and game start),
+        // made again only when the list or the search changes.
+        Collection<String> off = offering(t.id);
+        String key = t.id + "|" + q + "|" + off.size();
+        if (!key.equals(pickKey)) {
+            List<String> l = new ArrayList<>();
+            for (String f : off) if (q.isEmpty() || packName(f).toLowerCase(Locale.ROOT).contains(q)) l.add(f);
+            // every pack has a fixed place in the mix (from its file name): mixed once, then nothing moves any more,
+            // also not while packs are still being read or after a restart
+            l.sort(Comparator.comparingLong((String f) -> mixRank(f)).thenComparing(f -> f));
+            l.add(0, null);
+            pickList = l;
+            pickKey = key;
+        }
+        List<String> packs = pickList;
 
         int top = y + 42, gh = h - 42 - 14, gap = 7;
         int sideW = w >= 330 ? Math.max(120, Math.min(170, w * 26 / 100)) : 0;
@@ -781,7 +802,6 @@ final class PacksPanel {
         if (sideW > 0) skinPreview(t, x, top, sideW, gh);
         int cols = Math.max(2, Math.min(6, (gw + gap) / (100 + gap)));
         int cw = (gw - gap * (cols - 1) - 4) / cols, chh = Math.max(84, Math.min(104, cw));
-        packs.addAll(pre);                                  // one list: the preinstalled ones get a yellow badge on their card
         int total = (packs.size() + cols - 1) / cols * (chh + gap) - gap;
         pickMax = Math.max(0, total - gh);
         pickScroll = Math.max(0, Math.min(pickMax, pickScroll));
@@ -811,17 +831,45 @@ final class PacksPanel {
         status(x, y + h - 11, w);
     }
 
-    /** Small yellow "PREINSTALLED" badge; (right, y) = its top right corner. Drawn over the preview. */
+    /** Small gold "PREINSTALLED" badge; (right, y) = its top right corner. Drawn over the preview.
+     *  The gold flows all the time (dark gold - light gold - dark gold) with a soft shine running over it. */
     private static void preBadge(int right, int y) {
         String s = "PREINSTALLED";
         float k = 0.6f;
-        int tw = Math.round(Ui.w(s) * k), bw = tw + 6, bh = 8, bx = right - bw;
-        Ui.g.fill(bx, y, bx + bw, y + bh, 0xFFFFC107);
+        int tw = Math.round(Ui.w(s) * k), bw = tw + 8, bh = 9, bx = right - bw;
+        long now = System.currentTimeMillis();
+        // gold gradient that moves from left to right, one column at a time
+        for (int i = 0; i < bw; i++) {
+            double ph = (i / (double) bw) * Math.PI * 2 - now / 650.0;
+            float f = (float) (0.5 + 0.5 * Math.sin(ph));
+            int c = gold(0xFFB8860B, 0xFFFFE27A, f);
+            int top = (i == 0 || i == bw - 1) ? 1 : 0;   // tiny round corners
+            Ui.g.fill(bx + i, y + top, bx + i + 1, y + bh - top, c);
+        }
+        // shine: a light stripe that runs over the badge now and then
+        float sp = ((now % 2400L) / 2400f) * (bw + 24) - 12;
+        for (int i = 0; i < bw; i++) {
+            float d = Math.abs(bx + i - (bx + sp));
+            if (d < 5) {
+                int a = (int) (90 * (1 - d / 5f));
+                int top = (i == 0 || i == bw - 1) ? 1 : 0;
+                Ui.g.fill(bx + i, y + top, bx + i + 1, y + bh - top, (a << 24) | 0xFFFFFF);
+            }
+        }
+        // thin light line on top, darker line below: looks like a small gold plate
+        Ui.g.fill(bx + 1, y, bx + bw - 1, y + 1, 0x66FFFFFF);
+        Ui.g.fill(bx + 1, y + bh - 1, bx + bw - 1, y + bh, 0x55000000);
         Ui.g.pose().pushMatrix();
-        Ui.g.pose().translate(bx + 3f, y + 1.6f);
+        Ui.g.pose().translate(bx + 4f, y + 2.1f);
         Ui.g.pose().scale(k, k);
-        Ui.g.drawString(Minecraft.getInstance().font, s, 0, 0, 0xFF1A1A1A, false);
+        Ui.g.drawString(Minecraft.getInstance().font, s, 0, 0, 0xFF3A2600, false);
         Ui.g.pose().popMatrix();
+    }
+
+    private static int gold(int a, int b, float f) {
+        int ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+        int r = (int) (ar + (((b >> 16) & 255) - ar) * f), g = (int) (ag + (((b >> 8) & 255) - ag) * f), bl = (int) (ab + ((b & 255) - ab) * f);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 
     // ---------------------------------------------------------------- texture pack manager

@@ -128,12 +128,12 @@ public class XLetxzXVisuals implements ClientModInitializer {
         //$$ net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE
         //$$     .register((wctx, st) -> BlockHighlight.render(wctx, st.pos(), st.shape()));
         //$$ net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.AFTER_SOLID_FEATURES
-        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
+        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
         //#elif MC >= 1.21.11
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE
             .register((wctx, st) -> BlockHighlight.render(wctx, st.pos(), st.shape()));
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES
-            .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
+            .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
         //#else
         //$$ net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((wctx, hit) -> {
         //$$     Minecraft mc = Minecraft.getInstance();
@@ -144,7 +144,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         //$$     return BlockHighlight.render(wctx, pos, shape);
         //$$ });
         //$$ net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES
-        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
+        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
         //#endif
     }
 

@@ -179,6 +179,19 @@ public class Config {
         public boolean sneak = true;     // also while sneaking
         public boolean noBg = true;      // no dark box behind your own name
         public boolean noBgAll = false;  // no dark box behind every name
+        // animated name (like other clients): your name in moving colours, above your head and in the tab list
+        public boolean anim = false;
+        public int animStyle = 0;                          // NameAnim.STYLES
+        public int animC1 = 0xFFB8860B, animC2 = 0xFFFFE27A;
+        public int animSpeed = 100;                        // percent
+        public boolean animBold = false, animItalic = false;
+        public boolean animTab = true;                     // also in the tab list
+        public java.util.List<Integer> animCols = new java.util.ArrayList<>(java.util.List.of(0xFFB8860B, 0xFFFFE27A, 0xFFFFF6C8));   // wave colours (2 - 6)
+        public int animWave = 10;                          // letters per wave
+        public int animDir = 0;                            // NameAnim.DIRS
+        public int animHeight = 2;                         // letters go up and down in a wave: pixels (1 - 4)
+        public boolean animColors = true;                  // the colour style is on (off = normal name colour)
+        public boolean animMove = true;                    // the letters go up and down
     }
     public Names names = new Names();
 
@@ -203,6 +216,10 @@ public class Config {
         public boolean shield = false;              // the shield too
         public boolean onlyPicked = false;          // only the items in the list glow
         public java.util.Map<String, GlowItem> items = new java.util.LinkedHashMap<>();   // picked items (DropTweaks.key)
+        // placed in the world (anchors, crystals ...): own switch, size / strength in percent, soft pulse
+        public boolean world = false, worldPulse = true;
+        public int worldSize = 100, worldPower = 70;
+        public java.util.Set<String> worldItems = new java.util.LinkedHashSet<>(java.util.List.of("respawn_anchor", "end_crystal"));
     }
     /** One picked item of Glow Hands with its own look (own = false: it looks like the others). */
     public static class GlowItem {
@@ -1066,6 +1083,7 @@ public class Config {
         if (invsee == null) invsee = new Invsee();
         if (invsee.items == null) invsee.items = new java.util.LinkedHashSet<>();
         if (glowH.items == null) glowH.items = new java.util.LinkedHashMap<>();
+        if (glowH.worldItems == null) glowH.worldItems = new java.util.LinkedHashSet<>(java.util.List.of("respawn_anchor", "end_crystal"));
         if (dropT == null) dropT = new DropT();
         if (chit == null) chit = new CleanerHit();
         if (chit.items == null) chit.items = new java.util.LinkedHashSet<>();

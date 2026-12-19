@@ -44,6 +44,7 @@ public final class OnlineCounter {
         boolean world = mc.player != null && mc.level != null;
         if (world && !inWorld) { lastPing = 0; lastCheck = 0; }   // joined a world: report and look for mod users at once
         inWorld = world;
+        try { sendOwnerAnim(); } catch (Throwable ignored) {}
         // online from the moment Minecraft is started (also in the main menu) until the game is closed
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
@@ -218,8 +219,10 @@ public final class OnlineCounter {
                         .POST(HttpRequest.BodyPublishers.ofString(sb.toString(), StandardCharsets.UTF_8)).build();
                     HttpResponse<String> r = CLIENT.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
                     if (r.statusCode() == 200) {
-                        JsonArray a = JsonParser.parseString(r.body()).getAsJsonObject().getAsJsonArray("users");
+                        JsonObject body = JsonParser.parseString(r.body()).getAsJsonObject();
+                        JsonArray a = body.getAsJsonArray("users");
                         if (a != null) for (JsonElement e : a) s.add(e.getAsString().toLowerCase(java.util.Locale.ROOT));
+                        readOwnerAnim(body.get("anim"));
                     } else {
                         ok = false;
                         System.out.println("[XLetxzX] mod icons: server answered " + r.statusCode());
@@ -236,6 +239,79 @@ public final class OnlineCounter {
                 checking.set(false);
             }
         }, "XLetxzX-Icons");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    // ---------------------------------------------------------------- the owner's animated name
+    /** The owner's animated name settings as everyone with the mod sees them (from /check), null = none. */
+    private static volatile Config.Names ownerAnim;
+    private static String ownerAnimJson = "";
+    private static String sentAnim = null;
+    private static long lastAnimSend;
+
+    public static Config.Names ownerAnim() { return ownerAnim; }
+
+    private static void readOwnerAnim(JsonElement e) {
+        try {
+            if (e == null || e.isJsonNull() || !e.isJsonObject()) { ownerAnim = null; ownerAnimJson = ""; return; }
+            String j = e.toString();
+            if (j.equals(ownerAnimJson)) return;   // unchanged: keep the same object (the name cache stays valid)
+            JsonObject o = e.getAsJsonObject();
+            Config.Names n = new Config.Names();
+            n.anim = o.has("on") && o.get("on").getAsBoolean();
+            n.animStyle = o.has("style") ? o.get("style").getAsInt() : 0;
+            n.animSpeed = o.has("speed") ? o.get("speed").getAsInt() : 100;
+            n.animWave = o.has("wave") ? o.get("wave").getAsInt() : 10;
+            n.animDir = o.has("dir") ? o.get("dir").getAsInt() : 0;
+            n.animHeight = o.has("height") ? o.get("height").getAsInt() : 2;
+            n.animColors = !o.has("colors") || o.get("colors").getAsBoolean();
+            n.animMove = o.has("move") && o.get("move").getAsBoolean();
+            n.animBold = o.has("bold") && o.get("bold").getAsBoolean();
+            n.animItalic = o.has("italic") && o.get("italic").getAsBoolean();
+            n.animTab = !o.has("tab") || o.get("tab").getAsBoolean();
+            JsonArray cs = o.getAsJsonArray("cols");
+            if (cs != null && cs.size() >= 2) {
+                n.animCols = new ArrayList<>();
+                for (int i = 0; i < Math.min(6, cs.size()); i++) n.animCols.add(cs.get(i).getAsInt());
+            }
+            ownerAnim = n;
+            ownerAnimJson = j;
+        } catch (Exception ex) {
+            ownerAnim = null;
+        }
+    }
+
+    /** Owner only: sends the animated name settings when they changed (so others with the mod see them). */
+    private static void sendOwnerAnim() {
+        if (!isOwner()) return;
+        long now = System.currentTimeMillis();
+        if (now - lastAnimSend < 3000) return;
+        Config.Names c = Config.get().names;
+        JsonObject o = new JsonObject();
+        o.addProperty("on", c.anim);
+        if (c.anim) {
+            o.addProperty("style", c.animStyle); o.addProperty("speed", c.animSpeed); o.addProperty("wave", c.animWave);
+            o.addProperty("dir", c.animDir); o.addProperty("height", c.animHeight); o.addProperty("colors", c.animColors);
+            o.addProperty("move", c.animMove); o.addProperty("bold", c.animBold); o.addProperty("italic", c.animItalic);
+            o.addProperty("tab", c.animTab);
+            JsonArray cs = new JsonArray();
+            for (int v : NameAnim.cols()) cs.add(v);
+            o.add("cols", cs);
+        }
+        String j = o.toString();
+        if (j.equals(sentAnim)) return;
+        lastAnimSend = now;
+        String key = ownerKey();
+        Thread t = new Thread(() -> {
+            try {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/anim"))
+                    .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json").header("X-Owner-Key", key)
+                    .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
+                    .POST(HttpRequest.BodyPublishers.ofString(j, StandardCharsets.UTF_8)).build();
+                if (CLIENT.send(req, HttpResponse.BodyHandlers.discarding()).statusCode() == 200) sentAnim = j;
+            } catch (Exception ignored) {}
+        }, "XLetxzX-Anim");
         t.setDaemon(true);
         t.start();
     }
