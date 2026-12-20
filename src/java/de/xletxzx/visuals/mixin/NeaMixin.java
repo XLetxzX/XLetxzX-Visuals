@@ -13,5 +13,7 @@ public abstract class NeaMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
     private void xletxzx$nea(HumanoidRenderState state, CallbackInfo ci) {
         try { de.xletxzx.visuals.Nea.apply((HumanoidModel<?>) (Object) this, state); } catch (Throwable t) { de.xletxzx.visuals.Nea.error(t); }
+        // Emotes (Owner jar): your own player plays the emote on top
+        try { if (de.xletxzx.visuals.Emotes.any()) de.xletxzx.visuals.Emotes.apply((HumanoidModel<?>) (Object) this, state); } catch (Throwable ignored) {}
     }
 }

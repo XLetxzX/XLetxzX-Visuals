@@ -23,9 +23,17 @@ public abstract class SelfStateMixin {
         boolean self = entity == Minecraft.getInstance().player;
         SelfArmor.mark(state, self);
         if (self && Bridge.menuPreview) {
+            de.xletxzx.visuals.Emotes.tagPreview(state);   // emote menu: this skin plays an emote
             // skin preview in the XLetxzX menu: always just the plain skin. "Hide armor" works here too -
             // only the TXT glint preview shows the armour (that is what it is for)
             if (Bridge.glintPreview) SelfArmor.mark(state, false);
+            // 2026-12-20 (user): the skin in the menu is always shown WITHOUT armour (only the TXT glint preview keeps it)
+            else if (state instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState hs) {
+                hs.headEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+                hs.chestEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+                hs.legsEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+                hs.feetEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+            }
             state.displayFireAnimation = false;
             state.nameTag = null;
             //#if MC >= 1.21.9
