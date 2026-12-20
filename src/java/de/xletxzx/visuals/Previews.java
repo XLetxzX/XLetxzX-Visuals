@@ -65,7 +65,7 @@ final class Previews {
                 case ExtrasPanel.TITLE -> title(x, y, w);
                 case ExtrasPanel.CLEANF3 -> f3(x, y, w);
                 case ExtrasPanel.ZOOM -> zoom(x, y, w);
-                default -> { }
+                default -> generic(tab, x, y, w);
             }
         } catch (Throwable ignored) {}
         // "PREVIEW" chip top right with a small live dot
@@ -102,6 +102,15 @@ final class Previews {
             case ExtrasPanel.CPVP -> { m = Items.END_CRYSTAL; o = Items.TOTEM_OF_UNDYING; }
             case ExtrasPanel.DURA -> { m = Items.NETHERITE_PICKAXE; o = null; }
             case ExtrasPanel.SFIX -> { m = Items.NETHERITE_AXE; o = Items.SHIELD; }
+            // 2026-12-20: every other page shows your skin too
+            case ExtrasPanel.SCORE, ExtrasPanel.NAMES, ExtrasPanel.ICONT, ExtrasPanel.CHATH, ExtrasPanel.FREELOOK,
+                 ExtrasPanel.WAVY, ExtrasPanel.ANAMES -> { m = Items.AIR; o = null; }
+            case ExtrasPanel.GLOWT -> { m = Items.TOTEM_OF_UNDYING; o = Items.END_CRYSTAL; }
+            case ExtrasPanel.GLOWH -> { m = Items.END_CRYSTAL; o = Items.RESPAWN_ANCHOR; }
+            case ExtrasPanel.EFFECTS, ExtrasPanel.CHIT -> { m = Items.NETHERITE_SWORD; o = null; }
+            case ExtrasPanel.LOOT -> { m = Items.DIAMOND; o = Items.GOLDEN_APPLE; }
+            case ExtrasPanel.DROPT, ExtrasPanel.INVSEE -> { m = Items.TOTEM_OF_UNDYING; o = null; }
+            case ExtrasPanel.GAMES -> { m = Items.GOLD_INGOT; o = null; }
             default -> { return null; }
         }
         return new ItemStack[]{new ItemStack(m), o == null ? ItemStack.EMPTY : new ItemStack(o)};
@@ -116,7 +125,65 @@ final class Previews {
             || tab == ExtrasPanel.SCHAT || tab == ExtrasPanel.WAYPOINTS || tab == ExtrasPanel.ARMORT || tab == ExtrasPanel.CHATK
             || tab == ExtrasPanel.CPVP || tab == ExtrasPanel.SOUNDS || tab == ExtrasPanel.SKY || tab == ExtrasPanel.DURA
             || tab == ExtrasPanel.PARTS || tab == ExtrasPanel.SHADE || tab == ExtrasPanel.FULLB || tab == ExtrasPanel.SFIX
-            || tab == ExtrasPanel.AURA || tab == ExtrasPanel.TITLE || tab == ExtrasPanel.CLEANF3 || tab == ExtrasPanel.ZOOM;
+            || tab == ExtrasPanel.AURA || tab == ExtrasPanel.TITLE || tab == ExtrasPanel.CLEANF3 || tab == ExtrasPanel.ZOOM
+            || GENERIC.containsKey(tab);
+    }
+
+    // ---------------------------------------------------------------- the other pages: your skin + a small card of the effect
+    /** page -> what you see of it */
+    private static final java.util.Map<Integer, String> GENERIC = java.util.Map.ofEntries(
+        java.util.Map.entry(ExtrasPanel.SCORE, "Your own scoreboard at the side of the screen"),
+        java.util.Map.entry(ExtrasPanel.NAMES, "Your name above your head in F5, with or without the dark box"),
+        java.util.Map.entry(ExtrasPanel.GLOWT, "Chosen items glow in your hand and on the ground"),
+        java.util.Map.entry(ExtrasPanel.GLOWH, "Anchors, crystals and picked blocks glow softly in the world"),
+        java.util.Map.entry(ExtrasPanel.EFFECTS, "Effects when you hit or kill a player"),
+        java.util.Map.entry(ExtrasPanel.LOOT, "Dropped loot shines and floats"),
+        java.util.Map.entry(ExtrasPanel.DROPT, "Chosen items cannot be dropped by mistake"),
+        java.util.Map.entry(ExtrasPanel.INVSEE, "Counts the totems and items of other players"),
+        java.util.Map.entry(ExtrasPanel.ICONT, "The XLetxzX Visual´s star in front of mod users' names"),
+        java.util.Map.entry(ExtrasPanel.GAMES, "Small games and the auction from the chat"),
+        java.util.Map.entry(ExtrasPanel.CHATH, "Player heads in front of chat messages"),
+        java.util.Map.entry(ExtrasPanel.CHIT, "A cleaner swing for the items you pick"),
+        java.util.Map.entry(ExtrasPanel.FREELOOK, "Hold Left Alt: the camera turns, your player does not"),
+        java.util.Map.entry(ExtrasPanel.WAVY, "Your cape waves like cloth - move the mouse to turn your skin"),
+        java.util.Map.entry(ExtrasPanel.ANAMES, "Your name in moving colours"));
+
+    private static void generic(int tab, int x, int y, int w) {
+        String desc = GENERIC.get(tab);
+        if (desc == null) return;
+        String glyph = tab < ExtrasPanel.GLYPH.length ? ExtrasPanel.GLYPH[tab] : "";
+        float t = System.currentTimeMillis() / 1000f;
+        int cy = y + H / 2;
+        // the page emoji, softly bobbing, with a glow behind it
+        Ui.rrect(x + 10, cy - 24, 40, 40, 20, Ui.alpha(Ui.accent(), 40));
+        float bob = (float) Math.sin(t * 2.2) * 2f;
+        if (glyph.startsWith("#") && Emoji.has(glyph.substring(1))) Emoji.draw(Ui.g, glyph.substring(1), x + 14, cy - 20 + bob, 32);
+        String title = tab < ExtrasPanel.TABS.length ? ExtrasPanel.TABS[tab] : "";
+        Ui.text(title, x + 60, cy - 18, Ui.text());
+        Ui.text(Ui.fit(desc, w - 70), x + 60, cy - 6, Ui.muted());
+        Boolean on = switch (tab) {
+            case ExtrasPanel.FREELOOK -> Config.get().freelook.on;
+            case ExtrasPanel.WAVY -> Config.get().wavy.on;
+            case ExtrasPanel.NAMES -> Config.get().names.own;
+            case ExtrasPanel.ANAMES -> Config.get().names.anim;
+            default -> null;
+        };
+        if (on != null) {
+            Ui.rrect(x + 60, cy + 8, 34, 11, 3, on ? 0xCC1E7A3E : 0xCC5A1E24);
+            Ui.text(on ? "ON" : "OFF", x + 66, cy + 10, 0xFFFFFFFF);
+        }
+        // Freelook: a small eye that looks around; Wavy Capes: a cloth that waves
+        if (tab == ExtrasPanel.FREELOOK) {
+            int ex = x + w - 60, ey = cy + 6;
+            Ui.rrect(ex - 16, ey - 9, 32, 18, 9, 0xFFEFF3FF);
+            Ui.rrect(ex - 6 + Math.round((float) Math.sin(t * 1.3) * 9), ey - 6, 12, 12, 6, 0xFF2B6FE0);
+        } else if (tab == ExtrasPanel.WAVY) {
+            int bx = x + w - 80;
+            for (int i = 0; i < 16; i++) {
+                int off = Math.round((float) Math.sin(t * 3 - i * 0.5f) * 3 * (i / 16f));
+                Ui.fill(bx + off, cy - 10 + i * 2, 26, 2, Ui.mix(0xFFB07CFF, 0xFF4A2BFF, i / 16f));
+            }
+        }
     }
 
     // ---------------------------------------------------------------- helpers

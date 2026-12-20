@@ -332,6 +332,16 @@ public final class Bridge {
     public static boolean isOwner() { return OnlineCounter.isOwner(); }
     /** True in the Owner jar (marker file), also without an owner key. */
     public static boolean ownerBuild() { return OnlineCounter.ownerBuild(); }
+    /** The Freelook KeyMapping (made in the menu module) - so the Freelook page can change the key. */
+    public static volatile Object flKey;
+    public static void setFreelookMapping(Object k) { flKey = k; }
+    /** Freelook key state, every tick. */
+    public static void freelookKey(boolean down) { Freelook.key(down); }
+    /** Emote menu (key K, Owner jar only). */
+    public static void openEmotes() {
+        Minecraft mc = Minecraft.getInstance();
+        if (Emotes.enabled() && V.screen(mc) == null && mc.player != null) V.setScreen(mc, new EmoteWheelScreen());
+    }
     public static int onlineCount() { return OnlineCounter.online(); }
     public static int onlineTotal() { return OnlineCounter.total(); }
     public static int onlineAllTime() { return OnlineCounter.allTime(); }

@@ -195,6 +195,43 @@ public class Config {
     }
     public Names names = new Names();
 
+    /** Emotes (Owner jar): your own emotes and favourites. A frame = {time 0..1, head xyz, body xyz, right arm xyz,
+     *  left arm xyz, right leg xyz, left leg xyz (degrees, 999 = Minecraft's own pose), jump (pixels)}. */
+    public static class EmoteDef {
+        public String id = "", name = "New emote", emoji = "smile";
+        public int ms = 2000;
+        public boolean loop = false;
+        public java.util.List<float[]> frames = new java.util.ArrayList<>();
+    }
+    public static class EmoteCfg {
+        public java.util.List<EmoteDef> custom = new java.util.ArrayList<>();
+        public java.util.List<String> favs = new java.util.ArrayList<>();
+        public boolean frontView = true;   // turn the camera to the front while an emote plays
+        public boolean bubble = true;      // the emoji above your head
+        /** the emote wheel (key K): 9 places, emote id or "" = empty */
+        public java.util.List<String> wheel = new java.util.ArrayList<>(java.util.List.of("wave", "clap", "laugh", "disco", "floss", "thumbsup", "cry", "loser", "dab"));
+    }
+    public EmoteCfg emotes = new EmoteCfg();
+
+    /** Freelook: hold the key (Left Alt) and look around while your player keeps looking where it did. */
+    public static class Freelook {
+        public boolean on = true;
+        public boolean thirdPerson = true;   // the camera goes behind you while you look around
+        public boolean toggle = false;       // press once = on, press again = off (instead of holding)
+        public boolean invert = false;       // up / down the other way round
+        public int sens = 100;               // percent of the normal mouse speed
+    }
+    public Freelook freelook = new Freelook();
+
+    /** Wavy capes: the cape is drawn in strips that wave like cloth. */
+    public static class WavyCape {
+        public boolean on = true;
+        public boolean others = true;   // also the capes of other players
+        public int strength = 100;      // percent: how far the cloth waves
+        public int speed = 100;         // percent: how fast the waves run down
+    }
+    public WavyCape wavy = new WavyCape();
+
     /** Durability Guard: chosen items cannot be used any more when their durability is at or below the limit. */
     public static class DurGuard {
         public boolean on = false;
@@ -433,7 +470,8 @@ public class Config {
         public boolean rainbow = false, useAccent = true, line = false;
         public int skin = 1;                           // your skin on the title screen: 0 off, 1 right, 2 left
         public boolean rainbow2 = false;               // rainbow of the second word (rainbow = the first one)
-        public int bg = 0;                             // 0 = clean black, 1 = Minecraft panorama
+        public int bg = 0;                             // title screen background: 0 = clean dark, 1 = your head + floating squares, 2 = own picture
+        public String bgImage = "";                    // picture of "XLetxzX Backgrounds" for bg 2
         public int ver = 0;                            // settings version: below 2 = old save, gets the calm defaults once
     }
     public Title title = new Title();

@@ -1,0 +1,356 @@
+package de.xletxzx.visuals;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The emote menu (key K, Owner jar): every emote as a card - click = play, right click = favourite, pen = change it.
+ * Changing a built-in emote makes your own copy ("My emotes"); there every frame can be posed with sliders.
+ */
+final class EmoteScreen extends Screen {
+    private final Screen parent;
+    private final long opened = System.currentTimeMillis();
+    private Config.EmoteDef sel;
+    private long selAt = System.currentTimeMillis(), lastClick;
+
+    EmoteScreen() { this(null); }
+    /** parent = the XLetxzX menu when opened from Extras > Emotes (Back goes there, Play goes into the game). */
+    EmoteScreen(Screen parent) { super(Component.literal("Emotes")); this.parent = parent; }
+
+    /** Your skin in a box, playing this emote (loops). */
+    static void skinPlays(Config.EmoteDef d, long start, int x0, int y0, int x1, int y1, int scale) {
+        Emotes.preview(d, start);
+        try {
+            if (!Previews.skin(x0, y0, x1, y1, scale, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.item.ItemStack.EMPTY, false))
+                Previews.figure((x0 + x1) / 2, y0 + 4, y1 - y0 - 8);
+        } finally {
+            Emotes.preview(null, 0);
+        }
+    }
+
+    private void playAndClose(Config.EmoteDef d) {
+        Emotes.play(d);
+        V.setScreen(minecraft, null);   // straight into the game, so you see yourself
+    }
+
+    private static int cat = 0;
+    private String q = "";
+    private int scroll, maxScroll;
+    private Config.EmoteDef edit;
+    private int frame = 0, part = 2;
+    private boolean nameFocus;
+
+    /** emojis you can pick for the bubble above your head ("L" = a big green L, "" = none) */
+    private static final String[] EMOJIS = {"smile", "laugh", "cry", "angry", "love", "wow", "sleep", "think", "cool", "thumbsup", "thumbsdown",
+        "heart", "fire", "skull", "sparkles", "star", "crown", "note", "dance", "hand", "ghost", "bolt", "gift", "cape", "bird", "water", "L", ""};
+
+    @Override public boolean isPauseScreen() { return false; }
+
+    /** No blur: you see yourself behind the menu. */
+    @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) { }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        Ui.begin(g, font, mx, my);
+        g.fill(0, 0, width, height, 0x66000000);
+        if (edit == null) list(); else editor();
+    }
+
+    // ================================================================ list
+    private List<Config.EmoteDef> shown() {
+        List<Config.EmoteDef> out = new ArrayList<>();
+        String f = q.trim().toLowerCase(java.util.Locale.ROOT);
+        for (Config.EmoteDef d : Emotes.all()) {
+            String c = Emotes.catOf(d);
+            boolean fav = Emotes.cfg().favs.contains(d.id);
+            boolean inCat = cat == 0 || (cat == 1 ? fav : Emotes.CATS[cat].equals(c));
+            if (inCat && (f.isEmpty() || d.name.toLowerCase(java.util.Locale.ROOT).contains(f) || c.toLowerCase(java.util.Locale.ROOT).contains(f))) out.add(d);
+        }
+        return out;
+    }
+
+    // wheel: -1 = normal; 0..7 = "pick an emote for this wheel place" (from the wheel); choosing = the place picker is open
+    private int pickSlot = -1;
+    private boolean choosing;
+
+    void pickFor(int slot) { pickSlot = slot; }
+
+    private void list() {
+        int pw = Math.min(width - 16, 900), ph = height - 16, px = (width - pw) / 2, py = 8;
+        Ui.rrect(px, py, pw, ph, Ui.corner(8), Ui.alpha(0xFF0B0D16, 238));
+        Ui.border(px, py, pw, ph, Ui.alpha(Ui.accent(), 70));
+        Config.EmoteCfg c = Emotes.cfg();
+        List<Config.EmoteDef> l = shown();
+
+        // ---- top bar: title, groups, search, new
+        int tx = px + 12;
+        if (parent != null) { if (Ui.button("<", tx, py + 9, 18, 18, false)) { onClose(); return; } tx += 24; }
+        Ui.text("Emotes", tx, py + 14, 0xFFFFFFFF);
+        tx += Ui.w("Emotes") + 16;
+        int sw = 150, sx = px + pw - 12 - 54 - 8 - sw;
+        for (int i = 0; i < Emotes.CATS.length; i++) {
+            int bw = Ui.w(Emotes.CATS[i]) + 16;
+            if (tx + bw > sx - 8) break;
+            if (Ui.button(Emotes.CATS[i], tx, py + 9, bw, 18, cat == i)) { cat = i; scroll = 0; }
+            tx += bw + 4;
+        }
+        Ui.rrect(sx, py + 9, sw, 18, 9, 0xFF05060C);
+        Ui.border(sx, py + 9, sw, 18, Ui.alpha(Ui.accent(), q.isEmpty() ? 60 : 160));
+       boolean caret = (System.currentTimeMillis() / 500) % 2 == 0;
+        Ui.text(q.isEmpty() ? "Search" : Ui.fit(q, sw - 20) + (caret ? "_" : ""), sx + 9, py + 14, q.isEmpty() ? Ui.muted() : Ui.text());
+        if (Ui.button("+ New", px + pw - 12 - 54, py + 9, 54, 18, false)) { open(Emotes.copy(null)); return; }
+        Ui.fill(px + 10, py + 34, pw - 20, 1, 0x18FFFFFF);
+
+        // ---- right: your skin plays the chosen emote, buttons, the wheel
+        int rw = Math.min(230, pw / 3), rx = px + pw - rw - 12, ry = py + 44, rh = ph - 54;
+        if (sel == null || !Emotes.all().contains(sel)) { sel = l.isEmpty() ? null : l.get(0); selAt = System.currentTimeMillis(); }
+        Ui.rrect(rx, ry, rw, rh, 8, 0xFF0F111B);
+        if (sel != null) {
+            int wheelH = 92, sh = rh - 112 - wheelH;
+            Ui.g.fillGradient(rx + 1, ry + 1, rx + rw - 1, ry + sh, 0xFF0B0E1E, 0xFF1A1530);
+            skinPlays(sel, selAt, rx + 2, ry + 6, rx + rw - 2, ry + sh, Math.max(20, sh / 2 - 6));
+            int by = ry + sh + 8;
+            Ui.text(Ui.fit(sel.name, rw - 50), rx + 12, by + 4, 0xFFFFFFFF);
+            boolean fav = c.favs.contains(sel.id);
+            if (Ui.button(fav ? "*" : "+*", rx + rw - 30, by, 20, 16, fav)) { if (!c.favs.remove(sel.id)) c.favs.add(sel.id); Config.save(); }
+            by += 22;
+            if (Ui.button("Play", rx + 10, by, rw - 20, 20, true)) { playAndClose(sel); return; }
+            by += 24;
+            int slot = Emotes.wheelSlot(sel), hw = (rw - 24) / 2;
+            if (Ui.button(choosing ? "Pick a place below" : slot >= 0 ? "On the wheel (" + (slot + 1) + ")" : "Put on the wheel", rx + 10, by, hw, 18, choosing || slot >= 0)) {
+                if (slot >= 0 && !choosing) Emotes.takeOffWheel(sel); else choosing = !choosing;
+            }
+            if (Ui.button("Change", rx + 14 + hw, by, hw, 18, false)) { open(Emotes.isCustom(sel) ? sel : Emotes.copy(sel)); return; }
+            // the wheel: 8 small places - click one to put the chosen emote there
+            int wcx = rx + rw / 2, wcy = ry + rh - wheelH / 2 - 6, wr = 30;
+            Ui.textC(choosing ? "Click a place" : "Your wheel (K)", wcx, wcy - 4, choosing ? Ui.accent() : Ui.muted());
+            List<String> w = Emotes.wheel();
+            for (int i = 0; i < Emotes.WHEEL; i++) {
+                double a = Math.toRadians(i * 360.0 / Emotes.WHEEL - 90);
+                int sx2 = wcx + (int) Math.round(Math.cos(a) * (wr + 6)), sy2 = wcy + (int) Math.round(Math.sin(a) * wr);
+                Config.EmoteDef d = Emotes.byId(w.get(i));
+                boolean hv = Ui.hover(sx2 - 9, sy2 - 9, 18, 18), mine = d == sel;
+                Ui.rrect(sx2 - 9, sy2 - 9, 18, 18, 9, mine ? Ui.alpha(Ui.accent(), 200) : hv && choosing ? 0xFF2C3044 : 0xFF181B27);
+                if (choosing) Ui.border(sx2 - 9, sy2 - 9, 18, 18, Ui.alpha(Ui.accent(), 140));
+                if (d != null) Ui.textC(String.valueOf(i + 1), sx2, sy2 - 4, mine ? 0xFFFFFFFF : 0xFFB8BACB);
+                if (hv && Ui.pressed && choosing) { Ui.pressed = false; Emotes.putOnWheel(sel, i); choosing = false; }
+            }
+        }
+
+        // ---- left: the emotes
+        int lx = px + 12, lw = rx - lx - 12, gy = py + 44;
+        if (pickSlot >= 0) {
+            Ui.rrect(lx, gy, lw, 20, 5, Ui.alpha(Ui.accent(), 60));
+            Ui.text("Pick an emote for wheel place " + (pickSlot + 1), lx + 8, gy + 6, 0xFFFFFFFF);
+            gy += 26;
+        }
+        int gh = py + ph - gy - 26;
+        int cw = 92, chh = 120, cols = Math.max(1, (lw + 8) / (cw + 8));
+        int gx = lx + (lw - (cols * (cw + 8) - 8)) / 2;
+        int rows = (l.size() + cols - 1) / cols;
+        maxScroll = Math.max(0, rows * (chh + 8) - gh);
+        scroll = Math.max(0, Math.min(maxScroll, scroll));
+        Ui.clip(lx - 2, gy, lw + 4, gh);
+        if (l.isEmpty()) Ui.textC(cat == 6 ? "No own emotes yet - press + New or Change." : "Nothing found.", lx + lw / 2, gy + 20, Ui.muted());
+        List<String> wh = Emotes.wheel();
+        for (int i = 0; i < l.size(); i++) {
+            Config.EmoteDef d = l.get(i);
+            int x = gx + (i % cols) * (cw + 8), y = gy + (i / cols) * (chh + 8) - scroll;
+            if (y + chh < gy || y > gy + gh) continue;
+            boolean hv = Ui.hover(x, y, cw, chh) && Ui.my >= gy && Ui.my < gy + gh, on = d == sel;
+            float lift = Ui.anim(Ui.key("emc" + d.id, x, 0), hv ? 1f : 0f, 14f);
+            int yy = y - Math.round(lift * 2);
+            Ui.rrect(x, yy, cw, chh, 8, on ? Ui.mix(0xFF151826, Ui.accent(), 0.18f) : hv ? 0xFF181B28 : 0xFF12141E);
+            Ui.border(x, yy, cw, chh, on ? Ui.accent() : hv ? 0x40FFFFFF : 0x14FFFFFF);
+            if (yy >= gy && yy + chh <= gy + gh) {
+                Ui.g.fillGradient(x + 3, yy + 3, x + cw - 3, yy + chh - 24, 0xFF0B0E1E, 0xFF191430);
+                skinPlays(d, opened + i * 211L, x + 3, yy + 5, x + cw - 3, yy + chh - 24, 40);
+            }
+            Ui.textC(Ui.fit(d.name, cw - 8), x + cw / 2, yy + chh - 16, on || hv ? 0xFFFFFFFF : 0xFFC9CBDA);
+            if (c.favs.contains(d.id)) Ui.rrect(x + 5, yy + 5, 6, 6, 3, 0xFFFFC83D);   // favourite: small gold dot
+            int ws = wh.indexOf(d.id);
+            if (ws >= 0) { Ui.rrect(x + 4, yy + chh - 38, 14, 11, 3, Ui.alpha(Ui.accent(), 210)); Ui.textC(String.valueOf(ws + 1), x + 11, yy + chh - 36, 0xFFFFFFFF); }
+            if (hv && Ui.pressed) {
+                Ui.pressed = false;
+                if (pickSlot >= 0) { Emotes.putOnWheel(d, pickSlot); Ui.unclip(); V.setScreen(minecraft, new EmoteWheelScreen()); return; }
+                long now = System.currentTimeMillis();
+                if (on && now - lastClick < 350) { Ui.unclip(); playAndClose(d); return; }   // double click = play
+                lastClick = now;
+                if (!on) { sel = d; selAt = now; choosing = false; }
+            }
+            if (hv && Ui.rpressed) { Ui.rpressed = false; if (!c.favs.remove(d.id)) c.favs.add(d.id); Config.save(); }
+        }
+        Ui.unclip();
+
+        // ---- bottom: two small switches
+        int oy = py + ph - 20;
+        if (Ui.toggle(lx, oy, c.frontView)) { c.frontView = !c.frontView; Config.save(); }
+        Ui.text("Front camera", lx + 28, oy + 2, Ui.muted());
+        int ox = lx + 40 + Ui.w("Front camera");
+        if (Ui.toggle(ox, oy, c.bubble)) { c.bubble = !c.bubble; Config.save(); }
+        Ui.text("Emoji above my head", ox + 28, oy + 2, Ui.muted());
+        Ui.textR("click = choose   double click = play   right click = favourite", lx + lw, oy + 2, 0x66FFFFFF);
+        if (Emotes.active() && Ui.button("Stop", ox + 40 + Ui.w("Emoji above my head"), oy - 3, 44, 16, false)) Emotes.stop();
+    }
+    private void open(Config.EmoteDef d) { edit = d; sel = d; selAt = System.currentTimeMillis(); frame = 0; part = 2; nameFocus = false; cat = 6; }
+
+    // ================================================================ editor (own emotes)
+    private void editor() {
+        Config.EmoteDef d = edit;
+        int pw = Math.min(width - 20, 620), ph = height - 20, px = (width - pw) / 2, py = 10;
+        Ui.rrect(px, py, pw, ph, Ui.corner(6), Ui.alpha(0xFF0C0E17, 225));
+        Ui.border(px, py, pw, ph, Ui.alpha(Ui.accent(), 120));
+        if (Ui.button("< Back", px + 8, py + 8, 56, 16, false)) { done(); return; }
+        Ui.text("Change emote", px + 72, py + 12, Ui.text());
+        if (Ui.button("Test", px + pw - 120, py + 8, 50, 16, true)) { Config.save(); playAndClose(d); return; }
+        if (Ui.button("Delete", px + pw - 64, py + 8, 56, 16, false)) {
+            Emotes.cfg().custom.remove(d); Emotes.cfg().favs.remove(d.id); Config.save(); edit = null; return;
+        }
+        // your skin playing what you are making (changes show at once)
+        int pvw = 110, pvx = px + pw - pvw - 10, pvy = py + 30, pvh = Math.min(170, ph - 40);
+        Ui.rrect(pvx, pvy, pvw, pvh, 6, 0xFF10121C);
+        Ui.g.fillGradient(pvx + 1, pvy + 1, pvx + pvw - 1, pvy + pvh - 1, 0xFF0B0E1E, 0xFF1A1530);
+        skinPlays(d, selAt, pvx + 2, pvy + 4, pvx + pvw - 2, pvy + pvh - 4, Math.max(20, pvh / 2 - 8));
+        int x = px + 12, w = pw - 24 - pvw - 10, y = py + 34;
+        // name
+        Ui.text("Name", x, y + 4, Ui.muted());
+        Ui.rrect(x + 50, y, w - 50, 16, 4, 0xFF05060C);
+        Ui.border(x + 50, y, w - 50, 16, Ui.alpha(Ui.accent(), nameFocus ? 220 : 90));
+        boolean caret = nameFocus && (System.currentTimeMillis() / 500) % 2 == 0;
+        Ui.text(d.name + (caret ? "_" : ""), x + 55, y + 4, Ui.text());
+        if (Ui.pressed && Ui.hover(x + 50, y, w - 50, 16)) { nameFocus = true; Ui.pressed = false; }
+        else if (Ui.pressed) nameFocus = false;
+        y += 22;
+        // emoji
+        Ui.text("Emoji", x, y + 4, Ui.muted());
+        int ei = java.util.Arrays.asList(EMOJIS).indexOf(d.emoji == null ? "" : d.emoji);
+        if (Ui.button("<", x + 50, y, 16, 16, false)) { ei = (Math.max(0, ei) + EMOJIS.length - 1) % EMOJIS.length; d.emoji = EMOJIS[ei]; }
+        if (d.emoji != null && Emoji.has(d.emoji)) Emoji.draw(Ui.g, d.emoji, x + 72, y - 1, 18);
+        else Ui.text(d.emoji == null || d.emoji.isEmpty() ? "none" : d.emoji, x + 74, y + 4, 0xFF3DDC5A);
+        if (Ui.button(">", x + 96, y, 16, 16, false)) { ei = (ei + 1) % EMOJIS.length; d.emoji = EMOJIS[ei]; }
+        if (Ui.toggle(x + 130, y + 2, d.loop)) d.loop = !d.loop;
+        Ui.text("Repeat until I move", x + 158, y + 4, Ui.muted());
+        y += 22;
+        d.ms = Ui.slider("emoms", "Length", String.format(java.util.Locale.ROOT, "%.1f s", d.ms / 1000f), x, y, w, d.ms, 300, 8000);
+        y += 30;
+
+        // frames
+        List<float[]> fr = d.frames;
+        frame = Math.max(0, Math.min(fr.size() - 1, frame));
+        Ui.text("Frames", x, y + 4, Ui.muted());
+        int fx = x + 50;
+        for (int i = 0; i < fr.size(); i++) {
+            if (Ui.button(String.valueOf(i + 1), fx, y, 18, 16, frame == i)) frame = i;
+            fx += 21;
+        }
+        if (fr.size() < 12 && Ui.button("+", fx + 4, y, 18, 16, false)) {
+            float[] cur = fr.get(frame).clone();
+            float t0 = cur[0], t1 = frame + 1 < fr.size() ? fr.get(frame + 1)[0] : 1f;
+            if (frame + 1 >= fr.size()) { fr.get(frame)[0] = Math.max(0f, t0 - (t0 - (frame > 0 ? fr.get(frame - 1)[0] : 0f)) / 2f); cur[0] = 1f; }
+            else cur[0] = (t0 + t1) / 2f;
+            fr.add(frame + 1, cur);
+            frame++;
+        }
+        if (fr.size() > 2 && Ui.button("-", fx + 26, y, 18, 16, false)) { fr.remove(frame); frame = Math.max(0, frame - 1); fr.get(0)[0] = 0f; fr.get(fr.size() - 1)[0] = 1f; }
+        y += 22;
+        float[] f = fr.get(frame);
+        if (frame > 0 && frame < fr.size() - 1) {
+            int lo = Math.round(fr.get(frame - 1)[0] * 100) + 1, hi = Math.round(fr.get(frame + 1)[0] * 100) - 1;
+            int v = Ui.slider("emot", "When in the emote", Math.round(f[0] * 100) + " %", x, y, w, Math.round(f[0] * 100), Math.min(lo, hi), Math.max(lo, hi));
+            f[0] = v / 100f;
+            y += 30;
+        } else { Ui.text(frame == 0 ? "First frame (start)" : "Last frame (end)", x, y + 2, Ui.muted()); y += 16; }
+
+        // body part + sliders
+        int bx = x;
+        for (int i = 0; i < Emotes.PARTS.length; i++) {
+            int bw = Ui.w(Emotes.PARTS[i]) + 12;
+            if (bx + bw > x + w) { bx = x; y += 20; }
+            if (Ui.button(Emotes.PARTS[i], bx, y, bw, 16, part == i)) part = i;
+            bx += bw + 4;
+        }
+        y += 22;
+        if (part == 6) {
+            int j = Math.round(f[Emotes.JUMP + 1] == Emotes.KEEP ? 0 : f[Emotes.JUMP + 1]);
+            f[Emotes.JUMP + 1] = Ui.slider("emoj", "Up / down", (-j) + " px", x, y, w, j, -16, 16);
+            y += 30;
+        } else {
+            String[] ax = {"Forward / back", "Turn", "Sideways"};
+            boolean keep = f[1 + part * 3] == Emotes.KEEP && f[2 + part * 3] == Emotes.KEEP && f[3 + part * 3] == Emotes.KEEP;
+            for (int a = 0; a < 3; a++) {
+                int idx = 1 + part * 3 + a;
+                int v = f[idx] == Emotes.KEEP ? 0 : Math.round(f[idx]);
+                int nv = Ui.slider("emoa" + a, ax[a], f[idx] == Emotes.KEEP ? "normal" : v + "°", x, y, w, v, -180, 180);
+                if (nv != v) {   // touching one slider takes this part out of Minecraft's own pose
+                    for (int b = 0; b < 3; b++) if (f[1 + part * 3 + b] == Emotes.KEEP) f[1 + part * 3 + b] = 0f;
+                    f[idx] = nv;
+                }
+                y += 28;
+            }
+            if (Ui.button(keep ? "Normal Minecraft pose (on)" : "Back to the normal Minecraft pose", x, y, w, 16, keep))
+                for (int b = 0; b < 3; b++) f[1 + part * 3 + b] = Emotes.KEEP;
+            y += 22;
+        }
+        Ui.text("Tip: \"Test\" plays it - K and the pen bring you back here.", x, Math.min(y + 4, py + ph - 14), Ui.muted());
+    }
+
+    private void done() { Config.save(); edit = null; nameFocus = false; }
+
+    // ================================================================ input
+    private void typed(String s) {
+        if (edit != null) { if (nameFocus && edit.name.length() < 32) edit.name += s; }
+        else if (q.length() < 32) { q += s; scroll = 0; }
+    }
+
+    private boolean back() {
+        if (edit != null && nameFocus && !edit.name.isEmpty()) { edit.name = edit.name.substring(0, edit.name.length() - 1); return true; }
+        if (edit == null && !q.isEmpty()) { q = q.substring(0, q.length() - 1); scroll = 0; return true; }
+        return false;
+    }
+
+    private boolean key(int key) {
+        if (key == GLFW.GLFW_KEY_BACKSPACE) return back();
+        if (key == GLFW.GLFW_KEY_ESCAPE && edit != null) { done(); return true; }
+        if (key == GLFW.GLFW_KEY_ENTER && edit != null) { nameFocus = false; return true; }
+        return false;
+    }
+
+    //#if MC >= 1.21.9
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent e) { return key(e.key()) || super.keyPressed(e); }
+
+    @Override
+    public boolean charTyped(net.minecraft.client.input.CharacterEvent e) {
+        if (Character.isISOControl(e.codepoint())) return false;
+        typed(new String(Character.toChars(e.codepoint())));
+        return true;
+    }
+    //#else
+    //$$ @Override
+    //$$ public boolean keyPressed(int key, int scan, int mods) { return key(key) || super.keyPressed(key, scan, mods); }
+    //$$
+    //$$ @Override
+    //$$ public boolean charTyped(char c, int mods) {
+    //$$     if (Character.isISOControl(c)) return false;
+    //$$     typed(String.valueOf(c));
+    //$$     return true;
+    //$$ }
+    //#endif
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double sx, double sy) {
+        if (edit == null) scroll = Math.max(0, Math.min(maxScroll, scroll - (int) (sy * 24)));
+        return true;
+    }
+
+    @Override
+    public void onClose() {
+        if (edit != null) Config.save();
+        if (parent != null) V.setScreen(minecraft, parent); else super.onClose();
+    }
+}

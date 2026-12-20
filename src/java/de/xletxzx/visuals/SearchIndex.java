@@ -28,7 +28,11 @@ final class SearchIndex {
         o(BLOCK, "Gradient (secondary color)", "Rainbow", "Enable mod rendering", "Show vanilla outline", "Pulse (breathing opacity)", "On players", "On mobs too", "Fill on players", "2nd / 3rd layer on players", "Speed", "Delay", "Saturation", "Brightness", "Opacity", "Mode", "Shape style", "Face mode", "Glide to the next block", "Grow in", "Fade in", "Animation speed");
         o(FONTS, "Bold text", "Italic text", "Underlined text", "Menu opacity", "Corner radius", "Snow in menu");
         o(NAMES, "Show my own name in F5", "Also in the front view", "Also while sneaking", "No background behind my name", "No background behind all names");
-        o(ANAMES, "Enabled", "Colour style", "Style", "Letters up and down", "Height", "Direction", "Speed", "Wave length", "Colour sets", "Bold", "Italic", "Also in the tab list");
+        o(EMOTES, "Emotes", "Emote", "Dance", "Wave", "Clap");
+        o(FREELOOK, "Freelook key");
+        o(WAVY,"Wavy Capes", "Cape", "Also other players", "Wave strength", "Wave speed");
+        o(FREELOOK,"Freelook", "Look around", "Camera behind me", "Press instead of hold", "Invert up / down", "Mouse speed");
+        o(ANAMES,"Enabled", "Colour style", "Style", "Letters up and down", "Height", "Direction", "Speed", "Wave length", "Colour sets", "Bold", "Italic", "Also in the tab list");
         o(SCORE, "ScoreBoard", "Name (ping)", "Rank (from the server)", "Money (from the server)", "Kills", "Deaths", "Playtime", "K/D", "Totem pops", "Ping (own line)", "FPS", "Health", "Coordinates", "Players online", "Clock", "Other lines of the server's scoreboard", "Background", "Text shadow", "Background opacity", "Size", "Move left / right", "Move up / down");
         o(ARMORT, "Enchantment glint", "Armor trims", "Side by side", "Warning at the top right", "Warn at", "Show the warning for", "Warning sound", "Sound volume");
         o(CHATK, "Enable Chat Hotkeys");

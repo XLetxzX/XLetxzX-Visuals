@@ -154,6 +154,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         try { AuctionScreen.hud(g); } catch (Throwable ignored) {}
         Tone.begin(ExtrasPanel.WAYPOINTS);
         try { Waypoints.renderHud(g); } catch (Throwable ignored) {}
+        try { if (Emotes.active()) Emotes.renderHud(g); } catch (Throwable ignored) {}
         Tone.reset();
         HudRenderer.render(g);
         try { DropLock.hotbar(g); } catch (Throwable ignored) {}
@@ -213,6 +214,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         Cpvp.tick(mc);
         Glow.tick(mc);
         OnlineCounter.tick(mc);
+        try { Emotes.tick(mc); } catch (Throwable ignored) {}
         XTitleScreen.ensure(mc);
         Updater.tick(mc);
         OnlineCounter.checkUsers(mc);
@@ -228,7 +230,19 @@ public class XLetxzXVisuals implements ClientModInitializer {
         if (w == 0) return;
         Config c = Config.get();
         long now = System.currentTimeMillis();
-        if (!startDone) { startDone = true; try { Presets.startup(); } catch (Throwable ignored) {} }
+        if (!startDone) {
+            startDone = true;
+            try { Presets.startup(); } catch (Throwable ignored) {}
+            // Settings > Performance "VSync off": also at every game start (a launcher or the video settings may have
+            // switched VSync on again - it holds the FPS at the screen's 60 Hz)
+            try {
+                if (Config.get().perf.vsyncOff && mc.options.enableVsync().get()) {
+                    mc.options.enableVsync().set(false);
+                    mc.options.save();
+                    System.out.println("[XLetxzX] VSync switched off (Settings > Performance)");
+                }
+            } catch (Throwable ignored) {}
+        }
         if (!packScanStarted && de.xletxzx.visuals.V.overlay(mc) == null && (de.xletxzx.visuals.V.screen(mc) instanceof TitleScreen || mc.level != null)) {
             packScanStarted = true;
             PacksPanel.rescanPacks();   // find every resource pack - now that Minecraft has finished loading

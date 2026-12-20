@@ -27,7 +27,10 @@ public final class OnlineCounter {
     static final String URL = "https://xletxzx-online.xletxzx-xletxzx.workers.dev";
     static final String VERSION = "1.5";
     /** every 20 s "I am still here" - the server counts you as offline 60 s after the last one ("live" versions) */
-    private static final long PING_MS = 5 * 1000L, OWNER_MS = 1000L;
+    // 2026-12-20: the free Cloudflare plan allows 100,000 requests a day for ALL players together - 5 s pings and a
+    // 1 s owner list used 67,000 by the afternoon. Now: ping every 30 s (the server counts you online for 60 s),
+    // owner list every 10 s, mod-icon check every 30 s.
+    private static final long PING_MS = 30 * 1000L, OWNER_MS = 10 * 1000L;
     private static boolean inWorld;
     /** true from the first report after the game started until the game is closed */
     private static volatile boolean reported;
@@ -189,7 +192,7 @@ public final class OnlineCounter {
     static void checkUsers(Minecraft mc) {
         if (!Config.get().privacy.icons || mc.getConnection() == null) return;
         long now = System.currentTimeMillis();
-        if (now - lastCheck < 15_000) return;   // every 15 seconds (5 s cost CPU in the background, measured 2026-12-18)
+        if (now - lastCheck < 30_000) return;   // every 30 seconds (Cloudflare request limit, see PING_MS)
         lastCheck = now;
         // yourself and the players you can see first (many servers put fake entries into the tab list),
         // then the tab list

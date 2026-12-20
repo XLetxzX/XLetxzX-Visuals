@@ -115,7 +115,7 @@ public class XTitleScreen extends TitleScreen {
         float in = ease((now - opened) / 700f);   // everything slides in when the screen opens
         Config.Title tc = cfg();
 
-        cleanBackground(g, width, height);
+        drawBackground(g, tc, mx, my, now);
 
         long w = GLFW.glfwGetCurrentContext();
         boolean d = w != 0 && GLFW.glfwGetMouseButton(w, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
@@ -218,8 +218,21 @@ public class XTitleScreen extends TitleScreen {
         }
         if (chov && !colOpen) tip(g, "Title colour & your skin", mx, my);
         if (NewMarks.isNew("title2")) NewMarks.draw(g, cx0 + cs - 4, cy0 - 4);
-        if (chov && click) { colOpen = !colOpen; click = false; NewMarks.see("title2"); }
+        if (chov && click) { colOpen = !colOpen; bgOpen = false; click = false; NewMarks.see("title2"); }
+
+        // ---------------- background button right of it: dark, your head, or one of your own pictures
+        int bx0 = cx0 + cs + 6;
+        boolean bhov = mx >= bx0 && mx < bx0 + cs && my >= cy0 && my < cy0 + cs;
+        float bv = Math.max(hv("bgbtn", bhov, dt), bgOpen ? 1f : 0f);
+        rr(g, bx0, cy0, cs, cs, 6, Ui.alpha(0xFFFFFFFF, (int) ((20 + bv * 30) * in)));
+        border(g, bx0, cy0, cs, cs, 6, Ui.alpha(0xFFFFFFFF, (int) (bv * 96 * in)));
+        pictureIcon(g, bx0 + 5, cy0 + 6, Ui.alpha(Ui.mix(0xFFB0B0B0, 0xFFFFFFFF, bv), (int) ((170 + bv * 85) * in)));
+        if (bhov && !bgOpen) tip(g, "Background", mx, my);
+        if (NewMarks.isNew("titlebg1")) NewMarks.draw(g, bx0 + cs - 4, cy0 - 4);
+        if (bhov && click) { bgOpen = !bgOpen; colOpen = false; click = false; NewMarks.see("titlebg1"); }
+
         if (colOpen) act = colourPanel(g, tc, cx0, cy0 - 6, mx, my, click, a, act);
+        if (bgOpen) bgPanel(g, tc, cx0, cy0 - 6, mx, my, click, a);
 
         if (hh && !colOpen) tip(g, "XLetxzX Visual´s", mx, my);
         if (act != null) run(mc, act);
@@ -321,12 +334,12 @@ public class XTitleScreen extends TitleScreen {
     @Override
     //#if MC >= 1.21.9
     public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
-        if (colOpen && e.key() == GLFW.GLFW_KEY_ESCAPE) { colOpen = false; return true; }
+        if ((colOpen || bgOpen) && e.key() == GLFW.GLFW_KEY_ESCAPE) { colOpen = false; bgOpen = false; return true; }
         return super.keyPressed(e);
     }
     //#else
     //$$ public boolean keyPressed(int key, int scan, int mods) {
-    //$$     if (colOpen && key == GLFW.GLFW_KEY_ESCAPE) { colOpen = false; return true; }
+    //$$     if ((colOpen || bgOpen) && key == GLFW.GLFW_KEY_ESCAPE) { colOpen = false; bgOpen = false; return true; }
     //$$     return super.keyPressed(key, scan, mods);
     //$$ }
     //#endif
@@ -356,6 +369,80 @@ public class XTitleScreen extends TitleScreen {
             g.fill(0, 0, sz, sz, ((14 + i * 29 % 34) << 24) | 0xFFFFFF);
             g.pose().popMatrix();
         }
+    }
+
+    // ---------------------------------------------------------------- background of the title screen (button bottom left)
+    private boolean bgOpen;
+    private java.util.List<String> bgList = java.util.List.of();
+    private long bgListAt;
+
+    /** The chosen background: clean dark, your head with floating squares, or your own picture (darkened, so the buttons stay easy to read). */
+    private void drawBackground(GuiGraphics g, Config.Title tc, int mx, int my, long now) {
+        if (tc.bg == 1) { background(g, width, height, mx, my, now); return; }
+        if (tc.bg == 2 && de.xletxzx.visuals.menu.BgImages.draw(g, tc.bgImage, 0, 0, width, height)) {
+            g.fill(0, 0, width, height, 0x8C000000);
+            g.fillGradient(0, height / 2, width, height, 0x00000000, 0xB4000000);   // darker at the bottom, where the buttons are
+            return;
+        }
+        cleanBackground(g, width, height);
+    }
+
+    /** Small picture icon (frame, sun, hill) for the background button, 12 x 10. */
+    private static void pictureIcon(GuiGraphics g, int x, int y, int c) {
+        g.fill(x, y, x + 12, y + 1, c); g.fill(x, y + 9, x + 12, y + 10, c);
+        g.fill(x, y, x + 1, y + 10, c); g.fill(x + 11, y, x + 12, y + 10, c);
+        g.fill(x + 7, y + 2, x + 9, y + 4, c);                                   // sun
+        for (int i = 0; i < 4; i++) g.fill(x + 2 + i, y + 8 - i, x + 9 - i, y + 9 - i, c);   // hill
+    }
+
+    /** Clean panel above the corner buttons (bottom edge at y): Dark / Head and your own pictures. */
+    private void bgPanel(GuiGraphics g, Config.Title tc, int x, int y, int mx, int my, boolean click, int a) {
+        long now = System.currentTimeMillis();
+        if (now - bgListAt > 2000) { bgListAt = now; bgList = de.xletxzx.visuals.menu.BgImages.list(); }
+        int pad = 10, gp = 5, fw = 170, pw = fw + pad * 2;
+        int cols = 3, tw = (fw - (cols - 1) * gp) / cols, th = 34;
+        int shown = Math.min(bgList.size(), 8), cells = shown + 1, rows = (cells + cols - 1) / cols;
+        int ph = pad + 12 + 18 + 10 + 12 + rows * (th + gp) - gp + 8 + 18 + pad;
+        int py = y - ph;
+        rr(g, x, py, pw, ph, 8, Ui.alpha(0xFF0C0C0C, (int) (a * 0.94f)));
+        border(g, x, py, pw, ph, 8, Ui.alpha(0xFFFFFFFF, (int) (a * 0.10f)));
+        int iy = py + pad;
+
+        g.drawString(font, btn("Background"), x + pad, iy, Ui.alpha(0xFFA0A0A0, a), false);
+        iy += 12;
+        int hw = (fw - gp) / 2;
+        if (chip(g, "Dark", x + pad, iy, hw, tc.bg == 0, mx, my, click, a)) { tc.bg = 0; Config.save(); }
+        if (chip(g, "Head", x + pad + hw + gp, iy, hw, tc.bg == 1, mx, my, click, a)) { tc.bg = 1; Config.save(); }
+        iy += 18 + 10;
+
+        g.drawString(font, btn("Your pictures"), x + pad, iy, Ui.alpha(0xFFA0A0A0, a), false);
+        iy += 12;
+        for (int i = 0; i < cells; i++) {
+            int sx = x + pad + (i % cols) * (tw + gp), sy = iy + (i / cols) * (th + gp);
+            boolean h = mx >= sx && mx < sx + tw && my >= sy && my < sy + th;
+            if (i < shown) {
+                String name = bgList.get(i);
+                boolean on = tc.bg == 2 && name.equals(tc.bgImage);
+                if (on || h) rr(g, sx - 2, sy - 2, tw + 4, th + 4, 6, Ui.alpha(0xFFFFFFFF, (int) (a * (on ? 0.9f : 0.35f))));
+                if (!de.xletxzx.visuals.menu.BgImages.draw(g, name, sx, sy, tw, th)) rr(g, sx, sy, tw, th, 5, Ui.alpha(0xFF1A1A1A, a));
+                if (h && click) { tc.bg = 2; tc.bgImage = name; Config.save(); }
+            } else {   // add a picture from your PC
+                rr(g, sx, sy, tw, th, 5, Ui.alpha(h ? 0xFF2A2A2A : 0xFF1A1A1A, a));
+                Component p = btn("+ Add");
+                g.drawString(font, p, sx + tw / 2 - font.width(p) / 2, sy + th / 2 - 4, Ui.alpha(0xFFFFFFFF, a), false);
+                if (h && click) de.xletxzx.visuals.menu.BgImages.pick(files -> {
+                    String last = null;
+                    for (java.nio.file.Path f : files) { String s = de.xletxzx.visuals.menu.BgImages.importFile(f); if (s != null) last = s; }
+                    if (last != null) { Config.Title t = cfg(); t.bg = 2; t.bgImage = last; Config.save(); bgListAt = 0; }
+                });
+            }
+        }
+        iy += rows * (th + gp) - gp + 8;
+        if (chip(g, "Open folder", x + pad, iy, fw, false, mx, my, click, a)) {
+            try { java.nio.file.Files.createDirectories(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("XLetxzX Backgrounds")); V.openPath(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("XLetxzX Backgrounds")); } catch (Throwable ignored) {}
+        }
+        // a click anywhere else closes the panel
+        if (click && !(mx >= x && mx < x + pw && my >= py && my < py + ph)) bgOpen = false;
     }
 
     /** Title screen: one plain, very dark colour. No light, no head, no squares, nothing moves. */

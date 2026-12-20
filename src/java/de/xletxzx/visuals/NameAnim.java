@@ -36,7 +36,8 @@ public final class NameAnim {
         {"Blood", new int[]{0xFF5A000C, 0xFFFF2B3D}},
         {"Night", new int[]{0xFF2B1A8F, 0xFF4A2BFF, 0xFFFF4FD8}},
         {"Mint", new int[]{0xFF00C9A7, 0xFFC4FCEF}},
-        {"Galaxy", new int[]{0xFF6A00FF, 0xFFFF00C8, 0xFF00E5FF, 0xFFFFFFFF}}};
+        {"Galaxy", new int[]{0xFF6A00FF, 0xFFFF00C8, 0xFF00E5FF, 0xFFFFFFFF}},
+        {"Rainbow", new int[]{0xFFFF3B3B, 0xFFFF9A2E, 0xFFFFE93D, 0xFF3DDC5A, 0xFF3D8BFF, 0xFFB45CFF}}};
 
     public static final int MAX_COLS = 6;
 
@@ -96,9 +97,9 @@ public final class NameAnim {
         double dir = c.animDir == 1 ? -1 : 1;
         double tt = t * sp;
         switch (c.animStyle) {
-            case 1: {   // rainbow running over the letters
-                double h = i / wave - dir * tt * 0.5;
-                return 0xFF000000 | java.awt.Color.HSBtoRGB((float) (h - Math.floor(h)), 0.72f, 1f);
+            case 1: {   // rainbow running over the letters - like the Lyrics "Rainbow Wave" (14 degrees per letter)
+                double h = (i * 14.0 - dir * tt * 125.0) / 360.0;
+                return 0xFF000000 | java.awt.Color.HSBtoRGB((float) (h - Math.floor(h)), 0.65f, 1f);
             }
             case 2:     // the whole name goes through all colours together
                 return ring(cs, tt * 0.35);
@@ -140,8 +141,8 @@ public final class NameAnim {
             Style st = c.animColors ? st0.withColor(TextColor.fromRgb(color(c, cs, i, n, t) & 0xFFFFFF)) : st0;   // style off: own colour
             // letters go up and down in a wave: the same Minecraft letters, drawn 1 - 4 pixels lower (fonts xletxzx:wave1-4)
             if (h > 0 && cp < 128 && (Character.isLetterOrDigit(cp) || cp == '_')) {
-                int d = c.animStyle == 0
-                    // style "Wave": the letters go up and down like the Lyrics "Wave" (0.55 apart), but half as fast (one round every 2.3 s)
+                int d = c.animStyle <= 1
+                    // styles "Wave" and "Rainbow": the letters go up and down like the Lyrics "Wave" (0.55 apart), but half as fast (one round every 2.3 s)
                     ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 1000.0 / 360.0 * sp - dir * i * 0.55)) * h)
                     : (int) Math.round((0.5 - 0.5 * Math.sin(i / wave * Math.PI * 2 - dir * t * sp * 4.0)) * h);
                 if (d > 0) st = st.withFont(WAVE[d]);

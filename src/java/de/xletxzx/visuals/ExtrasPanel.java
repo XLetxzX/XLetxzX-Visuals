@@ -15,23 +15,23 @@ import java.util.Set;
 
 /** EXTRAS content of the XLetxzX menu (drawn inside the menu window). */
 final class ExtrasPanel {
-    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55;
+    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58;
     /** The order of the cards. */
     static final int[] SIDE_TABS = visibleTabs(new int[]{
         HUD, ARMORT, WAYPOINTS, SPOTIFY, DURA, SCORE,                                   // HUD & Info
         CPVP, HAND, GLOWH, POP, CHAMS, SHIELD, SFIX, HIT, CHIT, CROSS, VIEWMODEL, OPAC, ITEMHL,      // PvP
         BLOCK, SKY, DROPS, PHYS, PARTS, SHADE, FULLB, BLUR, SATU, FONTS,                // Look & World
-        COS, ICONT, AURA, NEA, NICK, NAMES, ANAMES, EFFECTS, SOUNDS,                                   // Player & Style
+        COS, EMOTES, WAVY, ICONT, AURA, NEA, NICK, NAMES, ANAMES, EFFECTS, SOUNDS,                                   // Player & Style
         CHATK, CHATH, SCHAT, DISC, INVSEE,                                                            // Chat & Server
-        ZOOM, GAMES, FEATURES, TWEAKS, DROPT, CLEANF3});                                                           // Game
+        ZOOM, FREELOOK, GAMES, FEATURES, TWEAKS, DROPT, CLEANF3});                                                           // Game
 
     /** Animated Names only in the Owner jar (everyone else only sees the owner's animated name). */
     private static int[] visibleTabs(int[] all) {
-        return java.util.Arrays.stream(all).filter(t -> t != ANAMES || NameAnim.canUse()).toArray();
+        return java.util.Arrays.stream(all).filter(t -> (t != ANAMES && t != EMOTES) || NameAnim.canUse()).toArray();
     }
-    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names"};
-    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow"};
-    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D};
+    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes"};
+    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance"};
+    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3};
     private static final String[] MODES = {"Text", "Border", "Background"};
 
     static int tab = HUD;
@@ -76,6 +76,7 @@ final class ExtrasPanel {
         if (tab == PACKLIST || tab == HUD) sel = PackManager.selected();
         Config c = Config.get();
         ctxOn = false;
+        if (tab != EMOTES) emotesOpened = false;   // next click on the Emotes card opens the emote menu again
         boolean cards = home && !packList;
         int cx = x0, cy = y0, cw = W, ch = H;
         if (!packList && !cards) {
@@ -124,7 +125,7 @@ final class ExtrasPanel {
                 case HIT: end = hit(cx, py, cw); break;
                 case NICK: end = nick(cx, py, cw); break;
                 case NAMES: end = namesTab(cx, py, cw); break;
-                case ANAMES: end = animNamesTab(cx, py, cw); break;
+                case ANAMES: end = animNamesTab(cx, py, cw); break; case FREELOOK: end = freelookTab(cx, py, cw); break; case WAVY: end = wavyTab(cx, py, cw); break; case EMOTES: end = emotesTab(cx, py, cw); break;
                 case SCORE: end = scoreTab(cx, py, cw); break;
                 case DURA: end = duraTab(cx, py, cw); break;
                 case PARTS: end = partsTab(cx, py, cw); break;
@@ -208,7 +209,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        AURA, "ego1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -1868,6 +1869,69 @@ private int featuresOn() {
         y += 14;
         Ui.text("Only you see this. F1 hides it like every other name.", x, y, Ui.muted());
         return y + 24;
+    }
+
+    // ================================================================ EMOTES (Owner jar): opens the emote wardrobe
+    private int emotesTab(int x, int y, int w) {
+        Ui.text("Emotes", x, y, Ui.text());
+        Ui.text("Your skin plays every emote - pick one and play it in the game (or press K there).", x, y + 14, Ui.muted());
+        if (Ui.button("Open emotes", x, y + 32, Math.min(w, 160), 20, true) || !emotesOpened) {
+            emotesOpened = true;
+            net.minecraft.client.gui.screens.Screen me = V.screen(minecraft);
+            Minecraft.getInstance().execute(() -> V.setScreen(minecraft, new EmoteScreen(me)));
+        }
+        return y + 60;
+    }
+    private static boolean emotesOpened, flRebind;
+
+    // ================================================================ WAVY CAPES
+    private int wavyTab(int x, int y, int w) {
+        Config.WavyCape c = Config.get().wavy;
+        Ui.text("Wavy Capes", x, y, Ui.text());
+        y += 16;
+        c.on = togD("Enabled", "Real cloth physics: the cape hangs at your back, stays behind when you walk, jump or turn and swings after you.", x, y, w, c.on); y += 30;
+        c.others = togD("Also other players", "Off: only your own cape waves.", x, y, w, c.others); y += 30;
+        c.strength = sl("wvstr", "Cloth movement", " %", x, y, w, c.strength, 0, 250); y += 30;
+        c.speed = sl("wvspd", "Breeze", " %", x, y, w, c.speed, 20, 300); y += 30;
+        Ui.text("Works with every cape Minecraft shows, also your Cosmetics cape.", x, y, Ui.muted());
+        return y + 16;
+    }
+
+    // ================================================================ FREELOOK
+    private int freelookTab(int x, int y, int w) {
+        Config.Freelook f = Config.get().freelook;
+        Ui.text("Freelook", x, y, Ui.text());
+        y += 16;
+        f.on = togD("Enabled", "Hold the Freelook key and look around; your player keeps looking where it did.", x, y, w, f.on); y += 30;
+        // the key: click, then press the new key (right click = keep the old one)
+        net.minecraft.client.KeyMapping km = Bridge.flKey instanceof net.minecraft.client.KeyMapping k ? k : null;
+        if (km != null) {
+            Ui.text("Freelook key", x, y + 5, Ui.text());
+            int bx = x + w - 150;
+            if (flRebind) {
+                Ui.button("Press a key...", bx, y, 150, 18, true);
+                Ui.text("right click = cancel", bx - Ui.w("right click = cancel") - 8, y + 5, Ui.muted());
+                if (Ui.rpressed) { Ui.rpressed = false; flRebind = false; }
+                long win = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
+                for (int code = 32; flRebind && win != 0 && code <= 348; code++) {
+                    if (code == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) continue;
+                    if (org.lwjgl.glfw.GLFW.glfwGetKey(win, code) == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
+                        km.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(code));
+                        net.minecraft.client.KeyMapping.resetMapping();
+                        minecraft.options.save();
+                        flRebind = false;
+                        toast("Freelook key: " + km.getTranslatedKeyMessage().getString());
+                    }
+                }
+            } else if (Ui.button(km.getTranslatedKeyMessage().getString(), bx, y, 150, 18, false)) flRebind = true;
+            y += 26;
+        }
+        f.thirdPerson = togD("Camera behind me", "While you look around the camera goes behind you (third person), then back.", x, y, w, f.thirdPerson); y += 30;
+        f.toggle = togD("Press instead of hold", "Press the key once to start, again to stop.", x, y, w, f.toggle); y += 30;
+        f.invert = togD("Invert up / down", "Moving the mouse up looks down.", x, y, w, f.invert); y += 30;
+        f.sens = sl("flsens", "Mouse speed", " %", x, y, w, f.sens, 20, 300); y += 30;
+        Ui.text("Some servers do not allow freelook - check their rules.", x, y, Ui.muted());
+        return y + 16;
     }
 
     // ================================================================ ANIMATED NAMES
