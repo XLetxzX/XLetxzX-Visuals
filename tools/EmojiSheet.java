@@ -236,6 +236,19 @@ public class EmojiSheet {
         e("question", () -> { f(o(32, 32, 28), BLUE); text("?", 32, 46, 38, 0xFFFFFF); });
         // ------------------------------------------------ faces and cosmetics
         e("cool", () -> { face(GOLD); flat(add(rr(10, 22, 20, 14, 6), rr(34, 22, 20, 14, 6), rr(26, 23, 12, 4, 1)), 0x1B2030); flat(rot(rr(14, 25, 5, 3, 1.5), -20, 16, 26), 0xFFFFFF, 150); flat(rot(rr(38, 25, 5, 3, 1.5), -20, 40, 26), 0xFFFFFF, 150); st(p("M22,44 C28,50 38,50 44,43"), 4, 0x7A4A08); });
+        // ---- faces for the emotes (2026-12-20)
+        e("laugh", () -> { face(GOLD); st(p("M15,27 Q21,19 27,27"), 4, 0x3A2A08); st(p("M37,27 Q43,19 49,27"), 4, 0x3A2A08); f(p("M15,35 H49 C48,55 16,55 15,35 Z"), 0x8A2A2A); flat(rr(19, 35, 26, 5, 1), 0xFFFFFF); flat(el(8, 31, 4, 8), SKY); flat(el(56, 31, 4, 8), SKY); });
+        e("cry", () -> { face(GOLD); flat(el(22, 27, 4, 5), 0x3A2A08); flat(el(42, 27, 4, 5), 0x3A2A08); st(p("M21,49 Q32,40 43,49"), 4, 0x7A4A08); f(p("M44,31 C39,40 39,47 44,49 C49,47 49,40 44,31 Z"), SKY); });
+        e("angry", () -> { face(0xFF6A3D); st(p("M13,19 L28,26"), 4.5, 0x3A1A08); st(p("M51,19 L36,26"), 4.5, 0x3A1A08); flat(el(22, 31, 4, 4), 0x3A1A08); flat(el(42, 31, 4, 4), 0x3A1A08); st(p("M21,50 Q32,41 43,50"), 4.5, 0x3A1A08); });
+        e("love", () -> { face(GOLD);
+            flat(AffineTransform.getTranslateInstance(12, 17).createTransformedShape(AffineTransform.getScaleInstance(0.3, 0.3).createTransformedShape(HEART)), RED);
+            flat(AffineTransform.getTranslateInstance(33, 17).createTransformedShape(AffineTransform.getScaleInstance(0.3, 0.3).createTransformedShape(HEART)), RED);
+            st(p("M20,42 Q32,52 44,42"), 4, 0x7A4A08); });
+        e("thumbsup", () -> { f(rr(18, 29, 28, 26, 7), GOLD); f(rr(24, 6, 11, 28, 5.5), GOLD); st(p("M24,38 H44 M24,45 H44"), 2, 0xC08A20); f(rr(9, 30, 9, 25, 2), BLUE); });
+        e("thumbsdown", () -> { f(rot(rr(18, 29, 28, 26, 7), 180, 32, 32), GOLD); f(rot(rr(24, 6, 11, 28, 5.5), 180, 32, 32), GOLD); st(rot(p("M24,38 H44 M24,45 H44"), 180, 32, 32), 2, 0xC08A20); f(rot(rr(9, 30, 9, 25, 2), 180, 32, 32), BLUE); });
+        e("wow", () -> { face(GOLD); flat(o(22, 25, 5), 0x3A2A08); flat(o(42, 25, 5), 0x3A2A08); flat(o(23.5, 23.5, 1.6), 0xFFFFFF); flat(o(43.5, 23.5, 1.6), 0xFFFFFF); f(el(32, 44, 7, 8), 0x8A2A2A); });
+        e("sleep", () -> { face(GOLD); st(p("M15,29 Q21,34 27,29"), 3.5, 0x3A2A08); st(p("M37,29 Q43,34 49,29"), 3.5, 0x3A2A08); flat(el(32, 45, 4, 3), 0x8A2A2A); text("z", 50, 20, 16f, 0x56C8FF); text("z", 57, 10, 11f, 0x56C8FF); });
+        e("think", () -> { face(GOLD); st(p("M16,20 L27,18"), 3.5, 0x3A2A08); flat(el(22, 27, 4, 5), 0x3A2A08); flat(el(42, 27, 4, 5), 0x3A2A08); st(p("M24,44 L42,42"), 4, 0x7A4A08); f(rr(30, 46, 20, 12, 5), 0xE5A52F); f(rr(43, 38, 7, 14, 3.5), 0xE5A52F); });
         e("smile", () -> { face(GOLD); flat(el(22, 27, 4, 6), 0x3A2A08); flat(el(42, 27, 4, 6), 0x3A2A08); f(p("M17,39 H47 C46,52 18,52 17,39 Z"), 0x8A2A2A); flat(rr(21, 39, 22, 4.5, 1), 0xFFFFFF); });
         e("cape", () -> { f(p("M16,8 C26,14 38,14 48,8 L58,56 C50,60 45,53 39,57 C34,61 29,61 25,57 C19,53 14,60 6,56 Z"), RED); f(rr(14, 5, 36, 7, 3.5), GOLD); st(p("M25,17 L21,48"), 2.6, 0xB8283A); st(p("M39,17 L43,48"), 2.6, 0xB8283A); });
         e("wings", () -> { Path2D q = p("M30,46 C28,24 20,10 4,8 C4,18 7,22 11,24 C7,25 7,30 10,33 C8,36 11,41 15,42 C15,48 24,52 30,46 Z"); f(q, WHITE); f(new AffineTransform(-1, 0, 0, 1, 64, 0).createTransformedShape(q), WHITE); st(p("M11,24 C18,25 23,30 25,36"), 2.4, 0xA9B6D6); st(p("M53,24 C46,25 41,30 39,36"), 2.4, 0xA9B6D6); });
