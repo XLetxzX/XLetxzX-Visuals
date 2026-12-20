@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /** Own background pictures for the menu: kept in the folder "XLetxzX Backgrounds" in the game folder. */
-final class BgImages {
+public final class BgImages {
     private BgImages() {}
 
     private static final class Img { Identifier id; int w, h; int color; }
@@ -64,7 +64,7 @@ final class BgImages {
     }
 
     /** All pictures in the folder, sorted by name. */
-    static List<String> list() {
+    public static List<String> list() {
         List<String> out = new ArrayList<>();
         try {
             Files.createDirectories(dir());
@@ -76,7 +76,7 @@ final class BgImages {
     }
 
     /** Copies a picture into the folder; returns its name there, or null. */
-    static String importFile(Path src) {
+    public static String importFile(Path src) {
         try {
             String n = src.getFileName().toString();
             if (!isImage(n)) return null;
@@ -98,7 +98,7 @@ final class BgImages {
     }
 
     /** Opens the normal Windows "open file" window (in the background, the game keeps running). */
-    static void pick(Consumer<List<Path>> done) {
+    public static void pick(Consumer<List<Path>> done) {
         //#if MC >= 26.3
         //$$ // SDL's own window: it runs next to the game and calls back when you are done
         //$$ try {
@@ -182,7 +182,7 @@ final class BgImages {
     }
 
     /** Draws the picture so it fills the area completely (cut at the sides, never stretched). False if it cannot. */
-    static boolean draw(GuiGraphics ctx, String name, int x, int y, int w, int h) { return draw(ctx, name, x, y, w, h, 255); }
+    public static boolean draw(GuiGraphics ctx, String name, int x, int y, int w, int h) { return draw(ctx, name, x, y, w, h, 255); }
 
     /** alpha 0..255: how visible the picture is (window opacity). */
     static boolean draw(GuiGraphics ctx, String name, int x, int y, int w, int h, int alpha) {
