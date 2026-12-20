@@ -101,6 +101,16 @@ final class ExtrasPanel {
             int egoW = Ego.can(tab) ? egoRow(cx, py) + 10 : 0;
             if (cw - 96 - Ui.w("Share this page:") - 6 > egoW) Ui.text("Share this page:", cx + cw - 96 - Ui.w("Share this page:") - 6, py + 4, Ui.muted());
             py += 22;
+            // "Test in world": the menu closes for a moment and the page's effect is shown in the world
+            boolean newTest = NewMarks.isNew("worldtest1");
+            boolean testClick = Ui.button("Test in world", cx, py, cw, 16, false);
+            if (newTest) NewMarks.draw(Ui.g, cx + cw - 10, py + 4);
+            if (testClick) {
+                NewMarks.see("worldtest1");
+                final int t = tab, sub = KillFx.fx().sub;
+                after = () -> { if (!WorldTest.start(minecraft, t, sub)) toast("Join a world first to test it."); };
+            }
+            py += 22;
             if (Tone.can(tab)) py = toneRow(cx, py, cw);
             py = Previews.draw(tab, cx, py, cw);
             switch (tab) {
@@ -1163,11 +1173,7 @@ private int featuresOn() {
         int hw = (w - 4) / 2;
         final int src = sub;
         if (Ui.button("Test in the world", x, y, hw, 16, true)) {
-            after = () -> {
-                if (minecraft.player == null) { toast("Not in a world."); return; }
-                if (src == 0) KillFx.play(minecraft, minecraft.player);
-                else KillFx.showAt(minecraft, minecraft.player.getX(), minecraft.player.getY(), minecraft.player.getZ(), minecraft.player.getBbHeight(), src);
-            };
+            after = () -> { if (!WorldTest.start(minecraft, EFFECTS, src)) toast("Not in a world."); };
         }
         boolean reset = Ui.button("Reset look", x + hw + 4, y, w - hw - 4, 16, false);
         y += 22;

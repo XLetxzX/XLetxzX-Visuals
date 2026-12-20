@@ -195,6 +195,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
 
     private static void tick(Minecraft mc) {
         HudRenderer.newTick();
+        try { WorldTest.tick(mc); } catch (Throwable ignored) {}
         try { Auction.tick(); } catch (Throwable ignored) {}
         try { Giveaway.tick(); } catch (Throwable ignored) {}
         try { ChatGames.tick(); } catch (Throwable ignored) {}

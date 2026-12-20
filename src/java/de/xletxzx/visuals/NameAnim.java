@@ -141,8 +141,8 @@ public final class NameAnim {
             // letters go up and down in a wave: the same Minecraft letters, drawn 1 - 4 pixels lower (fonts xletxzx:wave1-4)
             if (h > 0 && cp < 128 && (Character.isLetterOrDigit(cp) || cp == '_')) {
                 int d = c.animStyle == 0
-                    // style "Wave": the letters move exactly like the Lyrics "Wave" (0.55 apart, one round every 1.1 s)
-                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 1000.0 / 180.0 * sp - dir * i * 0.55)) * h)
+                    // style "Wave": the letters go up and down like the Lyrics "Wave" (0.55 apart), but half as fast (one round every 2.3 s)
+                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 1000.0 / 360.0 * sp - dir * i * 0.55)) * h)
                     : (int) Math.round((0.5 - 0.5 * Math.sin(i / wave * Math.PI * 2 - dir * t * sp * 4.0)) * h);
                 if (d > 0) st = st.withFont(WAVE[d]);
             }
