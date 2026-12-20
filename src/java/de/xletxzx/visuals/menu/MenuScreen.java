@@ -4203,6 +4203,7 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "! \"Test in world\" is only on pages with an effect now and plays it: Armor warning, Pop Chams (ghost, in F5), Pop Counter (-1 above your head, in F5), Hit Color (you flash in your hit colour, in F5), Cleaner Hit (your item swings)",
                 "+ Extras: every page has a \"Test in world\" button - the menu closes for 4 seconds, you see the effect in the world, then the same page opens again",
                 "! Animated Names: the letters of the style \"Wave\" go up and down half as fast",
                 "! Needs Fabric Loader 0.20.1 or newer now (it brings MixinExtras itself, so the mod has no copy of it and scanners show no \"obfuscated\" hint)",
