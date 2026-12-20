@@ -102,15 +102,17 @@ final class ExtrasPanel {
             if (cw - 96 - Ui.w("Share this page:") - 6 > egoW) Ui.text("Share this page:", cx + cw - 96 - Ui.w("Share this page:") - 6, py + 4, Ui.muted());
             py += 22;
             // "Test in world": the menu closes for a moment and the page's effect is shown in the world
-            boolean newTest = NewMarks.isNew("worldtest1");
-            boolean testClick = Ui.button("Test in world", cx, py, cw, 16, false);
-            if (newTest) NewMarks.draw(Ui.g, cx + cw - 10, py + 4);
-            if (testClick) {
-                NewMarks.see("worldtest1");
-                final int t = tab, sub = KillFx.fx().sub;
-                after = () -> { if (!WorldTest.start(minecraft, t, sub)) toast("Join a world first to test it."); };
+            if (WorldTest.has(tab)) {   // only on pages with an effect you can trigger
+                boolean newTest = NewMarks.isNew("worldtest1");
+                boolean testClick = Ui.button("Test in world", cx, py, cw, 16, false);
+                if (newTest) NewMarks.draw(Ui.g, cx + cw - 10, py + 4);
+                if (testClick) {
+                    NewMarks.see("worldtest1");
+                    final int t = tab;
+                    after = () -> { if (!WorldTest.start(minecraft, t, 0)) toast("Join a world first to test it."); };
+                }
+                py += 22;
             }
-            py += 22;
             if (Tone.can(tab)) py = toneRow(cx, py, cw);
             py = Previews.draw(tab, cx, py, cw);
             switch (tab) {

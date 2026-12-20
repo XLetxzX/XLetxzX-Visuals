@@ -57,6 +57,16 @@ final class PopChams {
         }
     }
 
+    /** "Test in world": a ghost where you stand (also when "your own pops" is off). */
+    static void testGhost(Player p) {
+        Ghost g = new Ghost();
+        g.x = p.getX(); g.y = p.getY(); g.z = p.getZ();
+        g.yaw = p.yBodyRot;
+        g.crouch = p.isCrouching();
+        g.start = System.currentTimeMillis();
+        synchronized (GHOSTS) { GHOSTS.add(g); }
+    }
+
     /** Old way (sound based) - no longer used, the server signal is exact. */
     static void onSound(String id, double x, double y, double z) {
         if (!id.endsWith("item.totem.use")) return;

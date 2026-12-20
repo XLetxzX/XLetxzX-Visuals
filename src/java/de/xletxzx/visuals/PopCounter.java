@@ -38,6 +38,18 @@ final class PopCounter {
         }
     }
 
+    /** "Test in world": one pop on yourself for a moment (undone again with testUndo, so the real count stays). */
+    static void testPop(Player p) {
+        synchronized (POPS) {
+            POPS.merge(p.getUUID(), 1, Integer::sum);
+            LAST.put(p.getUUID(), System.currentTimeMillis());
+        }
+    }
+
+    static void testUndo(Player p) {
+        synchronized (POPS) { POPS.computeIfPresent(p.getUUID(), (k, v) -> v <= 1 ? null : v - 1); }
+    }
+
     /** All totems you have right now: inventory + hotbar + offhand + the one held with the mouse in an open inventory. */
     static int totems() {
         Minecraft mc = Minecraft.getInstance();
