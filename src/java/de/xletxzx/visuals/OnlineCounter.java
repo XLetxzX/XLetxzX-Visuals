@@ -30,7 +30,9 @@ public final class OnlineCounter {
     // 2026-12-20: the free Cloudflare plan allows 100,000 requests a day for ALL players together - 5 s pings and a
     // 1 s owner list used 67,000 by the afternoon. Now: ping every 30 s (the server counts you online for 60 s),
     // owner list every 10 s, mod-icon check every 30 s.
-    private static final long PING_MS = 30 * 1000L, OWNER_MS = 10 * 1000L;
+    // 2026-12-20 evening (user, limit reached): EVERYTHING only every 3 minutes - ping, owner list and mod-icon check.
+    // The ping no longer says " live", so the server counts you online for 10 minutes after the last one.
+    private static final long PING_MS = 3 * 60 * 1000L, OWNER_MS = 3 * 60 * 1000L;
     private static boolean inWorld;
     /** true from the first report after the game started until the game is closed */
     private static volatile boolean reported;
@@ -52,7 +54,7 @@ public final class OnlineCounter {
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
             String name = mc.getUser().getName();
-            if (!async(() -> { post("/ping", "{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + " live\"}"); reported = true; })) lastPing = 0;   // busy: try again next tick
+            if (!async(() -> { post("/ping", "{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\"}"); reported = true; })) lastPing = 0;   // busy: try again next tick
         }
     }
 
@@ -192,7 +194,7 @@ public final class OnlineCounter {
     static void checkUsers(Minecraft mc) {
         if (!Config.get().privacy.icons || mc.getConnection() == null) return;
         long now = System.currentTimeMillis();
-        if (now - lastCheck < 30_000) return;   // every 30 seconds (Cloudflare request limit, see PING_MS)
+        if (now - lastCheck < 180_000) return;   // every 3 minutes (Cloudflare request limit, see PING_MS)
         lastCheck = now;
         // yourself and the players you can see first (many servers put fake entries into the tab list),
         // then the tab list
