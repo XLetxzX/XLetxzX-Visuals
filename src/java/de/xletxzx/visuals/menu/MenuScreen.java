@@ -4204,6 +4204,7 @@ public class MenuScreen extends Screen {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
                 "! Needs Fabric Loader 0.20.1 or newer now (it brings MixinExtras itself, so the mod has no copy of it and scanners show no \"obfuscated\" hint)",
+                "+ Fix: the item search of Glow outline (\"Glowing in the world\") and Cleaner Hit works again",
                 "! Works with older Fabric Loaders again (0.15.0 or newer) - still no MixinExtras copy inside, so scanners still show no \"obfuscated\" hint",
                 "+ Animated Names: only the owner can make one - everyone with the mod sees the owner's animated name (above the head and in the tab list)",
                 "+ Names: \"No box behind your name\" works on 26.2 and 26.3 too",
