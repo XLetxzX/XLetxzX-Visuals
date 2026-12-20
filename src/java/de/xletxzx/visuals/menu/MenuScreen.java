@@ -4203,6 +4203,8 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Extras: every page has a \"Test in world\" button - the menu closes for 4 seconds, you see the effect in the world, then the same page opens again",
+                "! Animated Names: the letters of the style \"Wave\" go up and down half as fast",
                 "! Needs Fabric Loader 0.20.1 or newer now (it brings MixinExtras itself, so the mod has no copy of it and scanners show no \"obfuscated\" hint)",
                 "+ Fix: the item search of Glow outline (\"Glowing in the world\") and Cleaner Hit works again",
                 "! Works with older Fabric Loaders again (0.15.0 or newer) - still no MixinExtras copy inside, so scanners still show no \"obfuscated\" hint",
