@@ -4216,6 +4216,7 @@ public class MenuScreen extends Screen {
                 "+ Emotes: new look like a wardrobe - every card shows YOUR skin doing the emote, your skin plays the chosen one big on the right (Play, Favourite, Change), double click plays it; the editor shows your skin live",
                 "+ Extras: new page \"Emotes\" (Owner) opens the emote menu; 6 more emotes (Sad, Shocked, Dab, Point and laugh, Cheer, Kneel)",
                 "+ Freelook: change the key right on the Freelook page",
+                "! Online counter: the mod talks to the server only every 3 minutes now (report, owner list, mod icons) - you stay \"online\" for 10 minutes after the last report",
                 "! Online counter: the mod reports every 30 s instead of every 5 s and checks for mod users every 30 s (stays inside Cloudflare's free 100,000 requests a day)",
                 "! Menu: your skin in every preview is shown without armour (only the TXT glint preview keeps it)",
                 "+ Extras: 15 more pages show your skin in the preview (with the item of the page in your hand) and a small card of the effect - Scoreboard, Names, Glow Items, Effects, Fancy Loot, Drop Tweaks, Glow outline, Invsee, Icon, Games, Chat Heads, Cleaner Hit, Freelook, Wavy Capes, Animated Names",
