@@ -268,7 +268,8 @@ final class ExtrasPanel {
         else if ("sbip".equals(ctxId)) Config.get().sb.sbIp = t == null ? "" : t;
         else if ("preset".equals(ctxId)) PresetsPanel.name = t == null ? "" : t;
         else if ("pcode".equals(ctxId)) PresetsPanel.code = t == null ? "" : t;
-        else if ("items".equals(ctxId) || "glow".equals(ctxId) || "isize".equals(ctxId) || "iopac".equals(ctxId) || "dur".equals(ctxId) || "parts".equals(ctxId) || "neaq".equals(ctxId) || "dropt".equals(ctxId) || "glowh".equals(ctxId) || "invsee".equals(ctxId)) itemQ = t == null ? "" : t;
+        else if ("items".equals(ctxId) || "glow".equals(ctxId) || "isize".equals(ctxId) || "iopac".equals(ctxId) || "dur".equals(ctxId) || "parts".equals(ctxId) || "neaq".equals(ctxId) || "dropt".equals(ctxId) || "glowh".equals(ctxId) || "invsee".equals(ctxId)
+                || "chit".equals(ctxId) || "glw".equals(ctxId)) itemQ = t == null ? "" : t;   // item pickers (Cleaner Hit, Glow outline)
     }
 
     // ---- start of the Extras: all pages as cards in one row in the middle, left / right through them, a click opens one
