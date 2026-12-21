@@ -68,7 +68,10 @@ public abstract class SelfStateMixin {
             // animated name: your name (or nick) in moving colours
             if (de.xletxzx.visuals.NameAnim.selfOn() && state.nameTag != null && entity instanceof net.minecraft.world.entity.player.Player p)
                 state.nameTag = de.xletxzx.visuals.NameAnim.apply(state.nameTag, p.getGameProfile().name());
-        } else if (state.nameTag != null && entity instanceof net.minecraft.world.entity.player.Player p) {
+        } else if (entity instanceof net.minecraft.world.entity.player.Player rp) {
+            de.xletxzx.visuals.Emotes.tagRemote(state, rp.getGameProfile().name());   // the owner's emote for everyone with the mod
+        }
+        if (!self && state.nameTag != null && entity instanceof net.minecraft.world.entity.player.Player p) {
             // the owner's animated name: everyone with the mod sees it (settings come from the online server)
             Config.Names oa = de.xletxzx.visuals.NameAnim.forPlayer(p.getGameProfile().name(), false);
             if (oa != null) state.nameTag = de.xletxzx.visuals.NameAnim.apply(state.nameTag, p.getGameProfile().name(), oa);
