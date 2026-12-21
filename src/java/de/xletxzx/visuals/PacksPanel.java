@@ -158,6 +158,8 @@ final class PacksPanel {
         cube("bedrock");
         t("blackstone", "Blackstone", Items.BLACKSTONE, "block/blackstone_top", "block/blackstone");
         cube("blackstone");
+        t("ancient_debris", "Ancient Debris", Items.ANCIENT_DEBRIS, "block/ancient_debris_top", "block/ancient_debris_side");
+        cube("ancient_debris");
         t("deepslate", "Deepslate", Items.DEEPSLATE, "block/deepslate_top", "block/deepslate");
         cube("deepslate");
         t("netherrack", "Netherrack", Items.NETHERRACK, "block/netherrack");
@@ -221,7 +223,7 @@ final class PacksPanel {
         new Cat("HUD & screen", "Hearts, hunger, hotbar, inventory and crosshair", Items.FILLED_MAP,
             "hearts", "hunger", "armor_bar", "hotbar", "inventory", "crosshair", "xp_bar", "buttons", "air", "jump_bar", "effects", "boss_bar", "crafting", "furnace", "anvil", "enchanting"),
         new Cat("Blocks", "Grass, bedrock, stone, blackstone and more", Items.GRASS_BLOCK,
-            "grass", "dirt", "stone", "cobblestone", "bedrock", "blackstone", "deepslate", "netherrack", "end_stone", "sand", "gravel", "oak_planks", "netherite_block", "diamond_block", "gold_block", "iron_block", "ice", "half_snow", "snow", "glass"),
+            "grass", "dirt", "stone", "cobblestone", "bedrock", "blackstone", "deepslate", "netherrack", "end_stone", "sand", "gravel", "oak_planks", "netherite_block", "ancient_debris", "diamond_block", "gold_block", "iron_block", "ice", "half_snow", "snow", "glass"),
     };
     /** Every PvP kit: all textures you see while playing that kit. */
     static final Cat[] KITS = {

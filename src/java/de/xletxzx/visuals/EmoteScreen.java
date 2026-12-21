@@ -80,6 +80,10 @@ final class EmoteScreen extends Screen {
 
     void pickFor(int slot) { pickSlot = slot; }
 
+    /** Opened with the + of the wheel: all 9 places at the top - pick a place, then the emote for it. */
+    private boolean wheelEdit;
+    void editWheel() { wheelEdit = true; pickSlot = 0; }
+
     private void list() {
         int pw = Math.min(width - 16, 900), ph = height - 16, px = (width - pw) / 2, py = 8;
         Ui.rrect(px, py, pw, ph, Ui.corner(8), Ui.alpha(0xFF0B0D16, 238));
@@ -144,7 +148,26 @@ final class EmoteScreen extends Screen {
 
         // ---- left: the emotes
         int lx = px + 12, lw = rx - lx - 12, gy = py + 44;
-        if (pickSlot >= 0) {
+        if (wheelEdit) {
+            // all 9 places of the wheel: click a place, then the emote for it (it jumps on to the next place)
+            Ui.text("Your wheel - click a place, then an emote for it", lx, gy + 2, Ui.muted());
+            if (Ui.button("Done", lx + lw - 56, gy - 2, 56, 16, true)) { V.setScreen(minecraft, new EmoteWheelScreen()); return; }
+            gy += 18;
+            List<String> wl = Emotes.wheel();
+            int n = Emotes.WHEEL, gap = 4, bw = (lw - gap * (n - 1)) / n;
+            for (int i = 0; i < n; i++) {
+                int bx = lx + i * (bw + gap);
+                Config.EmoteDef d = Emotes.byId(wl.get(i));
+                boolean selP = i == pickSlot, hv = Ui.hover(bx, gy, bw, 30);
+                Ui.rrect(bx, gy, bw, 30, 6, selP ? Ui.mix(0xFF151826, Ui.accent(), 0.35f) : hv ? 0xFF1B1E2B : 0xFF12141E);
+                Ui.border(bx, gy, bw, 30, selP ? Ui.accent() : 0x18FFFFFF);
+                Ui.textC(String.valueOf(i + 1), bx + bw / 2, gy + 4, selP ? 0xFFFFFFFF : Ui.muted());
+                Ui.textC(Ui.fit(d == null ? "Empty" : d.name, bw - 6), bx + bw / 2, gy + 17, d == null ? 0x80FFFFFF : 0xFFE6E8F0);
+                if (hv && Ui.pressed) { Ui.pressed = false; pickSlot = i; }
+                if (hv && Ui.rpressed && d != null) { Ui.rpressed = false; Emotes.takeOffWheel(d); }
+            }
+            gy += 36;
+        } else if (pickSlot >= 0) {
             Ui.rrect(lx, gy, lw, 20, 5, Ui.alpha(Ui.accent(), 60));
             Ui.text("Pick an emote for wheel place " + (pickSlot + 1), lx + 8, gy + 6, 0xFFFFFFFF);
             gy += 26;
@@ -177,6 +200,7 @@ final class EmoteScreen extends Screen {
             if (ws >= 0) { Ui.rrect(x + 4, yy + chh - 38, 14, 11, 3, Ui.alpha(Ui.accent(), 210)); Ui.textC(String.valueOf(ws + 1), x + 11, yy + chh - 36, 0xFFFFFFFF); }
             if (hv && Ui.pressed) {
                 Ui.pressed = false;
+                if (wheelEdit) { Emotes.putOnWheel(d, pickSlot); pickSlot = (pickSlot + 1) % Emotes.WHEEL; sel = d; selAt = System.currentTimeMillis(); Ui.unclip(); return; }
                 if (pickSlot >= 0) { Emotes.putOnWheel(d, pickSlot); Ui.unclip(); V.setScreen(minecraft, new EmoteWheelScreen()); return; }
                 long now = System.currentTimeMillis();
                 if (on && now - lastClick < 350) { Ui.unclip(); playAndClose(d); return; }   // double click = play
@@ -236,7 +260,7 @@ final class EmoteScreen extends Screen {
         if (Ui.toggle(x + 130, y + 2, d.loop)) d.loop = !d.loop;
         Ui.text("Repeat until I move", x + 158, y + 4, Ui.muted());
         y += 22;
-        d.ms = Ui.slider("emoms", "Length", String.format(java.util.Locale.ROOT, "%.1f s", d.ms / 1000f), x, y, w, d.ms, 300, 8000);
+        d.ms = Ui.slider("emoms", "Length", String.format(java.util.Locale.ROOT, "%.1f s", d.ms / 1000f), x, y, w, Math.max(d.loop ? 300 : Emotes.MIN_MS, d.ms), d.loop ? 300 : Emotes.MIN_MS, 15000);
         y += 30;
 
         // frames

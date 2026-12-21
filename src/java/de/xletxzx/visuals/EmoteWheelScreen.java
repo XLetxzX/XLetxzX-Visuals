@@ -7,9 +7,9 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * The emote wheel (key K, Owner jar): 8 places around a circle. Point at one with the mouse - your skin in the middle
- * shows it - and click to play it. An empty place opens the wardrobe to pick an emote for it; right click empties
- * a place. "Wardrobe" opens all emotes.
+ * The emote wheel (key K, Owner jar): a ring of 9 segments around a "+" (all emotes). In every segment your own
+ * skin does the emote, the name is written outside the ring. Point at a segment and click to play it; an empty
+ * segment opens the wardrobe to choose one; right click empties it. Fully see-through background.
  */
 final class EmoteWheelScreen extends Screen {
     EmoteWheelScreen() { super(Component.literal("Emote wheel")); }
@@ -20,69 +20,97 @@ final class EmoteWheelScreen extends Screen {
     @Override public boolean isPauseScreen() { return false; }
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) { }
 
+    /** Fills the ring between r1 and r2, segment by segment (pixel rows), with a small gap between the segments. */
+    private static void ring(GuiGraphics g, int cx, int cy, int r1, int r2, int n, int hov, float open) {
+        double seg = Math.PI * 2 / n;
+        int base = Ui.alpha(0xFF15171F, (int) (200 * open)), hovC = Ui.alpha(Ui.mix(0xFF2A2D3B, Ui.accent(), 0.22f), (int) (235 * open));
+        int edge = Ui.alpha(Ui.accent(), (int) (255 * open)), rim = Ui.alpha(0xFF3A3D4C, (int) (190 * open));
+        for (int y = -r2; y <= r2; y++) {
+            int xo = (int) Math.floor(Math.sqrt((double) r2 * r2 - (double) y * y));
+            int runStart = Integer.MIN_VALUE, runCol = 0;
+            for (int x = -xo; x <= xo + 1; x++) {
+                int col = 0;
+                if (x <= xo) {
+                    double r = Math.sqrt((double) x * x + (double) y * y);
+                    if (r >= r1 && r <= r2) {
+                        double a = Math.atan2(y, x) + Math.PI / 2 + seg / 2;   // 0 = top
+                        a = a - Math.floor(a / (Math.PI * 2)) * Math.PI * 2;
+                        int s = (int) (a / seg);
+                        double off = a - s * seg, gap = 2.2 / r;           // ~2 px gap at every radius
+                        if (off > gap && off < seg - gap) {
+                            if (r > r2 - 2) col = rim;
+                            else if (s == hov) col = r < r1 + 3 ? edge : hovC;
+                            else col = base;
+                        }
+                    }
+                }
+                if (col != runCol || x > xo) {
+                    if (runCol != 0 && runStart != Integer.MIN_VALUE) g.fill(cx + runStart, cy + y, cx + x, cy + y + 1, runCol);
+                    runStart = x; runCol = col;
+                }
+            }
+        }
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Ui.begin(g, font, mx, my);
-        float open = Math.min(1f, (System.currentTimeMillis() - opened) / 160f);
+        float open = Math.min(1f, (System.currentTimeMillis() - opened) / 180f);
         open = 1f - (1f - open) * (1f - open);
-        // no dark background: the game stays fully visible (user 2026-12-20)
-        int cx = width / 2, cy = height / 2 - 8;
-        int ring = Math.round(Math.min(110, Math.min(width, height) / 2 - 40) * (0.85f + 0.15f * open));
-        int slotR = Math.max(20, ring / 4 + 4);
-        int outer = ring + slotR + 8;
+        int n = Emotes.WHEEL;
+        int cx = width / 2, cy = height / 2 + 4;
+        int r2 = Math.round(Math.max(70, Math.min(118, Math.min(width, height) / 2 - 46)) * (0.9f + 0.1f * open));
+        int r1 = Math.round(r2 * 0.5f);
+        int inner = r1 - 7;
 
-        // which place the mouse points at
+        // which segment the mouse points at (also outside the ring, in its direction)
         double dx = mx - cx, dy = my - cy, dist = Math.sqrt(dx * dx + dy * dy);
+        boolean centreHv = dist <= inner;
         hover = -1;
-        if (dist > ring * 0.45 && dist < outer + 20) {
-            double step = 360.0 / Emotes.WHEEL, ang = Math.toDegrees(Math.atan2(dy, dx)) + 90 + step / 2;
-            hover = (int) Math.floorMod((long) Math.floor(ang / step), (long) Emotes.WHEEL);
+        if (!centreHv && dist < r2 + 70) {
+            double step = Math.PI * 2 / n, a = Math.atan2(dy, dx) + Math.PI / 2 + step / 2;
+            a = a - Math.floor(a / (Math.PI * 2)) * Math.PI * 2;
+            hover = (int) (a / step) % n;
         }
 
-        // the disc
-        boolean centreHv = dist <= ring * 0.45;
+        ring(g, cx, cy, r1, r2, n, hover, open);
 
-        int inner = Math.round(ring * 0.42f);
+        // segments: your skin doing the emote, the name outside the ring
         List<String> w = Emotes.wheel();
-        for (int i = 0; i < Emotes.WHEEL; i++) {
-            double a = Math.toRadians(i * 360.0 / Emotes.WHEEL - 90);
-            int sx = cx + (int) Math.round(Math.cos(a) * ring), sy = cy + (int) Math.round(Math.sin(a) * ring);
+        int box = Math.round((r2 - r1) * 0.92f);
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(i * 360.0 / n - 90);
+            double ca = Math.cos(a), sa = Math.sin(a);
+            int sx = cx + (int) Math.round(ca * (r1 + r2) / 2.0), sy = cy + (int) Math.round(sa * (r1 + r2) / 2.0);
             Config.EmoteDef d = Emotes.byId(w.get(i));
             boolean hv = i == hover;
-            float grow = Ui.anim(Ui.key("whl", i, 0), hv ? 1f : 0f, 16f);
-            int r = Math.round(slotR * (1f + 0.14f * grow));
-            Ui.rrect(sx - r, sy - r, r * 2, r * 2, r, hv ? Ui.alpha(Ui.mix(0xFF1B1E2C, Ui.accent(), 0.35f), 240) : 0xF0161925);
-            Ui.border(sx - r, sy - r, r * 2, r * 2, hv ? Ui.accent() : 0x30FFFFFF);
-            if (d == null) {
-                // empty place: nothing in it (the + is in the middle of the wheel)
-            } else {   // the name (no emojis - user 2026-12-20), two lines when it is long
-                String nm = d.name;
-                int sp = nm.indexOf(' ');
-                if (Ui.w(nm) > r * 2 - 6 && sp > 0) {
-                    Ui.textC(Ui.fit(nm.substring(0, sp), r * 2 - 6), sx, sy - 9, hv ? 0xFFFFFFFF : 0xFFC9CBDA);
-                    Ui.textC(Ui.fit(nm.substring(sp + 1), r * 2 - 6), sx, sy + 1, hv ? 0xFFFFFFFF : 0xFFC9CBDA);
-                } else Ui.textC(Ui.fit(nm, r * 2 - 6), sx, sy - 4, hv ? 0xFFFFFFFF : 0xFFC9CBDA);
-            }
-            Ui.textC(String.valueOf(i + 1), sx + r - 4, sy - r + 1, 0x66FFFFFF);
+            if (d != null) EmoteScreen.skinPlays(d, opened + i * 173L, sx - box / 2, sy - box / 2, sx + box / 2, sy + box / 2, Math.max(10, box / 2 - 3));
+            else { Ui.fill(sx - 5, sy - 1, 10, 2, hv ? 0xFFFFFFFF : 0x66FFFFFF); Ui.fill(sx - 1, sy - 5, 2, 10, hv ? 0xFFFFFFFF : 0x66FFFFFF); }
+            // the name, outside the ring
+            String nm = d == null ? "Empty" : d.name;
+            int lx = cx + (int) Math.round(ca * (r2 + 12)), ly = cy + (int) Math.round(sa * (r2 + 12)) - 4;
+            int col = hv ? 0xFFFFFFFF : d == null ? 0x80FFFFFF : 0xFFC6C9D6;
+            if (ca > 0.35) Ui.text(nm, lx, ly, col);
+            else if (ca < -0.35) Ui.textR(nm, lx, ly, col);
+            else Ui.textC(nm, lx, ly + (sa < 0 ? -4 : 4), col);
         }
 
-        // the middle: a + that opens all emotes (the wardrobe)
-        Config.EmoteDef hd = hover >= 0 ? Emotes.byId(w.get(hover)) : null;
+        // the middle: + = all emotes (the wardrobe)
         float cg = Ui.anim(Ui.key("whlc", 0, 0), centreHv ? 1f : 0f, 16f);
-        int ci = Math.round(inner * 0.62f * (1f + 0.12f * cg));
-        Ui.rrect(cx - ci, cy - ci, ci * 2, ci * 2, ci, centreHv ? Ui.alpha(Ui.mix(0xFF1B1E2C, Ui.accent(), 0.35f), 240) : 0xE0161925);
+        int ci = Math.round(inner * (0.62f + 0.06f * cg));
+        Ui.rrect(cx - ci, cy - ci, ci * 2, ci * 2, ci, Ui.alpha(centreHv ? Ui.mix(0xFF20232E, Ui.accent(), 0.3f) : 0xFF15171F, (int) (225 * open)));
         Ui.border(cx - ci, cy - ci, ci * 2, ci * 2, centreHv ? Ui.accent() : 0x40FFFFFF);
-        Ui.fill(cx - 7, cy - 1, 14, 3, centreHv ? 0xFFFFFFFF : 0xFFB8BACB);
-        Ui.fill(cx - 1, cy - 7, 3, 14, centreHv ? 0xFFFFFFFF : 0xFFB8BACB);
+        int pc = centreHv ? 0xFFFFFFFF : 0xFFB8BACB;
+        Ui.fill(cx - 7, cy - 1, 14, 3, pc);
+        Ui.fill(cx - 1, cy - 7, 3, 14, pc);
 
-        // the name under the wheel + help + wardrobe
-        int ty = cy + outer + 10;
-        String title = centreHv ? "All emotes" : hover < 0 ? "Point at an emote" : hd == null ? "Empty place - click to choose an emote" : hd.name;
-        Ui.textC(title, cx, ty, hover >= 0 ? 0xFFFFFFFF : Ui.muted());
-        Ui.textC("click = play   right click = empty the place   + = all emotes", cx, ty + 12, Ui.muted());
-        if (centreHv && Ui.pressed) { Ui.pressed = false; V.setScreen(minecraft, new EmoteScreen(null)); return; }
+        // title above, help below
+        Ui.textC("EMOTES", cx, cy - r2 - 30, 0xFFFFFFFF);
+        Ui.textC(centreHv ? "Choose the emotes of your wheel" : "click = play   right click = empty   + = choose your emotes", cx, cy + r2 + 28, 0x99FFFFFF);
 
         // clicks
+        Config.EmoteDef hd = hover >= 0 ? Emotes.byId(w.get(hover)) : null;
+        if (centreHv && Ui.pressed) { Ui.pressed = false; EmoteScreen s = new EmoteScreen(null); s.editWheel(); V.setScreen(minecraft, s); return; }
         if (Ui.pressed && hover >= 0) {
             Ui.pressed = false;
             if (hd != null) { Emotes.play(hd); V.setScreen(minecraft, null); }

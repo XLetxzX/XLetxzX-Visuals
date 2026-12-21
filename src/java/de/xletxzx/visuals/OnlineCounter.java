@@ -50,6 +50,7 @@ public final class OnlineCounter {
         if (world && !inWorld) { lastPing = 0; lastCheck = 0; }   // joined a world: report and look for mod users at once
         inWorld = world;
         try { sendOwnerAnim(); } catch (Throwable ignored) {}
+        try { if (Config.get().privacy.icons) pollEmote(mc); } catch (Throwable ignored) {}
         // online from the moment Minecraft is started (also in the main menu) until the game is closed
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
@@ -244,6 +245,57 @@ public final class OnlineCounter {
                 checking.set(false);
             }
         }, "XLetxzX-Icons");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    // ---------------------------------------------------------------- the owner's emotes for everyone with the mod
+    /** Owner jar: tell the server which emote plays now (or {"on":false}). One request per emote. */
+    static void sendEmote(JsonObject o) {
+        if (!isOwner() || o == null) return;
+        String key = ownerKey(), j = o.toString();
+        Thread t = new Thread(() -> {
+            try {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/emote"))
+                    .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json").header("X-Owner-Key", key)
+                    .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
+                    .POST(HttpRequest.BodyPublishers.ofString(j, StandardCharsets.UTF_8)).build();
+                CLIENT.send(req, HttpResponse.BodyHandlers.discarding());
+            } catch (Exception ignored) {}
+        }, "XLetxzX-Emote");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static long lastEmotePoll;
+    private static final AtomicBoolean emoteBusy = new AtomicBoolean();
+
+    /**
+     * Everyone else: only while the owner is near you (48 blocks) the server is asked every 2.5 s which emote he
+     * plays - so nobody far away sends requests (Cloudflare limit).
+     */
+    static void pollEmote(Minecraft mc) {
+        if (mc.level == null || mc.player == null) { Emotes.setRemote(null, 0); return; }
+        net.minecraft.world.entity.player.Player owner = null;
+        for (net.minecraft.world.entity.player.Player p : mc.level.players())
+            if (p != mc.player && isOwnerName(p.getGameProfile().name()) && p.distanceToSqr(mc.player) < 48 * 48) { owner = p; break; }
+        if (owner == null) { Emotes.setRemote(null, 0); return; }
+        long now = System.currentTimeMillis();
+        if (now - lastEmotePoll < 2500 || !emoteBusy.compareAndSet(false, true)) return;
+        lastEmotePoll = now;
+        Thread t = new Thread(() -> {
+            try {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/emote"))
+                    .timeout(Duration.ofSeconds(6)).header("User-Agent", "XLetxzX-Visuals/" + VERSION).GET().build();
+                HttpResponse<String> r = CLIENT.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if (r.statusCode() != 200) return;
+                JsonObject o = JsonParser.parseString(r.body()).getAsJsonObject();
+                if (!o.has("on") || !o.get("on").getAsBoolean()) { Emotes.setRemote(null, 0); return; }
+                Config.EmoteDef d = Emotes.fromServer(o);
+                Emotes.setRemote(d, o.has("age") ? o.get("age").getAsLong() : 0);
+            } catch (Exception ignored) {
+            } finally { emoteBusy.set(false); }
+        }, "XLetxzX-EmotePoll");
         t.setDaemon(true);
         t.start();
     }

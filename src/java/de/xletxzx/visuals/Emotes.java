@@ -27,6 +27,9 @@ public final class Emotes {
 
     public static boolean enabled() { return OnlineCounter.ownerBuild(); }
 
+    /** every emote runs at least this long (user 2026-12-21); repeating ones run until you move */
+    static final int MIN_MS = 5000;
+
     /** A built-in emote: the definition + its group. */
     static final class Built {
         final Config.EmoteDef d; final String cat;
@@ -58,7 +61,8 @@ public final class Emotes {
     private static Config.EmoteDef def(String id, String name, String emoji, String cat, int ms, boolean loop, Object... frames) {
         Config.EmoteDef d = new Config.EmoteDef();
         // 2026-12-20 (user): longer and calmer, like the clip he showed but a bit longer - 1.5 x, one-time emotes at least 2.6 s
-        d.id = id; d.name = name; d.emoji = emoji; d.ms = Math.max(loop ? 900 : 2600, Math.round(ms * 1.5f)); d.loop = loop;
+        // 2026-12-21 (user again): even longer - 2 x the first length, one-time emotes at least 3.4 s, loops at least 1.2 s a round
+        d.id = id; d.name = name; d.emoji = emoji; d.ms = Math.max(loop ? 1600 : 5000, Math.round(ms * 3.0f)); d.loop = loop;   // 2026-12-21 (user): much longer - 3 x, at least 5 s
         for (int i = 0; i < frames.length; i += 2) {
             float[] f = ((P) frames[i + 1]).v.clone();
             f[0] = ((Number) frames[i]).floatValue();
@@ -291,8 +295,10 @@ public final class Emotes {
 
     public static void play(Config.EmoteDef d) {
         if (!enabled() || d == null || d.frames.isEmpty()) return;
+        if (!d.loop && d.ms < MIN_MS) { d.ms = MIN_MS; Config.save(); }   // user 2026-12-21: every emote at least 5 s
         Minecraft mc = Minecraft.getInstance();
         playing = d; start = System.currentTimeMillis(); stopAt = 0;
+        OnlineCounter.sendEmote(toServer(d));   // everyone with the mod near you sees it
         if (cfg().frontView && !camChanged) {
             prevCam = mc.options.getCameraType();
             if (prevCam != CameraType.THIRD_PERSON_FRONT) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); camChanged = true; }
@@ -304,6 +310,7 @@ public final class Emotes {
     }
 
     private static void finish() {
+        if (playing != null) { com.google.gson.JsonObject off = new com.google.gson.JsonObject(); off.addProperty("on", false); OnlineCounter.sendEmote(off); }
         playing = null; stopAt = 0;
         Minecraft mc = Minecraft.getInstance();
         if (camChanged && prevCam != null && mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) mc.options.setCameraType(prevCam);
@@ -317,7 +324,8 @@ public final class Emotes {
         long now = System.currentTimeMillis();
         if (stopAt != 0) { if (now - stopAt > FADE) finish(); return; }
         var o = mc.options;
-        if (V.screen(mc) == null && (o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown()
+        // the first 5 seconds every emote keeps playing (user 2026-12-21), after that moving or hitting ends it
+        if (now - start >= MIN_MS && V.screen(mc) == null && (o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown()
                 || o.keyJump.isDown() || o.keyAttack.isDown() || o.keyUse.isDown())) { stop(); return; }
         if (!playing.loop && now - start > Math.max(200, playing.ms)) stop();
     }
@@ -338,7 +346,64 @@ public final class Emotes {
 
     static boolean hasPreview(Object state) { return !PREVIEW.isEmpty() && PREVIEW.containsKey(state); }
 
-    public static boolean any() { return playing != null || !PREVIEW.isEmpty(); }
+    public static boolean any() { return playing != null || !PREVIEW.isEmpty() || remoteDef != null; }
+
+    // ---------------------------------------------------------------- the owner's emote, seen by everyone with the mod
+    /** The emote the owner is playing right now (from the online server), with the local start time. */
+    private static volatile Config.EmoteDef remoteDef;
+    private static volatile long remoteStart;
+    private static final java.util.Map<Object, Boolean> REMOTE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** From OnlineCounter: null = the owner plays nothing. ageMs = how long it is already playing. */
+    static void setRemote(Config.EmoteDef d, long ageMs) {
+        if (d == null) { remoteDef = null; return; }
+        long st = System.currentTimeMillis() - Math.max(0, ageMs);
+        if (remoteDef == null || !d.id.equals(remoteDef.id) || Math.abs(st - remoteStart) > 1500) remoteStart = st;
+        remoteDef = d;
+    }
+
+    /** Called by SelfStateMixin for other players: the owner's render state gets his emote. */
+    public static void tagRemote(Object state, String name) {
+        Config.EmoteDef d = remoteDef;
+        if (d == null || !OnlineCounter.isOwnerName(name)) return;
+        if (!d.loop && System.currentTimeMillis() - remoteStart > Math.max(200, d.ms) + FADE) { remoteDef = null; return; }
+        REMOTE.put(state, Boolean.TRUE);
+    }
+
+    /** The definition for an emote id, or the frames the owner sent (his own emotes). */
+    static Config.EmoteDef fromServer(com.google.gson.JsonObject o) {
+        String id = o.has("id") ? o.get("id").getAsString() : "";
+        Config.EmoteDef d = null;
+        for (Built b : BUILTIN) if (b.d.id.equals(id)) d = b.d;
+        if (d == null && o.has("frames")) {
+            d = new Config.EmoteDef();
+            d.id = id; d.name = o.has("name") ? o.get("name").getAsString() : "Emote";
+            d.ms = o.has("ms") ? o.get("ms").getAsInt() : 2000;
+            d.loop = o.has("loop") && o.get("loop").getAsBoolean();
+            for (com.google.gson.JsonElement e : o.getAsJsonArray("frames")) {
+                com.google.gson.JsonArray a = e.getAsJsonArray();
+                float[] f = new float[a.size()];
+                for (int i = 0; i < f.length; i++) f[i] = a.get(i).getAsFloat();
+                d.frames.add(f);
+            }
+        }
+        return d;
+    }
+
+    /** What the owner's game sends when an emote starts (built-in: only the id; own emotes: all frames). */
+    static com.google.gson.JsonObject toServer(Config.EmoteDef d) {
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("on", true);
+        o.addProperty("id", d.id);
+        o.addProperty("ms", d.ms); o.addProperty("loop", d.loop);   // the server switches it off by itself after that
+        if (isCustom(d)) {
+            o.addProperty("name", d.name);
+            com.google.gson.JsonArray fr = new com.google.gson.JsonArray();
+            for (float[] f : d.frames) { com.google.gson.JsonArray a = new com.google.gson.JsonArray(); for (float v : f) a.add(v); fr.add(a); }
+            o.add("frames", fr);
+        }
+        return o;
+    }
 
     /** Called after Minecraft posed a humanoid model: your own player (or a menu preview skin) gets the emote pose. */
     public static void apply(HumanoidModel<?> m, HumanoidRenderState s) {
@@ -346,7 +411,13 @@ public final class Emotes {
         Config.EmoteDef d;
         long now = System.currentTimeMillis(), st;
         float w;
-        if (pv != null) {
+        if (pv == null && remoteDef != null && !REMOTE.isEmpty() && REMOTE.containsKey(s)) {
+            // the owner seen by someone else: his emote, softly in and out
+            d = remoteDef;
+            st = remoteStart;
+            w = Math.min(1f, (now - st) / (float) FADE);
+            if (!d.loop) w = Math.min(w, 1f - Math.min(1f, Math.max(0f, (now - st - Math.max(200, d.ms)) / (float) FADE)));
+        } else if (pv != null) {
             d = (Config.EmoteDef) pv[0];
             st = (Long) pv[1];
             long len = Math.max(300, d.ms) + 400;   // previews always repeat (with a short rest between)
