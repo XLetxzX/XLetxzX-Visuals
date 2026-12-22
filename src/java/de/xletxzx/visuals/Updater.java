@@ -81,6 +81,12 @@ public final class Updater {
         try { return i < 0 ? 0 : Long.parseLong(tag.substring(i + 1).replaceAll("[^0-9]", "")); } catch (Exception e) { return 0; }
     }
 
+    /** The Minecraft version that is really running (one jar can fit several versions). */
+    static String playing() {
+        try { return FabricLoader.getInstance().getModContainer("minecraft").get().getMetadata().getVersion().getFriendlyString(); }
+        catch (Throwable t) { return mcVersion(); }
+    }
+
     public static String mcVersion() {
         // the Minecraft version this jar was built for (written by the build) -> the matching jar of the release
         try (var in = Updater.class.getResourceAsStream("/xletxzx_target.txt")) {

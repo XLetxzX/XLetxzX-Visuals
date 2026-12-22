@@ -29,7 +29,8 @@ final class SearchPanel {
     private static final String[][] MENU = {
         {"Settings", "Menu", "#gear", "5"}, {"FPS boost", "Settings", "#rocket", "perf"}, {"Low (weak PC)", "Performance", "#rocket", "perf"}, {"Middle", "Performance", "#sliders", "perf"}, {"Hard (strong PC)", "Performance", "#gem", "perf"}, {"Performance", "Settings", "#rocket", "perf"},
         {"Keybinds", "Settings", "#keycap", "keys"}, {"Zoom key", "Keybinds", "#keycap", "keys"}, {"Freelook key", "Keybinds", "#keycap", "keys"}, {"Emote key", "Keybinds", "#keycap", "keys"}, {"Menu key", "Settings", "#keycap", "perf"}, {"Languages", "Settings", "#globe", "perf"},
-        {"Full screen", "Settings", "#image", "perf"}, {"3D buttons", "Settings", "#box", "perf"}, {"Title screen", "Settings", "#monitor", "perf"},
+        {"Full screen", "Customize this menu", "#image", "look"}, {"3D buttons", "Settings", "#box", "perf"}, {"Title screen", "Customize this menu", "#monitor", "look"},
+        {"Old GUI", "Customize this menu", "#image", "look"}, {"Extras cards (left / right, up / down)", "Customize this menu", "#star", "look"},
         {"Restore video settings", "Settings", "#reset", "perf"}, {"Window size", "Settings", "#image", "perf"},
         {"Protection", "Settings", "#lock", "10"}, {"Discord status", "Protection", "#lock", "10"}, {"Online counter", "Protection", "#lock", "10"},
         {"Mod icons next to names", "Protection", "#tag", "10"},
@@ -101,6 +102,7 @@ final class SearchPanel {
                 add(0, HudRenderer.LABELS[i], "HUD Modules", ExtrasPanel.HUD_GLYPH[i], "ex|" + ExtrasPanel.HUD + "|" + HudRenderer.KEYS[i] + "|", words);
         for (Map.Entry<Integer, String[]> e : SearchIndex.OPTIONS.entrySet()) {
             int p = e.getKey();
+            if (p == ExtrasPanel.CSKY && !CustomSky.available()) continue;   // only in the Owner jar
             for (String n : e.getValue()) if (seen.add(p + lowerCase(n))) add(0, n, pageName(p), pageIcon(p), "ex|" + p + "||" + n, words);
         }
         for (String[] it : ExtrasPanel.ITEMS) {

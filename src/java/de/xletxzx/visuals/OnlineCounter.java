@@ -371,7 +371,7 @@ public final class OnlineCounter {
     public static net.minecraft.network.chat.MutableComponent icon() { return icon(false); }
 
     /** The mod's owner (Minecraft name). Only this player gets the golden head - everyone with the mod sees it. */
-    private static final String OWNER_NAME = "xletxzx";
+    static final String OWNER_NAME = "xletxzx";
 
     public static boolean isOwnerName(String name) {
         return name != null && name.equalsIgnoreCase(OWNER_NAME);

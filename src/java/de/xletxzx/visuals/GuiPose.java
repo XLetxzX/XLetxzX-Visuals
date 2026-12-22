@@ -30,5 +30,8 @@ public final class GuiPose {
         ps.last().pose().mul(m4);
         return this;
     }
+    public float m00() { return ps.last().pose().m00(); }
+    public float m20() { return ps.last().pose().m30(); }
+    public float m21() { return ps.last().pose().m31(); }
     public PoseStack stack() { return ps; }
 }

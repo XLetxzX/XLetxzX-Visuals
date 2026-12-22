@@ -107,7 +107,7 @@ final class Previews {
                  ExtrasPanel.WAVY, ExtrasPanel.ANAMES -> { m = Items.AIR; o = null; }
             case ExtrasPanel.GLOWT -> { m = Items.TOTEM_OF_UNDYING; o = Items.END_CRYSTAL; }
             case ExtrasPanel.GLOWH -> { m = Items.END_CRYSTAL; o = Items.RESPAWN_ANCHOR; }
-            case ExtrasPanel.EFFECTS, ExtrasPanel.CHIT -> { m = Items.NETHERITE_SWORD; o = null; }
+            case ExtrasPanel.EFFECTS, ExtrasPanel.CHIT, ExtrasPanel.SWINGSP -> { m = Items.NETHERITE_SWORD; o = null; }
             case ExtrasPanel.LOOT -> { m = Items.DIAMOND; o = Items.GOLDEN_APPLE; }
             case ExtrasPanel.DROPT, ExtrasPanel.INVSEE -> { m = Items.TOTEM_OF_UNDYING; o = null; }
             case ExtrasPanel.GAMES -> { m = Items.GOLD_INGOT; o = null; }
@@ -143,6 +143,7 @@ final class Previews {
         java.util.Map.entry(ExtrasPanel.ICONT, "The XLetxzX Visual´s star in front of mod users' names"),
         java.util.Map.entry(ExtrasPanel.GAMES, "Small games and the auction from the chat"),
         java.util.Map.entry(ExtrasPanel.CHATH, "Player heads in front of chat messages"),
+        java.util.Map.entry(ExtrasPanel.SWINGSP, "Your hand swings as fast as you want"),
         java.util.Map.entry(ExtrasPanel.CHIT, "A cleaner swing for the items you pick"),
         java.util.Map.entry(ExtrasPanel.FREELOOK, "Hold Left Alt: the camera turns, your player does not"),
         java.util.Map.entry(ExtrasPanel.WAVY, "Your cape waves like cloth - move the mouse to turn your skin"),
@@ -932,7 +933,7 @@ final class Previews {
         Config.F3 c = Config.get().f3;
         Minecraft mc = Minecraft.getInstance();
         int fps = mc.getFps();
-        java.util.List<String> left = java.util.List.of("Minecraft 1.21.11 (XLetxzX Visual´s)", fps + " fps T: 120 vsync", "",
+        java.util.List<String> left = java.util.List.of("Minecraft " + Updater.playing() + " (XLetxzX Visual´s)", fps + " fps T: 120 vsync", "",
             "XYZ: 120.500 / 64.000 / -300.250", "Block: 120 64 -301", "Facing: north (Towards negative Z)", "",
             "Biome: minecraft:plains");
         java.util.List<String> right = java.util.List.of("Java: 21.0.5 64bit", "Mem: 38% 1540/4096MB", "", "CPU: 12x Ryzen 5");

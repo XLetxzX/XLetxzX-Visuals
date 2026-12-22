@@ -69,11 +69,27 @@ final class LookPanel {
         return Ui.slider("look" + id, label, v + unit, x, y, w, v, min, max);
     }
 
+    /** "Name: value", both in the language of the menu. */
+    private static String two(String name, String value) { return Tr.t(name) + ": " + Tr.t(value); }
+
     static void render(int x, int y0, int w, int h) {
         Config c = Config.get();
         Ui.clip(x - 2, y0 - 2, w + 6, h + 4);
         w -= 6;
         int y = y0 - scroll;
+
+        // ---------------- the menu itself (moved here from the Settings and the Extras, user 2026-12-22)
+        y = head("MENU", x, y, w);
+        de.xletxzx.visuals.Config vc = de.xletxzx.visuals.Config.get();
+        // plain buttons, one click = the other choice
+        int bw = (w - 6) / 2, bx = x + bw + 6, br = w - bw - 6;
+        if (Ui.button(two("Extras cards", vc.extrasDown ? "Up / down" : "Left / right"), x, y, bw, 18, vc.extrasDown)) { vc.extrasDown = !vc.extrasDown; de.xletxzx.visuals.Config.save(); }
+        if (Ui.button(two("Title screen", vc.cleanTitle ? "XLetxzX" : "Minecraft"), bx, y, br, 18, vc.cleanTitle)) Bridge.setCleanTitle(!vc.cleanTitle);
+        y += 23;
+        // MenuScreen makes the new size / look right after this
+        if (Ui.button(two("Full screen", c.fullScreen ? "ON" : "OFF"), x, y, bw, 18, c.fullScreen)) { c.fullScreen = !c.fullScreen; Config.save(); }
+        if (Ui.button(two("Old GUI", c.oldGui ? "ON" : "OFF"), bx, y, br, 18, c.oldGui)) { c.oldGui = !c.oldGui; Config.save(); }
+        y += 30;
 
         // ---------------- colours: pick a part, then its colour
         y = head("COLOURS", x, y, w);

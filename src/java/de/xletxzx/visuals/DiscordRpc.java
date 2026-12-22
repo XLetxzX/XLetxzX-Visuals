@@ -50,7 +50,7 @@ final class DiscordRpc {
 
     private static String activity() {
         return "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" + ProcessHandle.current().pid()
-            + ",\"activity\":{\"details\":\"XLetxzX Visual´s\",\"state\":\"Minecraft 1.21.11\",\"timestamps\":{\"start\":" + START + "},"
+            + ",\"activity\":{\"details\":\"XLetxzX Visual´s\",\"state\":\"Minecraft " + Updater.playing() + "\",\"timestamps\":{\"start\":" + START + "},"
             + "\"assets\":{\"large_image\":\"xletxzx\",\"large_text\":\"XLetxzX Visual´s\"},"
             // button under the status: leads to the XLetxzX Discord
             + "\"buttons\":[{\"label\":\"DOWNLOAD\",\"url\":\"https://discord.gg/kwnCPZ4YKe\"}]}},\"nonce\":\"" + UUID.randomUUID() + "\"}";

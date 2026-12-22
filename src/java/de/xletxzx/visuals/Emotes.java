@@ -11,10 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Emotes (Owner jar only, key K): your player plays a short animation - wave, clap, dances, emoji faces ... - and an
+ * Emotes (everybody since 2026-12-22, key K - changeable in Controls > Key Binds): your player plays a short animation - wave, clap, dances, emoji faces ... - and an
  * emoji floats above your head. Every animation here is drawn by hand for this mod (no files from other games or mods).
  * Own emotes: copy one in the emote menu and change it frame by frame (Config.EmoteCfg.custom).
- * Only you see it (other players would need the online server for that).
+ * Only you see it; the owner's emotes are also seen by everyone with the mod (OnlineCounter.sendEmote).
  */
 public final class Emotes {
     private Emotes() {}
@@ -25,7 +25,8 @@ public final class Emotes {
     static final String[] PARTS = {"Head", "Body", "Right arm", "Left arm", "Right leg", "Left leg", "Jump"};
     static final String[] CATS = {"All", "Favourites", "Gestures", "Emojis", "Dances", "Funny", "My emotes"};
 
-    public static boolean enabled() { return OnlineCounter.ownerBuild(); }
+    /** For everybody (user 2026-12-22). Only the owner's emotes are sent to the server and seen by others. */
+    public static boolean enabled() { return true; }
 
     /** every emote runs at least this long (user 2026-12-21); repeating ones run until you move */
     static final int MIN_MS = 5000;

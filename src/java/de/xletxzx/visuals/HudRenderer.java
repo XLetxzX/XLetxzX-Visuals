@@ -569,7 +569,7 @@ final class HudRenderer {
                 return new int[]{w + 12, 5 * (f.lineHeight + 3) + 4};
             }
             case "inventory": return new int[]{9 * 18 + 4, 3 * 18 + 4};
-            case "spotify": return new int[]{200, 56};
+            case "spotify": { Config.Hud sp = Config.get().hud.get("spotify"); return new int[]{200, sp.cover || sp.showBar ? 56 : 34}; }
             case "lyrics": return new int[]{230, 38};
             case "effects": {
                 List<Object[]> l = effectRows();
@@ -699,23 +699,26 @@ final class HudRenderer {
                 Tone.text(g, f, msg, 5, 5, col, h.shadow);
             } else {
                 int spAc = h.borderColor | 0xFF000000;
-                int spW = sz[0], spTx = 56;
-                // cover tile with a note
+                int spW = sz[0], spTx = h.cover ? 56 : 8, spUp = h.cover && !h.showBar ? 10 : 0;   // without the bar the text sits in the middle of the cover
+                // the real picture of the song; the tile with a note only when the player gives no picture
+                if (h.cover && !SpotifyCover.draw(g, s, 7, 7, 42)) {
                 Tone.grad(g, 7, 7, 49, 49, Ui.alpha(spAc, 255), Ui.alpha(Ui.mix(spAc, 0xFF000000, 0.45f), 255));
                 Tone.fill(g, 25, 18, 27, 36, 0xFFFFFFFF);
                 Tone.fill(g, 21, 33, 27, 37, 0xFFFFFFFF);
                 Tone.fill(g, 27, 18, 33, 21, 0xFFFFFFFF);
                 Tone.fill(g, 31, 21, 33, 26, 0xFFFFFFFF);
+                }
                 // title + artist
-                Tone.text(g, f, fit(f, s.title, spW - spTx - 30), spTx, 8, col, h.shadow);
-                Tone.text(g, f, fit(f, s.artist, spW - spTx - 30), spTx, 20, Ui.alpha(col, 160), h.shadow);
+                Tone.text(g, f, fit(f, s.title, spW - spTx - 30), spTx, 8 + spUp, col, h.shadow);
+                Tone.text(g, f, fit(f, s.artist, spW - spTx - 30), spTx, 20 + spUp, Ui.alpha(col, 160), h.shadow);
                 // little equalizer while playing
                 long spNow = System.currentTimeMillis();
                 for (int spB = 0; spB < 4; spB++) {
                     int spBh = s.playing ? 3 + (int) (Math.abs(Math.sin(spNow / 230.0 + spB * 1.7)) * 7) : 3;
-                    Tone.fill(g, spW - 24 + spB * 4, 17 - spBh, spW - 22 + spB * 4, 17, spAc);
+                    Tone.fill(g, spW - 24 + spB * 4, 17 + spUp - spBh, spW - 22 + spB * 4, 17 + spUp, spAc);
                 }
                 // progress bar with a knob
+                if (h.showBar) {
                 double spPos = SpotifyService.positionSec(s);
                 double spDur = s.durMs / 1000.0;
                 int spBx = spTx, spBw = spW - spTx - 8, spBy = 35;
@@ -729,6 +732,7 @@ final class HudRenderer {
                 int spTy = 44;
                 Tone.text(g, f, spL, spBx, spTy, Ui.alpha(col, 170), h.shadow);
                 Tone.text(g, f, spR, spBx + spBw - f.width(spR), spTy, Ui.alpha(col, 170), h.shadow);
+                }
             }
         } else if (key.equals("lyrics")) {
             box(g, sz[0], sz[1], h);

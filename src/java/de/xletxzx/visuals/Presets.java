@@ -73,6 +73,8 @@ final class Presets {
             case ExtrasPanel.INVSEE: return new String[]{"invsee"};
             case ExtrasPanel.DROPT: return new String[]{"dropT"};
             case ExtrasPanel.ZOOM: return new String[]{"zm"};
+            case ExtrasPanel.CSKY: return new String[]{"csky"};
+            case ExtrasPanel.SWINGSP: return new String[]{"swing"};
             case ExtrasPanel.CLEANF3: return new String[]{"f3"};
             case ExtrasPanel.BLUR: case ExtrasPanel.SATU: return new String[]{"post"};
             case ExtrasPanel.CPVP: case ExtrasPanel.POP: case ExtrasPanel.HAND: case ExtrasPanel.CHAMS: return new String[]{"cpvp"};

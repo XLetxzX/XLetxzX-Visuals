@@ -27,6 +27,7 @@ final class WorldTest {
             case ExtrasPanel.POP:      // pop counter above your head
             case ExtrasPanel.HIT:      // hit colour on yourself
             case ExtrasPanel.CHIT:     // cleaner hit swing
+            case ExtrasPanel.SWINGSP:  // swing speed
                 return true;
             default:
                 return false;
@@ -77,13 +78,13 @@ final class WorldTest {
                     mc.player.hurtDuration = 10;
                     mc.player.hurtTime = 10;
                     nextRepeat = now + 1000;
-                } else if (tab == ExtrasPanel.CHIT) {   // the item in your hand swings
+                } else if (tab == ExtrasPanel.CHIT || tab == ExtrasPanel.SWINGSP) {   // the item in your hand swings
                     //#if MC >= 26.3
                     //$$ mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
                     //#else
                     mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                     //#endif
-                    nextRepeat = now + 600;
+                    nextRepeat = now + Math.max(600, 100 + 50 * SwingSpeed.duration(mc.player, 6));
                 }
             } catch (Throwable ignored) {}
         }

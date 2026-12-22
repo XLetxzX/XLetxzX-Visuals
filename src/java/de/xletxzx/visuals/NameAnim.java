@@ -154,29 +154,92 @@ public final class NameAnim {
         if (c.animBold) st0 = st0.withBold(true);
         if (c.animItalic) st0 = st0.withItalic(true);
         int h = c.animMove ? Math.max(0, Math.min(4, c.animHeight)) : 0;
-        double sp = Math.max(5, c.animSpeed) / 100.0, wave = Math.max(2, c.animWave), dir = c.animDir == 1 ? -1 : 1;
         int i = 0;
         for (int k = 0; k < s.length(); ) {
             int cp = s.codePointAt(k);
-            Style st = c.animColors ? st0.withColor(TextColor.fromRgb(color(c, cs, i, n, t) & 0xFFFFFF)) : st0;   // style off: own colour
-            // letters go up and down in a wave: the same Minecraft letters, drawn 1 - 4 pixels lower (fonts xletxzx:wave1-4)
-            if (h > 0 && cp < 128 && (Character.isLetterOrDigit(cp) || cp == '_')) {
-                // style "Wave": the letters rise with the wave in quarter pixels (fonts xletxzx:rise1-16, GlyphRiseMixin)
-                int up = c.animStyle == 0 ? (int) Math.round(crest(c, i, n, t) * h * 4) : 0;
-                if (up > 0) st = st.withFont(RISE[up]);
-                int d = c.animStyle == 0 ? 0
-                    : c.animStyle == 1
-                    // style "Rainbow": the letters go up and down slowly and calmly (0.55 apart, one round every ~4.5 s)
-                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 500.0 / 360.0 * sp - dir * i * 0.55)) * h)
-                    : (int) Math.round((0.5 - 0.5 * Math.sin(i / wave * Math.PI * 2 - dir * t * sp * 4.0)) * h);
-                if (d > 0) st = st.withFont(WAVE[d]);
-            }
+            Style st = letter(st0, cp, i, n, t, c, cs, h);
             out.append(Component.literal(new String(Character.toChars(cp))).setStyle(st));
             k += Character.charCount(cp);
             i++;
         }
         return out;
     }
+
+    /** The style of letter i of n (code point cp): colour + how high it stands. h = height of the wave in pixels, 0 = no movement. */
+    private static Style letter(Style st0, int cp, int i, int n, double t, Config.Names c, List<Integer> cs, int h) {
+        Style st = c.animColors ? st0.withColor(TextColor.fromRgb(color(c, cs, i, n, t) & 0xFFFFFF)) : st0;   // style off: own colour
+        // letters go up and down in a wave: the same Minecraft letters, drawn 1 - 4 pixels lower (fonts xletxzx:wave1-4)
+        if (h > 0 && cp < 128 && (Character.isLetterOrDigit(cp) || cp == '_')) {
+            double sp = Math.max(5, c.animSpeed) / 100.0, wave = Math.max(2, c.animWave), dir = c.animDir == 1 ? -1 : 1;
+            // style "Wave": the letters rise with the wave in quarter pixels (fonts xletxzx:rise1-16, GlyphRiseMixin)
+            int up = c.animStyle == 0 ? (int) Math.round(crest(c, i, n, t) * h * 4) : 0;
+            if (up > 0) st = st.withFont(RISE[up]);
+            int d = c.animStyle == 0 ? 0
+                : c.animStyle == 1
+                // style "Rainbow": the letters go up and down slowly and calmly (0.55 apart, one round every ~4.5 s)
+                ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 500.0 / 360.0 * sp - dir * i * 0.55)) * h)
+                : (int) Math.round((0.5 - 0.5 * Math.sin(i / wave * Math.PI * 2 - dir * t * sp * 4.0)) * h);
+            if (d > 0) st = st.withFont(WAVE[d]);
+        }
+        return st;
+    }
+
+    // ---------------------------------------------------------------- chat (2026-12-22)
+    private static final int[] NONE = {};
+    /** finished chat line -> where the owner's name starts in it (letters); looked up once per line, forgotten with the line */
+    private static final Map<net.minecraft.util.FormattedCharSequence, int[]> CHAT = new java.util.WeakHashMap<>();
+    private static String chatName = "";
+
+    /**
+     * A line of the chat, called by GuiMessageLineMixin every time it is drawn: the owner's name in it is animated,
+     * for everybody with the mod. Lines without the name come back unchanged. The width stays the same (no bold here),
+     * so line breaks and clicks still fit; at most 2 pixels high, so it never runs into the line above.
+     */
+    public static net.minecraft.util.FormattedCharSequence chatLine(net.minecraft.util.FormattedCharSequence line) {
+        try {
+            if (line == null) return null;
+            Config.Names c = canUse() ? (cfg().anim ? cfg() : null) : OnlineCounter.ownerAnim();
+            if (c == null || !c.anim) return line;
+            String name = canUse() ? net.minecraft.client.Minecraft.getInstance().getUser().getName() : OnlineCounter.OWNER_NAME;
+            if (name == null || name.isEmpty()) return line;
+            if (!name.equals(chatName)) { CHAT.clear(); chatName = name; }
+            int[] at = CHAT.get(line);
+            if (at == null) CHAT.put(line, at = find(line, name));
+            if (at.length == 0) return line;
+            final int[] from = at;
+            final int n = name.length(), h = c.animMove ? Math.max(0, Math.min(2, c.animHeight)) : 0;
+            final List<Integer> cs = cols(c);
+            final double t = System.currentTimeMillis() / 1000.0;
+            return sink -> {
+                final int[] pos = {0};
+                return line.accept((index, style, cp) -> {
+                    int p = pos[0]++;
+                    for (int f : from) if (p >= f && p < f + n) return sink.accept(index, letter(style, cp, p - f, n, t, c, cs, h), cp);
+                    return sink.accept(index, style, cp);
+                });
+            };
+        } catch (Throwable e) {
+            return line;
+        }
+    }
+
+    /** Where the name stands in the line as a whole word ("XLetxzX2" is somebody else). */
+    private static int[] find(net.minecraft.util.FormattedCharSequence line, String name) {
+        StringBuilder sb = new StringBuilder();
+        line.accept((index, style, cp) -> { sb.append(cp < 0x10000 ? (char) cp : ' '); return true; });   // one char per letter
+        String s = sb.toString();
+        List<Integer> l = new ArrayList<>();
+        for (int k = 0; k + name.length() <= s.length(); k++) {
+            if (!s.regionMatches(true, k, name, 0, name.length())) continue;
+            int e = k + name.length();
+            if (k > 0 && word(s.charAt(k - 1)) || e < s.length() && word(s.charAt(e))) continue;
+            l.add(k);
+            k = e - 1;
+        }
+        return l.isEmpty() ? NONE : l.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private static boolean word(char ch) { return ch < 128 && (Character.isLetterOrDigit(ch) || ch == '_'); }
 
     //#if MC >= 1.21.9
     private static final net.minecraft.network.chat.FontDescription[] WAVE = new net.minecraft.network.chat.FontDescription[5], RISE = new net.minecraft.network.chat.FontDescription[17];

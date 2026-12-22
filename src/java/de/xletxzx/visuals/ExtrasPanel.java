@@ -15,7 +15,7 @@ import java.util.Set;
 
 /** EXTRAS content of the XLetxzX menu (drawn inside the menu window). */
 final class ExtrasPanel {
-    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58;
+    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58, CSKY = 59, SWINGSP = 60;
     /** The Extras: 12 cards, in each one 4 or 5 pages (user 2026-12-22). A new page goes into one of these groups. */
     static final String[] GROUP = {"Screen", "View", "PvP", "Hand", "Armor and shield", "Items", "World", "Light and colours", "Motion", "Player", "Names", "Chat and server"};
     private static final String[] GROUP_GLYPH = {"monitor", "eye", "swords", "hand", "shield", "box", "globe", "bulb", "wind", "cape", "tag", "chat"};
@@ -23,10 +23,10 @@ final class ExtrasPanel {
         visibleTabs(new int[]{HUD, SCORE, SPOTIFY, CLEANF3}),
         visibleTabs(new int[]{CROSS, ZOOM, FREELOOK, TWEAKS}),
         visibleTabs(new int[]{CPVP, POP, CHAMS, EFFECTS, SOUNDS}),
-        visibleTabs(new int[]{HAND, VIEWMODEL, GLOWH, OPAC}),
+        visibleTabs(new int[]{HAND, VIEWMODEL, SWINGSP, GLOWH, OPAC}),
         visibleTabs(new int[]{ARMORT, SHIELD, SFIX, DURA}),
         visibleTabs(new int[]{ITEMHL, DROPT, DROPS, PHYS, INVSEE}),
-        visibleTabs(new int[]{BLOCK, SKY, PARTS, WAYPOINTS}),
+        visibleTabs(new int[]{BLOCK, SKY, CSKY, PARTS, WAYPOINTS}),
         visibleTabs(new int[]{FULLB, SHADE, SATU, HIT}),
         visibleTabs(new int[]{NEA, CHIT, BLUR, FEATURES}),
         visibleTabs(new int[]{COS, WAVY, AURA, EMOTES}),
@@ -37,11 +37,11 @@ final class ExtrasPanel {
 
     /** Animated Names only in the Owner jar (everyone else only sees the owner's animated name). */
     private static int[] visibleTabs(int[] all) {
-        return java.util.Arrays.stream(all).filter(t -> (t != ANAMES && t != EMOTES) || NameAnim.canUse()).toArray();
+        return java.util.Arrays.stream(all).filter(t -> (t != ANAMES || NameAnim.canUse()) && (t != CSKY || CustomSky.available())).toArray();
     }
-    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes"};
-    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance"};
-    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3};
+    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed"};
+    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket"};
+    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3, 0xFF7DA8FF, 0xFFD94BFF};
     private static final String[] MODES = {"Text", "Border", "Background"};
 
     static int tab = HUD;
@@ -110,11 +110,12 @@ final class ExtrasPanel {
             // "how it looks" picture at the top of the page (HUD Modules has the HUD Editor instead)
             int py = cy - scroll;
             // the settings of this page as a code (pasted again on the Presets page)
-            copyCode(cx + cw - 96, py, 96);
+            boolean plain = tab == CSKY;   // only the switch and the skies on this page
+            if (!plain) copyCode(cx + cw - 96, py, 96);
             int egoW = Ego.can(tab) ? egoRow(cx, py) + 10 : 0;
-            if (cw - 96 - Ui.w("Share this page:") - 6 > egoW) Ui.text("Share this page:", cx + cw - 96 - Ui.w("Share this page:") - 6, py + 4, Ui.muted());
-            py += 22;
-            py = ExtrasInfo.box(tab, cx, py, cw);   // one simple explanation on every page
+            if (!plain && cw - 96 - Ui.w("Share this page:") - 6 > egoW) Ui.text("Share this page:", cx + cw - 96 - Ui.w("Share this page:") - 6, py + 4, Ui.muted());
+            if (plain) py += 4;
+            else { py += 22; py = ExtrasInfo.box(tab, cx, py, cw); }   // one simple explanation on every page
             // "Test in world": the menu closes for a moment and the page's effect is shown in the world
             if (WorldTest.has(tab)) {   // only on pages with an effect you can trigger
                 boolean newTest = NewMarks.isNew("worldtest1");
@@ -138,7 +139,7 @@ final class ExtrasPanel {
                 case HIT: end = hit(cx, py, cw); break;
                 case NICK: end = nick(cx, py, cw); break;
                 case NAMES: end = namesTab(cx, py, cw); break;
-                case ANAMES: end = animNamesTab(cx, py, cw); break; case FREELOOK: end = freelookTab(cx, py, cw); break; case WAVY: end = wavyTab(cx, py, cw); break; case EMOTES: end = emotesTab(cx, py, cw); break;
+                case ANAMES: end = animNamesTab(cx, py, cw); break; case FREELOOK: end = freelookTab(cx, py, cw); break; case WAVY: end = wavyTab(cx, py, cw); break; case EMOTES: end = emotesTab(cx, py, cw); break; case CSKY: end = customSkyTab(cx, py, cw); break; case SWINGSP: end = swingTab(cx, py, cw); break;
                 case SCORE: end = scoreTab(cx, py, cw); break;
                 case DURA: end = duraTab(cx, py, cw); break;
                 case PARTS: end = partsTab(cx, py, cw); break;
@@ -222,7 +223,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "new1", CSKY, "new1", SWINGSP, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -339,8 +340,8 @@ final class ExtrasPanel {
     /** Arrow keys and Enter on the cards. */
     boolean key(int key) {
         if (!home) return false;
-        if (key == GLFW.GLFW_KEY_LEFT) { hold = false; target--; return true; }
-        if (key == GLFW.GLFW_KEY_RIGHT) { hold = false; target++; return true; }
+        if (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_UP) { hold = false; target--; return true; }
+        if (key == GLFW.GLFW_KEY_RIGHT || key == GLFW.GLFW_KEY_DOWN) { hold = false; target++; return true; }
         if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) { openCard(Math.floorMod(target, openGroup < 0 ? GROUP.length : GROUP_TABS[openGroup].length)); return true; }
         return false;
     }
@@ -367,19 +368,27 @@ final class ExtrasPanel {
             if (Ui.button("< Extras", x0 + 8, y0 + 2, 70, 16, false)) { showRow(-1, openGroup); return; }
             Ui.textC(GROUP[openGroup], mid, y0 + 6, 0xFFFFFFFF);
         }
-        int top = y0 + 22, bot = y0 + H - 40, cy = (top + bot) / 2;
-        int bh = Math.max(64, Math.min(150, bot - top - 4)), bw = Math.round(bh * 0.86f);   // card in the middle
-        int sh = Math.round(bh * 0.8f), sw = Math.round(bw * 0.8f), step = sw + 8;           // the cards next to it
+        boolean down = c.extrasDown;   // direction of the cards: "Customize this menu" > Extras cards
+        int top = y0 + 22, bot = y0 + H - 40, cy = (top + bot) / 2, V = bot - top;
+        int bh = down ? Math.max(44, Math.min(110, Math.round((V / 2f - 8) / 1.3f))) : Math.max(64, Math.min(150, V - 4));   // card in the middle
+        int bw = down ? Math.min(W - 100, Math.round(bh * 2.4f)) : Math.round(bh * 0.86f);
+        int sh = Math.round(bh * 0.8f), sw = Math.round(bw * (down ? 0.88f : 0.8f)), step = (down ? sh : sw) + 8;   // the cards next to it
 
-        if (arrow(true, x0 + 2, cy - 11)) target--;
-        if (arrow(false, x0 + W - 24, cy - 11)) target++;
+        if (down) {   // both arrows on the right of the cards
+            if (arrow(true, true, mid + bw / 2 + 14, cy - 28)) target--;
+            if (arrow(false, true, mid + bw / 2 + 14, cy + 6)) target++;
+        } else {
+            if (arrow(true, false, x0 + 2, cy - 11)) target--;
+            if (arrow(false, false, x0 + W - 24, cy - 11)) target++;
+        }
 
         // pull the row with the mouse; a short click opens the card
-        boolean inside = Ui.hover(x0 + 28, cy - bh / 2, W - 56, bh);
-        if (Ui.pressed && inside) { Ui.pressed = false; hold = true; dragged = false; holdX = Ui.mx; holdPos = pos; }
+        boolean inside = down ? Ui.hover(mid - bw / 2, top, bw, V) : Ui.hover(x0 + 28, cy - bh / 2, W - 56, bh);
+        float mouse = down ? Ui.my : Ui.mx;
+        if (Ui.pressed && inside) { Ui.pressed = false; hold = true; dragged = false; holdX = mouse; holdPos = pos; }
         if (hold && Ui.down) {
-            if (Math.abs(Ui.mx - holdX) > 4) dragged = true;
-            if (dragged) { pos = holdPos - (Ui.mx - holdX) / step; target = Math.round(pos); }
+            if (Math.abs(mouse - holdX) > 4) dragged = true;
+            if (dragged) { pos = holdPos - (mouse - holdX) / step; target = Math.round(pos); }
         }
         boolean pull = hold && Ui.down && dragged, click = hold && !Ui.down && !dragged;
         if (!Ui.down) hold = false;
@@ -391,27 +400,29 @@ final class ExtrasPanel {
 
         int hudOn = 0;
         for (String k : HudRenderer.KEYS) if (inHudList(k) && c.hud.get(k).on) hudOn++;
-        int r = Math.min(n / 2, W / 2 / step + 1), open = -1, over = -1;
+        int r = Math.min(n / 2, (down ? V : W) / 2 / step + 1), open = -1, over = -1;
         for (int k = (int) Math.floor(pos) - r; k <= (int) Math.floor(pos) + r + 1; k++) {
             float rel = k - pos, t = Math.max(0f, 1f - Math.abs(rel));   // t: 1 = in the middle, 0 = next to it or further
-            float mx = rel * step + Math.signum(rel) * Math.min(1f, Math.abs(rel)) * (bw - sw) / 2f;
-            float f = Math.max(0f, Math.min(1f, (W / 2f - 26 - Math.abs(mx) - sw * 0.35f) / (sw * 0.5f)));   // fades out before the arrows
+            float mx = rel * step + Math.signum(rel) * Math.min(1f, Math.abs(rel)) * (down ? bh - sh : bw - sw) / 2f;   // way from the middle
+            float f = Math.max(0f, Math.min(1f, down ? (V / 2f - Math.abs(mx) - sh * 0.2f) / (sh * 0.3f)       // fades out at the top and bottom
+                    : (W / 2f - 26 - Math.abs(mx) - sw * 0.35f) / (sw * 0.5f)));   // fades out before the arrows
             f *= Math.max(0f, Math.min(1f, (n / 2f - Math.abs(rel)) * 2f));   // a short row: no card is seen twice
             if (f < 0.05f) continue;
             int at = Math.floorMod(k, n);
             int w = Math.round(sw + (bw - sw) * t), h = Math.round(sh + (bh - sh) * t);
-            float fx = mid + mx - w / 2f;
-            int ix = pos == target ? Math.round(fx) : (int) Math.floor(fx);
-            boolean hv = !pull && inside && Ui.hover(ix, cy - h / 2, w, h);
+            boolean rest = pos == target;
+            float fx = down ? mid - w / 2 : mid + mx - w / 2f, fy = down ? cy + mx - h / 2f : cy - h / 2;
+            int ix = rest ? Math.round(fx) : (int) Math.floor(fx), iy = rest ? Math.round(fy) : (int) Math.floor(fy);
+            boolean hv = !pull && inside && Ui.hover(ix, iy, w, h);
             Ui.g.pose().pushMatrix();
-            Ui.g.pose().translate(pos == target ? 0f : fx - ix, 0f);
+            Ui.g.pose().translate(rest ? 0f : fx - ix, rest ? 0f : fy - iy);
             if (all) {
                 boolean fresh = false;
                 for (int i : GROUP_TABS[at]) fresh |= isNew(i);
-                tile(Ui.key("exgroup", at, 0), GROUP[at], GROUP_GLYPH[at], fresh, ix, cy - h / 2, w, h, t, f, hv, sw, bw, "");
+                tile(Ui.key("exgroup", at, 0), GROUP[at], GROUP_GLYPH[at], fresh, ix, iy, w, h, t, f, hv, sw, Math.round(bh * 0.86f), "");
             } else {
                 int i = GROUP_TABS[openGroup][at];
-                extraCard(i, ix, cy - h / 2, w, h, t, f, hv, sw, bw, count(i, hudOn));
+                extraCard(i, ix, iy, w, h, t, f, hv, sw, Math.round(bh * 0.86f), count(i, hudOn));
             }
             Ui.g.pose().popMatrix();
             if (hv) { over = at; if (click) open = at; }
@@ -433,12 +444,12 @@ final class ExtrasPanel {
         if (open >= 0) openCard(open);
     }
 
-    /** Round arrow button at the left / right end of the cards. */
-    private boolean arrow(boolean left, int x, int y) {
-        boolean hv = Ui.hover(x - 2, y - 14, 26, 50);
-        float a = Ui.anim(Ui.key("exarrow", left ? 0 : 1, 0), hv ? 1f : 0f, 14f);
+    /** Round arrow button of the cards: back (left / up) or on (right / down). */
+    private boolean arrow(boolean left, boolean down, int x, int y) {
+        boolean hv = down ? Ui.hover(x - 4, y - 4, 30, 30) : Ui.hover(x - 2, y - 14, 26, 50);
+        float a = Ui.anim(Ui.key("exarrow", left ? 0 : 1, down ? 1 : 0), hv ? 1f : 0f, 14f), go = left ? -a : a;
         XTitleScreen.round(Ui.g, x, y, 22, 22, 11, Ui.alpha(0xFFFFFFFF, (int) (14 + 26 * a)), false);
-        Emoji.draw(Ui.g, left ? "i_left" : "i_right", x + 6 + (left ? -a : a), y + 6, 10, Ui.mix(0xFFB8BACB, 0xFFFFFFFF, a));
+        Emoji.draw(Ui.g, down ? left ? "i_up" : "i_down" : left ? "i_left" : "i_right", x + 6 + (down ? 0 : go), y + 6 + (down ? go : 0), 10, Ui.mix(0xFFB8BACB, 0xFFFFFFFF, a));
         if (hv && Ui.pressed) { Ui.pressed = false; hold = false; return true; }
         return false;
     }
@@ -504,7 +515,7 @@ final class ExtrasPanel {
 
     /** Text on the right of a page in the list: on / off or how many are on. */
     private String count(int i, int hudOn) {
-        return i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
+        return i == SWINGSP ? (Config.get().swing.on || Config.get().swing.fovOn ? "on" : "off") : i == CSKY ? (Config.get().csky.on ? "on" : "off") : i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
                 : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (Config.get().names.anim ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == ICONT ? (Config.get().icon == 1 ? "hat" : "star") : i == GAMES ? (Auction.state == Auction.State.RUNNING ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on ? "on" : "off") : "";
     }
 
@@ -1539,6 +1550,38 @@ private int featuresOn() {
         return y + 24;
     }
 
+    // ================================================================ CUSTOM SWINGSPEED
+    private int swingTab(int x, int y, int w) {
+        Config.Swing c = Config.get().swing;
+        y = header("#rocket", "Custom Swingspeed", "How fast your hand swings, and your own field of view", x, y, w);
+        y = section("Swing speed", x, y, w);
+        c.on = togD("Swing speed", "Your hand swings slower or faster. Only you see it, your hits stay the same.", x, y, w, c.on); y += 30;
+        if (c.on) { c.speed = sl("swsp", "Speed", String.format(java.util.Locale.ROOT, "%.2f", c.speed / 100f), x, y, w, c.speed, 10, 300); y += 30; }
+        y = section("Field of view", x, y, w);
+        c.fovOn = togD("Custom FOV", "Your own field of view, further than Minecraft allows. The Minecraft setting is not changed.", x, y, w, c.fovOn); y += 30;
+        if (c.fovOn) { c.fov = sl("swfov", "FOV", String.valueOf(c.fov), x, y, w, c.fov, 30, 160); y += 30; }
+        return y + 10;
+    }
+
+    // ================================================================ CUSTOM SKY (Owner jar): one switch and all skies, nothing else (user 2026-12-22)
+    private int customSkyTab(int x, int y, int w) {
+        Config.SkyCfg c = Config.get().csky;
+        boolean on = togD("Custom Sky", "Click a sky - it is there at once.", x, y, w, c.on);
+        if (on != c.on) { c.on = on; Config.save(); }
+        y += 36;
+        int cols = Math.max(2, Math.min(4, w / 118)), gap = 8, cw = (w - gap * (cols - 1)) / cols, ch = cw * 9 / 16, row = ch + 20;
+        for (int i = 0; i < SkyArt.COUNT; i++) {
+            int cx = x + (i % cols) * (cw + gap), cy = y + (i / cols) * row;
+            boolean hv = Ui.hover(cx, cy, cw, ch + 13), sel = c.on && CustomSky.chosen() == i;
+            if (sel || hv) Ui.rrect(cx - 2, cy - 2, cw + 4, ch + 4, 3, sel ? Ui.accent() : 0x80FFFFFF);
+            Ui.fill(cx, cy, cw, ch, 0xFF141826);
+            CustomSky.card(Ui.g, i, cx, cy, cw, ch);
+            Ui.textC(Ui.fit(SkyArt.NAMES[i], cw), cx + cw / 2, cy + ch + 5, sel || hv ? Ui.text() : Ui.muted());
+            if (hv && Ui.pressed) { Ui.pressed = false; c.id = i; c.on = true; Config.save(); }
+        }
+        return y + (SkyArt.COUNT + cols - 1) / cols * row + 4;
+    }
+
     // ================================================================ SKYS
     private int skyTab(int x, int y, int w) {
         Config c = Config.get();
@@ -1620,6 +1663,15 @@ private int featuresOn() {
         y += 16;
         y = section("Spotify HUD", x, y, w);
         sp.on = togD("Spotify HUD", "Song, artist and progress bar on your screen. Move it in the HUD Editor.", x, y, w, sp.on); y += 30;
+        if (sp.on) {
+            sp.cover = togD("Cover", "The picture of the song on the left.", x, y, w, sp.cover); y += 30;
+            sp.showBar = togD("Progress bar", "How far the song is, with the times.", x, y, w, sp.showBar); y += 30;
+            sp.bgAlpha = sl("spbga", "Background opacity", sp.bgAlpha * 100 / 255 + "%", x, y, w, sp.bgAlpha, 0, 255); y += 26;
+            int pct = Math.round(sp.scale * 100), np = sl("spsize", "Size", pct + "%", x, y, w, pct, 50, 300); y += 26;
+            if (np != pct) sp.scale = np / 100f;
+            sp.x = sl("spposx", "Position X", String.valueOf(sp.x), x, y, w, sp.x, 0, Math.max(10, minecraft.getWindow().getGuiScaledWidth() - 10)); y += 26;
+            sp.y = sl("spposy", "Position Y", String.valueOf(sp.y), x, y, w, sp.y, 0, Math.max(10, minecraft.getWindow().getGuiScaledHeight() - 10)); y += 32;
+        }
         y = section("Lyrics", x, y, w);
         ly.on = togD("Spotify Lyrics", "The lyrics of the song in the world around you.", x, y, w, ly.on); y += 30;
         if (ly.on) {
@@ -2033,7 +2085,7 @@ private int featuresOn() {
         return y + 24;
     }
 
-    // ================================================================ EMOTES (Owner jar): opens the emote wardrobe
+    // ================================================================ EMOTES: opens the emote wardrobe
     private int emotesTab(int x, int y, int w) {
         Ui.text("Emotes", x, y, Ui.text());
         Ui.text("Key: " + Bridge.emoteKeyName() + "  (Settings > Keybinds)", x, y + 14, Ui.muted());

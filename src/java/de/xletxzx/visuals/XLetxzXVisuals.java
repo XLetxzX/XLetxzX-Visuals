@@ -69,6 +69,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
     public void onInitializeClient() {
         Config.get();
         Tweaks.markApplied();
+        CustomSky.preload();   // the chosen sky is ready before you are in a world
         PackManager.install();
         // the resource pack scan starts once the title screen is there (not while Minecraft is still loading:
         // that made the start slower on PCs with little memory) - see tick()

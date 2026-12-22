@@ -31,6 +31,7 @@ public class Config {
         public boolean label = true;     // show the "FPS:" style prefix
         public boolean chroma = false;   // rainbow text
         public boolean showBar = true;   // Spotify progress bar
+        public boolean cover = true;     // Spotify cover tile
         public boolean cx = true, cy = true, cz = true;   // coordinates: which axes to show
         public Hud() {}
     }
@@ -195,7 +196,7 @@ public class Config {
     }
     public Names names = new Names();
 
-    /** Emotes (Owner jar): your own emotes and favourites. A frame = {time 0..1, head xyz, body xyz, right arm xyz,
+    /** Emotes: your own emotes and favourites. A frame = {time 0..1, head xyz, body xyz, right arm xyz,
      *  left arm xyz, right leg xyz, left leg xyz (degrees, 999 = Minecraft's own pose), jump (pixels)}. */
     public static class EmoteDef {
         public String id = "", name = "New emote", emoji = "smile";
@@ -455,6 +456,8 @@ public class Config {
     public Cosmetics cos = new Cosmetics();
     /** Clean XLetxzX Visual´s title screen instead of Minecraft's (XTitleScreen). */
     public boolean cleanTitle = true;
+    /** Extras start page: the cards run from top to bottom instead of left to right ("Customize this menu"). */
+    public boolean extrasDown = false;
     /** Small XLetxzX Visual´s icon next to the inventory / creative inventory that opens the menu. */
     public boolean invIcon = true;
     /** Every button / slider in the whole game slides a little to the right on hover (WidgetSlideMixin). */
@@ -734,6 +737,22 @@ public class Config {
     }
 
     public Light light = new Light();
+
+    /** Extras > Custom Swingspeed: speed of your own hand and an own field of view. */
+    public static class Swing {
+        public boolean on = false;
+        public int speed = 50;            // percent of the normal speed
+        public boolean fovOn = false;
+        public int fov = 110;
+    }
+    public Swing swing = new Swing();
+
+    /** Extras > Custom Sky (Owner jar): own skies without a resource pack. On / off and which one, nothing else (user 2026-12-22). */
+    public static class SkyCfg {
+        public boolean on = false;
+        public int id = 0;                // place in SkyArt.NAMES
+    }
+    public SkyCfg csky = new SkyCfg();
 
     /** Extras > Skys: switching a sky on switches the other sky packs off. */
     public boolean skyOnlyOne = true;

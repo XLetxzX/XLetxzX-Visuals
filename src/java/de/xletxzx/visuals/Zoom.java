@@ -163,7 +163,7 @@ public final class Zoom {
     }
 
     /** Field of view right now, without sprinting and other effects of the game. */
-    static double fov(Minecraft mc) { return mc.options.fov().get() * (double) factor(); }
+    static double fov(Minecraft mc) { return SwingSpeed.base(mc) * (double) factor(); }
 
     /** What the field of view of the world is multiplied with (1 = no zoom). */
     public static float factor() {

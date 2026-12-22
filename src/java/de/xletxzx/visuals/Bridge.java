@@ -337,7 +337,6 @@ public final class Bridge {
     public static void setFreelookMapping(Object k) { flKey = k; }
     /** Freelook key state, every tick. */
     public static void freelookKey(boolean down) { Freelook.key(down); }
-    /** Emote menu (key K, Owner jar only). */
     /** The key of the emote wheel (made in the menu module), for the texts. */
     public static volatile Object emKey;
     public static void setEmoteMapping(Object k) { emKey = k; }

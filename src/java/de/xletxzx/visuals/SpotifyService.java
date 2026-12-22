@@ -19,7 +19,14 @@ final class SpotifyService {
         long posMs, durMs, updMs, recv;
     }
 
+    /** The picture of a song, exactly as Windows gives it (belongs to this title and artist only). */
+    static final class Cover {
+        String title = "", artist = "";
+        java.awt.image.BufferedImage img;
+    }
+
     private static volatile Info info;
+    private static volatile Cover cover;
     private static Process proc;
     private static boolean wanted;
 
@@ -35,6 +42,20 @@ final class SpotifyService {
             $task.Result
         }
         [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime] | Out-Null
+        [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType = WindowsRuntime] | Out-Null
+        $asStream = ([System.IO.WindowsRuntimeStreamExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsStreamForRead' -and $_.GetParameters().Count -eq 1 })[0]
+        # the picture of the song as text (base64), '' = the player gives none
+        function ReadCover($p) {
+            if ($p.Thumbnail -eq $null) { return '' }
+            $st = Await ($p.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])
+            if ($st -eq $null) { return '' }
+            $in = $asStream.Invoke($null, @($st))
+            $ms = New-Object System.IO.MemoryStream
+            try { $in.CopyTo($ms) } finally { $in.Dispose() }
+            if ($ms.Length -eq 0 -or $ms.Length -gt 8000000) { return '' }
+            return [Convert]::ToBase64String($ms.ToArray())
+        }
+        $song = ''; $album = ''; $n = 0; $sent = ''; $sentAlbum = ''; $sentSong = ''
         $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
         while ($true) {
             # Minecraft closed: stop too (no reader left running in the background)
@@ -60,6 +81,21 @@ final class SpotifyService {
                             upd = [long]$t.LastUpdatedTime.ToUnixTimeMilliseconds();
                             status = [string]$i.PlaybackStatus; app = [string]$s.SourceAppUserModelId }
                     $line = ($o | ConvertTo-Json -Compress)
+                    # the picture: looked at often right after a new song (it can come later than the title), then every 10 seconds
+                    try {
+                        $now = $o.app + '|' + $o.artist + '|' + $o.title
+                        if ($now -cne $song) { $song = $now; $album = $o.app + '|' + $o.artist + '|' + $o.album; $n = 0 }
+                        if ($n -lt 6 -or $n % 10 -eq 0) {
+                            $b = ReadCover $p
+                            # still the picture of the song before? wait a moment for the right one
+                            $old = $b -ceq $sent -and $album -cne $sentAlbum -and $n -lt 3
+                            if ($b -ne '' -and -not $old -and ($b -cne $sent -or $song -cne $sentSong)) {
+                                $sent = $b; $sentSong = $song; $sentAlbum = $album
+                                [Console]::Out.WriteLine((@{ cover = $b; ct = $o.title; ca = $o.artist } | ConvertTo-Json -Compress))
+                            }
+                        }
+                        $n++
+                    } catch { $n++ }
                 }
             } catch { $line = '' }   # a hiccup is not "no song": the mod keeps the last answer
             try { [Console]::Out.WriteLine($line); [Console]::Out.Flush() } catch { exit }
@@ -93,6 +129,12 @@ final class SpotifyService {
         if (i == null || i.title.isEmpty()) return null;
         if (System.currentTimeMillis() - i.recv > 15000) return null;
         return i;
+    }
+
+    /** The picture of exactly this song, null = none (yet). */
+    static Cover cover(Info i) {
+        Cover c = cover;
+        return c != null && i != null && c.title.equals(i.title) && c.artist.equals(i.artist) ? c : null;
     }
 
     static double positionSec(Info i) {
@@ -135,6 +177,7 @@ final class SpotifyService {
     private static synchronized void stop() {
         if (proc != null) { proc.destroyForcibly(); proc = null; }
         info = null;
+        cover = null;
     }
 
     private static void read(Process p) {
@@ -145,6 +188,14 @@ final class SpotifyService {
                 if (line.isEmpty()) continue;
                 try {
                     JsonObject o = JsonParser.parseString(line).getAsJsonObject();
+                    if (o.has("cover")) {
+                        Cover c = new Cover();
+                        c.title = str(o, "ct");
+                        c.artist = str(o, "ca");
+                        c.img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(java.util.Base64.getDecoder().decode(str(o, "cover"))));
+                        if (c.img != null) cover = c;
+                        continue;
+                    }
                     if (!o.has("title")) { info = null; continue; }
                     Info i = new Info();
                     i.title = str(o, "title");

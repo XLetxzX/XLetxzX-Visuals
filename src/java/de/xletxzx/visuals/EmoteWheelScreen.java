@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * The emote wheel (key K, Owner jar): a ring of 9 segments around a "+" (all emotes). In every segment your own
+ * The emote wheel (key K): a ring of 9 segments around a "+" (all emotes). In every segment your own
  * skin does the emote, the name is written outside the ring. Point at a segment and click to play it; an empty
  * segment opens the wardrobe to choose one; right click empties it. Fully see-through background.
  */

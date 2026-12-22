@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The emote menu (key K, Owner jar): every emote as a card - click = play, right click = favourite, pen = change it.
+ * The emote menu (key K): every emote as a card - click = play, right click = favourite, pen = change it.
  * Changing a built-in emote makes your own copy ("My emotes"); there every frame can be posed with sliders.
  */
 final class EmoteScreen extends Screen {
