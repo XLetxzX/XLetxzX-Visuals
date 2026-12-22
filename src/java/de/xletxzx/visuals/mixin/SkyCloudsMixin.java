@@ -1,4 +1,3 @@
-//#file MC >= 1.21.11 && MC < 26.1
 package de.xletxzx.visuals.mixin;
 
 import de.xletxzx.visuals.CustomSky;
@@ -12,7 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Custom Sky has its own clouds: Minecraft's square ones are hidden meanwhile (your video setting is not changed). */
 @Mixin(Options.class)
 public abstract class SkyCloudsMixin {
+    //#if MC >= 26.1
+    //$$ @Inject(method = "getCloudStatus", at = @At("RETURN"), cancellable = true, require = 0)
+    //#else
     @Inject(method = "getCloudsType", at = @At("RETURN"), cancellable = true, require = 0)
+    //#endif
     private void xletxzx$noClouds(CallbackInfoReturnable<CloudStatus> cir) {
         if (CustomSky.active()) cir.setReturnValue(CloudStatus.OFF);
     }

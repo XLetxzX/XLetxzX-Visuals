@@ -1,4 +1,3 @@
-//#file MC >= 1.21.11 && MC < 26.1
 package de.xletxzx.visuals.mixin;
 
 import de.xletxzx.visuals.CustomSky;
