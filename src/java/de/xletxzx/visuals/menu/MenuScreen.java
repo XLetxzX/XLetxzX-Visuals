@@ -665,28 +665,39 @@ public class MenuScreen extends Screen {
         for (String s : all.split(",\\s*")) if (!s.isBlank()) names.add(s.trim());
         int total = Core.num("onlineTotal");
         int allTime = Core.num("onlineAllTime");
-        int cols = names.size() > 12 ? 2 : 1, colW = 110;
-        int rows = Math.max(1, (names.size() + cols - 1) / cols);
-        int bw = Math.max(Math.max(200, tw("● LIVE") + tw("shows players as soon as they start Minecraft") + 26), cols * colW + 20), bh = 46 + Math.min(rows, 16) * 12 + 22;
+        // 2026-12-22 (user): clean - no hard black shadow at the right / bottom, no thick bar; same look as the "modules on" list
+        int cols = names.size() > 12 ? 2 : 1, colW = 116, rowH = 13;
+        int rows = Math.min(16, Math.max(1, (names.size() + cols - 1) / cols));
+        boolean more = names.size() > cols * 16;
+        String title = "Playing right now: " + names.size();
+        String foot = allTime > 0 ? allTime + " players all time" : total >= 0 ? total + " players in the last 30 days" : "";
+        int liveW = tw("LIVE") + 18;
+        int bw = Math.max(Math.max(180, tw(title) + liveW + 36), Math.max(cols * colW + 24, tw(foot) + 24));
+        int bh = 34 + rows * rowH + (more ? 12 : 0) + (foot.isEmpty() ? 4 : 24);
         int bx = 28, by = 30;
-        ctx.fill(bx + 3, by + 3, bx + bw + 3, by + bh + 3, 0x66000000);
-        box(ctx, bx, by, bw, bh, acc, 0xF2141722, true);
-        for (int k = 1; k < bw - 1; k++) ctx.fill(bx + k, by + 1, bx + k + 1, by + 3, lerpCol(0xFFFF7EC8, 0xFFB47CFF, k / (double) bw));   // pink -> purple
-        ctx.drawString(font, lit("Playing right now: " + names.size()), bx + 10, by + 10, tc(0xFFFFFFFF), true);
-        ctx.drawString(font, lit("● LIVE"), bx + 10, by + 22, 0xFF3DDC84, false);
-        ctx.drawString(font, lit("shows players as soon as they start Minecraft"), bx + 10 + tw("● LIVE") + 6, by + 22, tc(0xFF8F91A8), false);
-        int y0 = by + 38;
-        if (names.isEmpty()) ctx.drawString(font, lit("Nobody is online right now."), bx + 10, y0, tc(0xFFC8CAD8), false);
+        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 8, 0xF80B0D14, false);
+        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 8, 0x40FFFFFF, true);
+        ctx.drawString(font, lit(title), bx + 12, by + 11, tc(0xFFFFFFFF), false);
+        int lx = bx + bw - 10 - liveW;
+        de.xletxzx.visuals.XTitleScreen.round(ctx, lx, by + 8, liveW, 13, 6, 0x263DDC84, false);
+        de.xletxzx.visuals.XTitleScreen.round(ctx, lx + 6, by + 12, 4, 4, 2, 0xFF3DDC84, false);
+        ctx.drawString(font, lit("LIVE"), lx + 13, by + 11, 0xFF3DDC84, false);
+        ctx.fill(bx + 12, by + 26, bx + bw - 12, by + 27, 0x1EFFFFFF);
+        int y0 = by + 33;
+        if (names.isEmpty()) ctx.drawString(font, lit("Nobody is online right now."), bx + 12, y0, tc(0xFFC8CAD8), false);
         for (int i = 0; i < names.size() && i / cols < 16; i++) {
-            int cx = bx + 10 + (i % cols) * colW, cy = y0 + (i / cols) * 12;
-            ctx.fill(cx, cy + 2, cx + 4, cy + 6, 0xFFFF7EC8);
+            int cx = bx + 12 + (i % cols) * colW, cy = y0 + (i / cols) * rowH;
+            de.xletxzx.visuals.XTitleScreen.round(ctx, cx, cy + 2, 4, 4, 2, 0xFFFF7EC8, false);
             String nm = names.get(i);
-            while (nm.length() > 2 && tw(nm) > colW - 14) nm = nm.substring(0, nm.length() - 1);
-            ctx.drawString(font, lit(nm), cx + 8, cy, tc(0xFFE6E6F2), false);
+            while (nm.length() > 2 && font.width(nm) > colW - 16) nm = nm.substring(0, nm.length() - 1);
+            ctx.drawString(font, Component.literal(nm), cx + 10, cy, tc(0xFFE6E6F2), false);
         }
-        if (names.size() > cols * 16) ctx.drawString(font, lit("+ " + (names.size() - cols * 16) + " more"), bx + 10, by + bh - 30, tc(0xFF8F91A8), false);
-        if (allTime > 0) ctx.drawString(font, lit(allTime + " players all time"), bx + 10, by + bh - 16, tc(0xFF8F91A8), false);
-        else if (total >= 0) ctx.drawString(font, lit(total + " players in the last 30 days"), bx + 10, by + bh - 16, tc(0xFF8F91A8), false);
+        int fy = y0 + rows * rowH;
+        if (more) { ctx.drawString(font, lit("+ " + (names.size() - cols * 16) + " more"), bx + 12, fy, tc(0xFF8F91A8), false); fy += 12; }
+        if (!foot.isEmpty()) {
+            ctx.fill(bx + 12, fy + 2, bx + bw - 12, fy + 3, 0x1EFFFFFF);
+            ctx.drawString(font, lit(foot), bx + 12, fy + 9, tc(0xFF8F91A8), false);
+        }
         // a click outside the list closes it
         if (click && !inRect(mx, my, bx, by, bw, bh)) ownerListOpen = false;
     }
@@ -1487,23 +1498,14 @@ public class MenuScreen extends Screen {
                 c.mode3d = !c.mode3d;
                 Config.save(); rebuildWidgets();
             });
-            add(2, 20, 118, bw, 18, "Full screen: " + (c.fullScreen ? "ON" : "OFF"), c.fullScreen, () -> {
-                c.fullScreen = !c.fullScreen;
-                Config.save(); rebuildWidgets();   // rebuildWidgets runs init() -> computeWindow() with the new size
-            });
-            boolean ct = Core.bool("cleanTitle");
-            add(2, 20, 139, bw, 18, "Title screen: " + (ct ? "XLetxzX" : "Minecraft"), ct, () -> { Core.call("setCleanTitle", !ct); rebuildWidgets(); });
-            add(0, 20, 160, bw, 18, "Protection  >", false, () -> { page = PRIVACY; rebuildWidgets(); });
-            add(0, 20, 181, bw, 18, "Restore video settings", false, () -> applyFps(-1));
-            add(2, 20, 202, hb, 18, listenKey ? "Press a key..." : "Menu key: " + XLetxzXVisualsMenu.keyName(), listenKey, () -> { listenKey = !listenKey; rebuildWidgets(); });
-            add(2, 20 + hb + 4, 202, bw - hb - 4, 18, "Old GUI: " + (c.oldGui ? "ON" : "OFF"), c.oldGui, () -> {
-                c.oldGui = !c.oldGui;
-                Config.save(); rebuildWidgets();
-            });
+            // (Full screen, Title screen and Old GUI are in "Customize this menu" now)
+            add(0, 20, 118, bw, 18, "Protection  >", false, () -> { page = PRIVACY; rebuildWidgets(); });
+            add(0, 20, 139, bw, 18, "Restore video settings", false, () -> applyFps(-1));
+            add(2, 20, 160, bw, 18, listenKey ? "Press a key..." : "Menu key: " + XLetxzXVisualsMenu.keyName(), listenKey, () -> { listenKey = !listenKey; rebuildWidgets(); });
             Object cur = Core.call("language");
             for (int i = 0; i < LANG_CODES.length; i++) {
                 final String code = LANG_CODES[i];
-                add(2, 20 + (i % 3) * 57, 240 + (i / 3) * 22, 56, 20, "    " + LANG_NAMES[i], code.equals(cur), () -> {
+                add(2, 20 + (i % 3) * 57, 198 + (i / 3) * 22, 56, 20, "    " + LANG_NAMES[i], code.equals(cur), () -> {
                     Core.call("setLanguage", code); rebuildWidgets();
                 });
             }
@@ -4209,9 +4211,9 @@ public class MenuScreen extends Screen {
             ctx.drawString(font, lit("Settings"), 20, 40, tc(0xFFFFFFFF), false);
             winBar(ctx, mouseX, mouseY, acc);
             drawSection(ctx, "GENERAL", 62, 190);
-            drawSection(ctx, "LANGUAGES", 226, 190);
+            drawSection(ctx, "LANGUAGES", 184, 190);
             // version and the Christmas countdown (was at the bottom of the start page)
-            int iy = 240 + ((LANG_CODES.length + 2) / 3) * 22 + 6;
+            int iy = 198 + ((LANG_CODES.length + 2) / 3) * 22 + 6;
             if (iy + 10 < H - 26) {
                 LocalDateTime now = LocalDateTime.now();
                 LocalDateTime xmas = LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
@@ -4255,6 +4257,19 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "! Spotify HUD: the cover sits exactly on the screen pixels and is sharper, most of all when the HUD is big",
+                "+ Spotify HUD: shows the real cover of the song you are listening to",
+                "+ Extras > Hand > Custom Swingspeed: your hand swings slower or faster (0.10 - 3.00), and your own FOV up to 160 - only the look, your hits stay the same",
+                "+ Spotify HUD: cover and progress bar on / off, background opacity, size and position right on the page",
+                "* Custom Sky: 20 new, cleaner skies with real clouds - they are there at once, nothing has to load",
+                "* Custom Sky: the page is only the switch and the skies, no settings any more; no moon by day; it always goes before sky packs",
+                "+ Skyboxify is built into the Owner version (Minecraft 1.21.11): sky packs work without installing it",
+                "* Discord status: next to \"Minecraft\" there is always the version you are really playing",
+                "+ Extras > Custom Sky (Owner version, Minecraft 1.21.11): 10 clean skies for day and night with own clouds, stars, a round sun and moon - no pack needed",
+                "! \"Customize this menu\" on the start page: Extras cards (left / right or up / down), Title screen, Full screen and Old GUI are all there now, at the top - no longer in the Settings and not on the cards",
+                "+ Extras: the cards can also run from top to bottom - button \"Left / right\" at the top right of the cards; the arrow keys up and down work too",
+                "+ Emotes for everybody: K opens the emote wheel (Extras > Emotes = all emotes) - change the key in Minecraft under Controls > Key Binds or in Settings > Keybinds",
+                "! Animated name of the mod owner: everybody with the mod sees it in the chat now too",
                 "! More FPS: the FPS limit is unlimited for everybody at every start now, also without a level (Low / Middle / Hard) - Settings > Performance \"Unlimited FPS\" switches it off",
                 "! Animated Names: \"Wave\" is one soft, clean wave now - it runs over the name from one side, then comes back from the other side; the letters glide in quarter pixels instead of jumping",
                 "! Owner version: the FPS limit always stays at 120 - the FPS levels and \"Unlimited FPS\" do not change it there",
@@ -4842,12 +4857,14 @@ public class MenuScreen extends Screen {
         if (page == KEYS) drawKeysPage(ctx);
         if (tipOpen) drawProtectTip(ctx, tipMx, tipMy, tipClick, acc);
         if (page == SETTINGS && !setLook) {
-            for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, 247 + (i / 3) * 22);
+            for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, 205 + (i / 3) * 22);
         }
         ctx.pose().popMatrix();
         if (page == SETTINGS && setLook) {
             int lw = Math.min(W - 40, 460);
+            boolean full = Config.get().fullScreen, old = Config.get().oldGui;
             Core.call("renderLook", ctx, OX + (W - lw) / 2, OY + 60, lw, H - 92, (int) rawMx, (int) rawMy, accent());
+            if (full != Config.get().fullScreen || old != Config.get().oldGui) rebuildWidgets();   // new window size / look at once
         } else if (page == SETTINGS) {
             Core.call("renderPerf", ctx, OX + SET_X, OY + 60, W - SET_X - 20, H - 92, (int) rawMx, (int) rawMy, accent());
         }

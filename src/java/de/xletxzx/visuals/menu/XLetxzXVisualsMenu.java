@@ -36,7 +36,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
     }
 
     // ---- Settings > Keybinds: every key of the mod with an explanation
-    /** All keys of the mod (the emote key only in the Owner jar). */
+    /** All keys of the mod. */
     static java.util.List<KeyMapping> keys() {
         java.util.List<KeyMapping> l = new java.util.ArrayList<>();
         for (KeyMapping k : new KeyMapping[]{openKey, emoteKey, zoomKey, zoom2Key, freelookKey, popResetKey}) if (k != null) l.add(k);
@@ -133,10 +133,9 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         freelookKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.xletxzx.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, cat));
         Core.call("setFreelookMapping", freelookKey);   // the Freelook page can change it too
-        // Emotes (only the Owner jar): K opens the emote menu - changeable in Controls > Key Binds like every key
-        if (Boolean.TRUE.equals(Core.call("ownerBuild")))
-            emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                    "key.xletxzx.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, cat));
+        // Emotes (everybody since 2026-12-22): K opens the emote wheel - changeable in Controls > Key Binds like every key
+        emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.xletxzx.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, cat));
         Core.call("setEmoteMapping", emoteKey);
         // chat command /XLetxzXVisuals opens the menu (only exactly this spelling)
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
@@ -155,7 +154,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
             Core.call("setZoomState", zoomKey.isDown(), zoomKey.getTranslatedKeyMessage().getString());
             Core.call("setZoom2State", zoom2Key.isDown(), zoom2Key.getTranslatedKeyMessage().getString());
             while (popResetKey.consumeClick()) Core.call("resetPopCounter");
-            if (emoteKey != null) while (emoteKey.consumeClick()) Core.call("openEmotes");
+            while (emoteKey.consumeClick()) Core.call("openEmotes");
             Core.call("freelookKey", freelookKey.isDown());
             while (openKey.consumeClick()) {
                 if (de.xletxzx.visuals.V.screen(client) == null) de.xletxzx.visuals.V.setScreen(client, new MenuScreen(null));
