@@ -16,14 +16,24 @@ import java.util.Set;
 /** EXTRAS content of the XLetxzX menu (drawn inside the menu window). */
 final class ExtrasPanel {
     static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58;
-    /** The order of the cards. */
-    static final int[] SIDE_TABS = visibleTabs(new int[]{
-        HUD, ARMORT, WAYPOINTS, SPOTIFY, DURA, SCORE,                                   // HUD & Info
-        CPVP, HAND, GLOWH, POP, CHAMS, SHIELD, SFIX, HIT, CHIT, CROSS, VIEWMODEL, OPAC, ITEMHL,      // PvP
-        BLOCK, SKY, DROPS, PHYS, PARTS, SHADE, FULLB, BLUR, SATU, FONTS,                // Look & World
-        COS, EMOTES, WAVY, ICONT, AURA, NEA, NICK, NAMES, ANAMES, EFFECTS, SOUNDS,                                   // Player & Style
-        CHATK, CHATH, SCHAT, DISC, INVSEE,                                                            // Chat & Server
-        ZOOM, FREELOOK, GAMES, FEATURES, TWEAKS, DROPT, CLEANF3});                                                           // Game
+    /** The Extras: 12 cards, in each one 4 or 5 pages (user 2026-12-22). A new page goes into one of these groups. */
+    static final String[] GROUP = {"Screen", "View", "PvP", "Hand", "Armor and shield", "Items", "World", "Light and colours", "Motion", "Player", "Names", "Chat and server"};
+    private static final String[] GROUP_GLYPH = {"monitor", "eye", "swords", "hand", "shield", "box", "globe", "bulb", "wind", "cape", "tag", "chat"};
+    private static final int[][] GROUP_TABS = {
+        visibleTabs(new int[]{HUD, SCORE, SPOTIFY, CLEANF3}),
+        visibleTabs(new int[]{CROSS, ZOOM, FREELOOK, TWEAKS}),
+        visibleTabs(new int[]{CPVP, POP, CHAMS, EFFECTS, SOUNDS}),
+        visibleTabs(new int[]{HAND, VIEWMODEL, GLOWH, OPAC}),
+        visibleTabs(new int[]{ARMORT, SHIELD, SFIX, DURA}),
+        visibleTabs(new int[]{ITEMHL, DROPT, DROPS, PHYS, INVSEE}),
+        visibleTabs(new int[]{BLOCK, SKY, PARTS, WAYPOINTS}),
+        visibleTabs(new int[]{FULLB, SHADE, SATU, HIT}),
+        visibleTabs(new int[]{NEA, CHIT, BLUR, FEATURES}),
+        visibleTabs(new int[]{COS, WAVY, AURA, EMOTES}),
+        visibleTabs(new int[]{NICK, NAMES, FONTS, ICONT, ANAMES}),
+        visibleTabs(new int[]{CHATK, CHATH, SCHAT, GAMES, DISC})};
+    /** All pages in the order of the cards. */
+    static final int[] SIDE_TABS = java.util.Arrays.stream(GROUP_TABS).flatMapToInt(java.util.Arrays::stream).toArray();
 
     /** Animated Names only in the Owner jar (everyone else only sees the owner's animated name). */
     private static int[] visibleTabs(int[] all) {
@@ -41,12 +51,13 @@ final class ExtrasPanel {
 
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Font font = minecraft.font;
-    private int scroll, maxScroll, scrollL, maxL, scrollR, maxR, splitX;
+    private int scroll, maxScroll, scrollL, maxL, scrollR, maxR;
     private int rebinding; // 0 = none, 1 = zoom key
     private Runnable after;
     private String toast = "";
     private long toastUntil;
     private Set<String> sel = new HashSet<>();
+    private long selRead;
 
     ExtrasPanel() {}
 
@@ -59,7 +70,7 @@ final class ExtrasPanel {
         }
         int d = (int) (syy * 20);
         if (tab == HUD) {
-            if (x < splitX) scrollL = Math.max(0, Math.min(maxL, scrollL - d));
+            if (!hudOpen) scrollL = Math.max(0, Math.min(maxL, scrollL - d));
             else scrollR = Math.max(0, Math.min(maxR, scrollR - d));
         } else {
             scroll = Math.max(0, Math.min(maxScroll, scroll - d));
@@ -73,7 +84,8 @@ final class ExtrasPanel {
     /** Draws the EXTRAS page into the given rectangle (absolute screen coordinates). */
     void render(GuiGraphics g, int x0, int y0, int W, int H, int mx, int my, boolean packList) {
         if (packList) tab = PACKLIST; else if (tab == PACKLIST) tab = HUD;
-        if (tab == PACKLIST || tab == HUD) sel = PackManager.selected();
+        // only the pack list needs it, twice a second is enough (it was asked in every frame of the Extras - slow)
+        if (tab == PACKLIST && System.currentTimeMillis() - selRead > 500) { sel = PackManager.selected(); selRead = System.currentTimeMillis(); }
         Config c = Config.get();
         ctxOn = false;
         if (tab != EMOTES) emotesOpened = false;   // next click on the Emotes card opens the emote menu again
@@ -102,6 +114,7 @@ final class ExtrasPanel {
             int egoW = Ego.can(tab) ? egoRow(cx, py) + 10 : 0;
             if (cw - 96 - Ui.w("Share this page:") - 6 > egoW) Ui.text("Share this page:", cx + cw - 96 - Ui.w("Share this page:") - 6, py + 4, Ui.muted());
             py += 22;
+            py = ExtrasInfo.box(tab, cx, py, cw);   // one simple explanation on every page
             // "Test in world": the menu closes for a moment and the page's effect is shown in the world
             if (WorldTest.has(tab)) {   // only on pages with an effect you can trigger
                 boolean newTest = NewMarks.isNew("worldtest1");
@@ -202,7 +215,7 @@ final class ExtrasPanel {
 
     void scrollPerf(double amount) { pScroll = Math.max(0, Math.min(pMax, pScroll - (int) (amount * 20))); }
 
-    private void setTab(int t) { if (t == GLOWT) { t = DROPS; dropSub = 0; } else if (t == LOOT) { t = DROPS; dropSub = 1; } tab = t; scroll = 0; scrollL = 0; scrollR = 0; rebinding = 0; home = false; seeNew(t); }
+    private void setTab(int t) { if (t == GLOWT) { t = DROPS; dropSub = 0; } else if (t == LOOT) { t = DROPS; dropSub = 1; } tab = t; scroll = 0; scrollL = 0; scrollR = 0; rebinding = 0; home = false; hudOpen = false; seeNew(t); }
 
     /**
      * Pages with a "NEW" mark in the list: page -> tag. The mark goes away once the page is opened (remembered in
@@ -285,8 +298,10 @@ final class ExtrasPanel {
                 || "chit".equals(ctxId) || "glw".equals(ctxId)) itemQ = t == null ? "" : t;   // item pickers (Cleaner Hit, Glow outline)
     }
 
-    // ---- start of the Extras: all pages as cards in one row in the middle, left / right through them, a click opens one
+    // ---- start of the Extras: 12 cards in one row, the chosen one big in the middle, left / right through them; a click
+    // on one shows the row of the 4 or 5 extras in it, a click on an extra opens its page
     static boolean home = true;
+    private int openGroup = -1;     // the card that is open (-1 = the row of the 12 cards)
     private float pos;              // which card is in the middle right now (glides to target; no start and no end)
     private int target;
     private long homeAt;
@@ -300,33 +315,62 @@ final class ExtrasPanel {
         return -1;
     }
 
-    /** Back to the cards, with the page that was open in the middle. */
-    void goHome() {
-        int k = sideIndex(tab);
-        if (k >= 0) { target = k; pos = k; }
-        home = true; hold = false; waitUp = true; homeAt = 0; rebinding = 0;
+    private static int groupOf(int t) {
+        for (int g = 0; g < GROUP_TABS.length; g++) for (int i : GROUP_TABS[g]) if (i == t) return g;
+        return -1;
     }
+
+    /** Back from a page to the extras next to it, with this page in the middle. */
+    void goHome() {
+        home = true; rebinding = 0;
+        int g = groupOf(tab), at = 0;
+        if (g >= 0) for (int k = 0; k < GROUP_TABS[g].length; k++) if (GROUP_TABS[g][k] == tab) at = k;
+        showRow(g, at);
+    }
+
+    /** Extras opened from the menu: the 12 cards. */
+    void startHome() { home = true; rebinding = 0; showRow(-1, Math.max(0, groupOf(tab))); }
+
+    /** g = -1: the 12 cards, else the extras of this card. at = the one in the middle. */
+    private void showRow(int g, int at) { openGroup = g; target = at; pos = at; hold = false; wheel = 0; homeAt = 0; waitUp = true; }
+
+    private void openCard(int k) { if (openGroup < 0) showRow(k, 0); else setTab(GROUP_TABS[openGroup][k]); }
 
     /** Arrow keys and Enter on the cards. */
     boolean key(int key) {
         if (!home) return false;
         if (key == GLFW.GLFW_KEY_LEFT) { hold = false; target--; return true; }
         if (key == GLFW.GLFW_KEY_RIGHT) { hold = false; target++; return true; }
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) { setTab(SIDE_TABS[Math.floorMod(target, SIDE_TABS.length)]); return true; }
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) { openCard(Math.floorMod(target, openGroup < 0 ? GROUP.length : GROUP_TABS[openGroup].length)); return true; }
         return false;
+    }
+
+    /** Text in a bigger size. */
+    private static void bigText(String s, int x, int y, float size, int col) {
+        Ui.g.pose().pushMatrix();
+        Ui.g.pose().translate((float) x, (float) y);
+        Ui.g.pose().scale(size, size);
+        Ui.text(s, 0, 0, col);
+        Ui.g.pose().popMatrix();
     }
 
     private void overview(int x0, int y0, int W, int H) {
         Config c = Config.get();
-        int n = SIDE_TABS.length, mid = x0 + W / 2;
         long now = System.nanoTime();
         float dt = homeAt == 0 ? 0.016f : Math.max(0.001f, Math.min(0.1f, (now - homeAt) / 1.0e9f));
         homeAt = now;
-        int top = y0 + 8, bot = y0 + H - 18, cy = (top + bot) / 2;
-        int bh = Math.max(64, Math.min(150, bot - top - 8)), bw = Math.round(bh * 0.86f);   // card in the middle
+        if (waitUp) { Ui.pressed = false; if (!Ui.down) waitUp = false; }   // the click that brought us here does not open a card
+
+        boolean all = openGroup < 0;
+        int n = all ? GROUP.length : GROUP_TABS[openGroup].length, mid = x0 + W / 2;
+        if (!all) {
+            if (Ui.button("< Extras", x0 + 8, y0 + 2, 70, 16, false)) { showRow(-1, openGroup); return; }
+            Ui.textC(GROUP[openGroup], mid, y0 + 6, 0xFFFFFFFF);
+        }
+        int top = y0 + 22, bot = y0 + H - 40, cy = (top + bot) / 2;
+        int bh = Math.max(64, Math.min(150, bot - top - 4)), bw = Math.round(bh * 0.86f);   // card in the middle
         int sh = Math.round(bh * 0.8f), sw = Math.round(bw * 0.8f), step = sw + 8;           // the cards next to it
 
-        if (waitUp) { Ui.pressed = false; if (!Ui.down) waitUp = false; }   // the click that brought us here does not open a card
         if (arrow(true, x0 + 2, cy - 11)) target--;
         if (arrow(false, x0 + W - 24, cy - 11)) target++;
 
@@ -347,25 +391,46 @@ final class ExtrasPanel {
 
         int hudOn = 0;
         for (String k : HudRenderer.KEYS) if (inHudList(k) && c.hud.get(k).on) hudOn++;
-        int r = Math.min((n - 2) / 2, W / 2 / step + 1), open = 0;
+        int r = Math.min(n / 2, W / 2 / step + 1), open = -1, over = -1;
         for (int k = (int) Math.floor(pos) - r; k <= (int) Math.floor(pos) + r + 1; k++) {
             float rel = k - pos, t = Math.max(0f, 1f - Math.abs(rel));   // t: 1 = in the middle, 0 = next to it or further
             float mx = rel * step + Math.signum(rel) * Math.min(1f, Math.abs(rel)) * (bw - sw) / 2f;
             float f = Math.max(0f, Math.min(1f, (W / 2f - 26 - Math.abs(mx) - sw * 0.35f) / (sw * 0.5f)));   // fades out before the arrows
+            f *= Math.max(0f, Math.min(1f, (n / 2f - Math.abs(rel)) * 2f));   // a short row: no card is seen twice
             if (f < 0.05f) continue;
-            int i = SIDE_TABS[Math.floorMod(k, n)];
+            int at = Math.floorMod(k, n);
             int w = Math.round(sw + (bw - sw) * t), h = Math.round(sh + (bh - sh) * t);
             float fx = mid + mx - w / 2f;
             int ix = pos == target ? Math.round(fx) : (int) Math.floor(fx);
             boolean hv = !pull && inside && Ui.hover(ix, cy - h / 2, w, h);
             Ui.g.pose().pushMatrix();
             Ui.g.pose().translate(pos == target ? 0f : fx - ix, 0f);
-            extraCard(i, ix, cy - h / 2, w, h, t, f, hv, sw, bw, count(i, hudOn));
+            if (all) {
+                boolean fresh = false;
+                for (int i : GROUP_TABS[at]) fresh |= isNew(i);
+                tile(Ui.key("exgroup", at, 0), GROUP[at], GROUP_GLYPH[at], fresh, ix, cy - h / 2, w, h, t, f, hv, sw, bw, "");
+            } else {
+                int i = GROUP_TABS[openGroup][at];
+                extraCard(i, ix, cy - h / 2, w, h, t, f, hv, sw, bw, count(i, hudOn));
+            }
             Ui.g.pose().popMatrix();
-            if (click && hv) open = i;
+            if (hv) { over = at; if (click) open = at; }
         }
-        Ui.textC((Math.floorMod(Math.round(pos), n) + 1) + " / " + n, mid, y0 + H - 12, Ui.muted());
-        if (open != 0) setTab(open);
+        int now1 = Math.floorMod(Math.round(pos), n);
+        Ui.textC((now1 + 1) + " / " + n, mid, y0 + H - 36, Ui.muted());
+
+        // what the card under the mouse (else the one in the middle) is
+        if (over < 0) over = now1;
+        String say;
+        if (!all) say = ExtrasInfo.of(GROUP_TABS[openGroup][over]);
+        else {
+            StringBuilder names = new StringBuilder();
+            for (int i : GROUP_TABS[over]) names.append(names.length() == 0 ? "" : ", ").append(Tr.t(sideName(i)));
+            say = names.toString();
+        }
+        List<String> about = ExtrasInfo.wrap(say, W - 24);
+        for (int l = 0; l < Math.min(2, about.size()); l++) Ui.textC(about.get(l), mid, y0 + H - 22 + l * 10, 0xFFE2E5F0);
+        if (open >= 0) openCard(open);
     }
 
     /** Round arrow button at the left / right end of the cards. */
@@ -380,14 +445,18 @@ final class ExtrasPanel {
 
     /** One page as a card: big icon, name, in the corner a dot (bright = on) or how many are on. t = 1: in the middle, f = how visible. */
     private void extraCard(int i, int x, int y, int w, int h, float t, float f, boolean hv, int sw, int bw, String count) {
-        float a = Ui.anim(Ui.key("excard", i, 0), hv ? 1f : 0f, 14f);
+        tile(Ui.key("excard", i, 0), sideName(i), GLYPH[i].substring(1), isNew(i), x, y, w, h, t, f, hv, sw, bw, count);
+    }
+
+    private void tile(long key, String label, String glyph, boolean fresh, int x, int y, int w, int h, float t, float f, boolean hv, int sw, int bw, String count) {
+        float a = Ui.anim(key, hv ? 1f : 0f, 14f);
         int s2 = Ui.surface2();
         int fill = Ui.mix(Ui.mix(0xFF000000 | s2, Ui.accent(), 0.10f * t), 0xFFFFFFFF, 0.03f * t + 0.06f * a);
         XTitleScreen.round(Ui.g, x, y, w, h, Ui.corner(9), Ui.alpha(fill, (int) ((s2 >>> 24) * f)), false);
         if (t > 0.02f) XTitleScreen.round(Ui.g, x, y, w, h, Ui.corner(9), Ui.alpha(Ui.accent(), (int) (130 * t * f)), true);
 
         // name: one size for all cards, a long one gets two lines
-        String name = Tr.t(sideName(i)), second = null;
+        String name = Tr.t(label), second = null;
         int max = sw - 12;
         if (Ui.w(name) > max) {
             int cut = name.lastIndexOf(' ');
@@ -400,7 +469,6 @@ final class ExtrasPanel {
         int textH = second == null ? 8 : 18;
         float iy = y + (h - size - 9 - textH) / 2f;
         int cx = x + w / 2, white = Ui.alpha(0xFFFFFFFF, (int) (255 * f));
-        String glyph = GLYPH[i].substring(1);
         if (t <= 0f || t >= 1f) Emoji.draw(Ui.g, glyph, x + (w - size) / 2f, iy, size, white);
         else {   // on the way: the big picture made smaller, so not every size in between has to be made
             Ui.g.pose().pushMatrix();
@@ -416,7 +484,7 @@ final class ExtrasPanel {
         if (second != null) Ui.textC(second, cx + sl, ty + 10, tc);
 
         int right = x + w - 8;
-        if (isNew(i)) { if (f > 0.5f) newPill(right + 2, y + 6); }
+        if (fresh) { if (f > 0.5f) newPill(right + 2, y + 6); }
         else if (count.equals("on") || count.equals("off")) XTitleScreen.round(Ui.g, right - 5, y + 8, 5, 5, 3, count.equals("on") ? Ui.alpha(Ui.accent(), (int) (255 * f)) : Ui.alpha(0xFFFFFFFF, (int) (44 * f)), false);
         else if (!count.isEmpty()) Ui.textR(count, right, y + 7, Ui.alpha(0xFF8F91A8, Math.max(8, (int) (255 * f))));
     }
@@ -424,13 +492,14 @@ final class ExtrasPanel {
     /** Thin line above an open page: back to the cards on the left, the page before / after it on the right. */
     private void pageBar(int x, int y, int w) {
         if (Ui.button("< Extras", x, y, 70, 16, false)) { goHome(); return; }
-        int k = sideIndex(tab), n = SIDE_TABS.length;
+        int[] tabs = SIDE_TABS;
+        int k = sideIndex(tab), n = tabs.length;
         if (k < 0) return;
         String at = (k + 1) + " / " + n;
         int tw = Ui.w("00 / 00");
-        if (Ui.button(">", x + w - 18, y, 18, 16, false)) setTab(SIDE_TABS[(k + 1) % n]);
+        if (Ui.button(">", x + w - 18, y, 18, 16, false)) setTab(tabs[(k + 1) % n]);
         Ui.textC(at, x + w - 18 - 6 - tw / 2, y + 4, Ui.muted());
-        if (Ui.button("<", x + w - 18 - 12 - tw - 18, y, 18, 16, false)) setTab(SIDE_TABS[(k + n - 1) % n]);
+        if (Ui.button("<", x + w - 18 - 12 - tw - 18, y, 18, 16, false)) setTab(tabs[(k + n - 1) % n]);
     }
 
     /** Text on the right of a page in the list: on / off or how many are on. */
@@ -470,7 +539,7 @@ String[] active() {
 /** Opens one page (and selects a HUD module on it). */
 void open(int page, String hudKey) {
     setTab(page);
-    if (page == HUD && hudKey != null && !hudKey.isEmpty()) hudSel = hudKey;
+    if (page == HUD && hudKey != null && !hudKey.isEmpty() && inHudList(hudKey)) { hudSel = hudKey; hudOpen = true; }
 }
 
 // ---- opened from the search: the page scrolls to the option and it lights up for a moment
@@ -481,6 +550,7 @@ private static long findUntil;
 void find(String option) {
     findOpt = option == null ? "" : option;
     findJump = !findOpt.isEmpty();
+    if (findJump && tab == HUD) hudOpen = true;
     findUntil = System.currentTimeMillis() + 2600;
 }
 
@@ -489,7 +559,11 @@ private void mark(String label, int x, int y, int w, int h) {
     if (findOpt.isEmpty() || !label.trim().startsWith(findOpt)) return;
     long left = findUntil - System.currentTimeMillis();
     if (left <= 0) { findOpt = ""; return; }
-    if (findJump) { findJump = false; scroll = Math.max(0, scroll + y - viewTop - 40); return; }
+    if (findJump) {
+        findJump = false;
+        if (tab == HUD) scrollR = Math.max(0, scrollR + y - viewTop - 40); else scroll = Math.max(0, scroll + y - viewTop - 40);
+        return;
+    }
     Ui.rrect(x - 4, y - 3, w + 6, h, 4, Ui.alpha(Ui.accent(), (int) (90 * Math.min(1f, left / 900f))));
 }
 
@@ -754,69 +828,157 @@ private int featuresOn() {
         return n;
     }
 
+    /** One simple sentence for every module (same order as HudRenderer.KEYS). */
+    private static final String[] HUD_ABOUT = {
+        "Pictures per second. More = smoother.",
+        "How fast the server answers you. Less = better.",
+        "How fast the server runs. 20 is perfect.",
+        "Where you are in the world.",
+        "Which way you look: north, east, south or west.",
+        "How many blocks you move per second.",
+        "Your clicks per second, left and right.",
+        "The time on your clock.",
+        "Play time, kills, deaths and totem pops since the game started.",
+        "How much memory Minecraft uses.",
+        "How busy your processor is.",
+        "How busy your graphics card is.",
+        "How bright it is where you stand.",
+        "The server you play on.",
+        "Your health as a number.",
+        "Your hunger as a number. 20 is full.",
+        "Your experience level.",
+        "How many days old the world is.",
+        "Your potion effects and how long they last.",
+        "How many hits you land in a row.",
+        "The name of the item in your hand.",
+        "How long the item in your hand still lasts.",
+        "",
+        "How many totems you have.",
+        "How many end crystals you have.",
+        "How many golden apples you have.",
+        "How many ender pearls you have.",
+        "How many splash potions you have.",
+        "How many arrows you have.",
+        "Shows your inventory without opening it.",
+        "Shows which keys you press.",
+        "",
+        "",
+        ""};
+    private static boolean hudOpen;     // one module is open, otherwise all modules as cards
+    private boolean hudDrag;
+
+    /** Small landscape as the background of a preview, so see-through colours look like in the game. */
+    private static void stage(int x, int y, int w, int h) {
+        int ground = Math.max(6, h / 4);
+        Ui.grad(x, y, w, h - ground, 0xFF47698F, 0xFF86A6C4);
+        Ui.fill(x, y + h - ground, w, ground, 0xFF4A6638);
+        Ui.fill(x, y + h - ground, w, 2, 0xFF5E8046);
+    }
+
     private void hudTab(int x, int y, int w, int h) {
+        if (!inHudList(hudSel)) { hudSel = "fps"; hudOpen = false; }   // a module that has its own page now
+        if (hudOpen) hudModule(x, y, w, h); else hudCards(x, y, w, h);
+    }
+
+    /** All modules as cards with a picture. */
+    private void hudCards(int x, int y, int w, int h) {
         Config c = Config.get();
+        int on = 0;
+        for (String k : HudRenderer.KEYS) if (inHudList(k) && c.hud.get(k).on) on++;
         Ui.text("HUD Modules", x, y, Ui.text());
-        Ui.textR(listedHud() + " modules", x + w, y, Ui.muted());
-        int by = y + 14;
-        int egoW = Ui.w(Ego.LABEL) + 40;
+        Ui.textR(on + " / " + listedHud(), x + w, y, Ui.muted());
+        int by = y + 16, egoW = Ui.w(Ego.LABEL) + 40;
         egoRow(x + w - egoW + 4, by);
-        if (Ui.button("HUD Editor", x, by, w - egoW - 6, 16, true)) after = () -> de.xletxzx.visuals.V.setScreen(minecraft, new HudEditorScreen(de.xletxzx.visuals.V.screen(minecraft)));
+        if (Ui.button("Move all (HUD Editor)", x, by, w - egoW - 6, 16, true)) after = () -> de.xletxzx.visuals.V.setScreen(minecraft, new HudEditorScreen(de.xletxzx.visuals.V.screen(minecraft)));
 
-        int top = toneRow(x, by + 22, w), lh = y + h - top;
-        int lw = w / 2 - 14;
-        int rx = x + lw + 10, rw = w - lw - 10;
-        splitX = rx - 4;
-
-        // left: module list grouped by category
-        int rows = listedHud() * 22 + HudRenderer.CAT_NAMES.length * 14;
-        maxL = Math.max(0, rows - lh);
-        scrollL = Math.max(0, Math.min(maxL, scrollL));
-        Ui.clip(x, top, lw + 4, lh);
-        int ry = top - scrollL;
+        int top = by + 22, lh = y + h - top;
+        viewTop = top; viewBot = top + lh;
+        Ui.clip(x - 2, top, w + 4, lh);
+        int ry = toneRow(x, top - scrollL, w);
+        ry = ExtrasInfo.box(HUD, x, ry, w);
+        int cols = w >= 400 ? 3 : 2, gap = 6, cw = (w - (cols - 1) * gap) / cols, ch = 68;
         for (int cat = 0; cat < HudRenderer.CAT_NAMES.length; cat++) {
-            boolean any = false;
-            for (int i = 0; i < HudRenderer.KEYS.length; i++) if (HudRenderer.CAT[i] == cat && inHudList(HudRenderer.KEYS[i])) any = true;
-            if (!any) continue;   // e.g. "Media": Spotify HUD and lyrics have their own page now
-            Ui.text(Tr.t(HudRenderer.CAT_NAMES[cat]).toUpperCase(), x + 2, ry + 1, Ui.muted());
-            ry += 14;
+            int n = 0;
             for (int i = 0; i < HudRenderer.KEYS.length; i++) {
-                if (HudRenderer.CAT[i] != cat || !inHudList(HudRenderer.KEYS[i])) continue;
                 String k = HudRenderer.KEYS[i];
+                if (HudRenderer.CAT[i] != cat || !inHudList(k)) continue;
+                if (n == 0) { bigText(HudRenderer.CAT_NAMES[cat], x + 1, ry + 4, 1.5f, 0xFFFFFFFF); ry += 22; }
+                int cx = x + n % cols * (cw + gap), cy = ry + n / cols * (ch + gap);
+                n++;
+                if (cy + ch < top || cy > top + lh) continue;
                 Config.Hud hh = c.hud.get(k);
-                boolean selRow = k.equals(hudSel);
-                Ui.card(x, ry, lw, 20, Ui.hover(x, ry, lw, 20), selRow);
-                if (Ui.hover(x, ry, lw - 36, 20) && Ui.pressed) { hudSel = k; Ui.pressed = false; scrollR = 0; }
-                badge(HUD_GLYPH[i], CAT_COL[HudRenderer.CAT[i]], x + 3, ry + 2);
-                Ui.text(Ui.fit(HudRenderer.LABELS[i], lw - 76), x + 23, ry + 6, Ui.text());
-                Ui.rrect(x + lw - 50, ry + 5, 10, 10, 2, hh.color);
-                if (Ui.toggle(x + lw - 34, ry + 3, hh.on)) hh.on = !hh.on;
-                ry += 22;
+                boolean hv = Ui.hover(cx, cy, cw, ch);
+                Ui.card(cx, cy, cw, ch, hv, false);
+                stage(cx + 3, cy + 3, cw - 6, 42);
+                HudRenderer.preview(Ui.g, font, k, cx + 3, cy + 3, cw - 6, 42, 1.2f);
+                if (!hh.on) Ui.fill(cx + 3, cy + 3, cw - 6, 42, 0x8C0B0D14);   // switched off = darker
+                Ui.text(Ui.fit(Tr.t(HudRenderer.LABELS[i]), cw - 46), cx + 7, cy + 53, hh.on ? Ui.text() : Ui.muted());
+                if (Ui.toggle(cx + cw - 32, cy + 50, hh.on)) hh.on = !hh.on;
+                else if (hv && Ui.pressed) { Ui.pressed = false; hudSel = k; hudOpen = true; scrollR = 0; }
             }
+            if (n > 0) ry += (n + cols - 1) / cols * (ch + gap) + 6;
         }
         Ui.unclip();
-        scrollL = Ui.vbar("hudl", x + lw + 1, top, lh, scrollL, maxL);
+        maxL = Math.max(0, ry + scrollL - (top + lh));
+        scrollL = Math.max(0, Math.min(maxL, scrollL));
+        scrollL = Ui.vbar("hudl", x + w + 1, top, lh, scrollL, maxL);
+    }
 
-        // right: settings of the selected module (own scroll)
+    /** One module: picture, explanation and place on the left, the settings on the right. */
+    private void hudModule(int x, int y, int w, int h) {
+        Config.Hud sh = Config.get().hud.get(hudSel);
+        int idx = HudRenderer.indexOf(hudSel);
+        if (Ui.button("< All modules", x, y - 2, 96, 16, false)) { hudOpen = false; hudDrag = false; return; }
+        Ui.textR(HudRenderer.LABELS[idx], x + w, y + 2, Ui.accent());
+        int top = y + 22, lh = y + h - top, lw = Math.round(w * 0.42f), rx = x + lw + 14, rw = w - lw - 18;
+
+        // left: how it looks right now, with every setting
+        Ui.clip(x - 2, top - 3, lw + 4, lh + 6);
+        int py = top, ph = Math.max(48, Math.min(76, lh / 3));
+        stage(x, py, lw, ph);
+        HudRenderer.preview(Ui.g, font, hudSel, x, py, lw, ph, sh.scale);
+        Ui.border(x, py, lw, ph, Ui.line());
+        py += ph + 6;
+        for (String l : ExtrasInfo.wrap(HUD_ABOUT[idx], lw)) { Ui.text(l, x, py, 0xFFC8CAD8); py += 10; }
+        py += 5;
+        sh.on = tog("Enabled", x + 4, py, lw - 4, sh.on);
+        py += 22;
+
+        // small picture of the whole screen: pull the module to its place
+        Ui.text("Pull it to its place:", x, py, Ui.muted());
+        py += 11;
+        int gw = minecraft.getWindow().getGuiScaledWidth(), gh = minecraft.getWindow().getGuiScaledHeight();
+        int mh = Math.max(40, Math.min(top + lh - py, Math.round(lw * gh / (float) gw)));
+        float f = mh / (float) gh;
+        int mw = Math.min(lw, Math.round(gw * f)), mx = x + (lw - mw) / 2;
+        stage(mx, py, mw, mh);
+        for (int i = 0; i < HudRenderer.KEYS.length; i++) {
+            String k = HudRenderer.KEYS[i];
+            Config.Hud o = Config.get().hud.get(k);
+            if (k.equals(hudSel) || !o.on || k.equals("lyrics") || k.equals("glow")) continue;
+            int[] s = HudRenderer.sizeS(k);
+            Ui.fill(mx + Math.round(o.x * f), py + Math.round(o.y * f), Math.max(2, Math.round(s[0] * f)), Math.max(2, Math.round(s[1] * f)), 0x70000000);
+        }
+        int[] s = HudRenderer.sizeS(hudSel);
+        if (Ui.pressed && Ui.hover(mx, py, mw, mh)) { Ui.pressed = false; hudDrag = true; }
+        if (!Ui.down) hudDrag = false;
+        if (hudDrag) {
+            sh.x = Math.max(0, Math.min(Math.max(0, gw - s[0]), Math.round((Ui.mx - mx) / f - s[0] / 2f)));
+            sh.y = Math.max(0, Math.min(Math.max(0, gh - s[1]), Math.round((Ui.my - py) / f - s[1] / 2f)));
+        }
+        Ui.fill(mx + Math.round(sh.x * f), py + Math.round(sh.y * f), Math.max(3, Math.round(s[0] * f)), Math.max(3, Math.round(s[1] * f)), 0xFF000000 | Ui.accent());
+        Ui.border(mx, py, mw, mh, Ui.line());
+        Ui.unclip();
+
+        // right: the settings (own scroll)
         Ui.card(rx - 5, top - 3, rw + 10, lh + 6, false, false);
         Ui.clip(rx - 5, top - 3, rw + 10, lh + 6);
         viewTop = top - 3; viewBot = top + lh + 3;
-        int end = hudSettings(rx, top - scrollR, rw);
+        int end = hudLook(hudSel, rx, top + 2 - scrollR, rw);
         Ui.unclip();
         maxR = Math.max(0, end + scrollR - (top + lh));
         scrollR = Math.max(0, Math.min(maxR, scrollR));
         scrollR = Ui.vbar("hudr", rx + rw + 2, top, lh, scrollR, maxR);
-    }
-
-    private int hudSettings(int rx, int py, int rw) {
-        if (!inHudList(hudSel)) hudSel = "fps";   // a module that has its own page now
-        Config.Hud sh = Config.get().hud.get(hudSel);
-        int idx = HudRenderer.indexOf(hudSel);
-        Ui.text(HudRenderer.LABELS[idx], rx, py, Ui.accent());
-        py += 15;
-        sh.on = tog("Enabled", rx, py, rw, sh.on);
-        py += 20;
-        return hudLook(hudSel, rx, py, rw);
     }
 
     /** Colour, size, position ... of one HUD module (also used by the Armor HUD page). */
@@ -1874,7 +2036,7 @@ private int featuresOn() {
     // ================================================================ EMOTES (Owner jar): opens the emote wardrobe
     private int emotesTab(int x, int y, int w) {
         Ui.text("Emotes", x, y, Ui.text());
-        Ui.text("Your skin plays every emote - pick one and play it in the game (or press K there).", x, y + 14, Ui.muted());
+        Ui.text("Key: " + Bridge.emoteKeyName() + "  (Settings > Keybinds)", x, y + 14, Ui.muted());
         if (Ui.button("Open emotes", x, y + 32, Math.min(w, 160), 20, true) || !emotesOpened) {
             emotesOpened = true;
             net.minecraft.client.gui.screens.Screen me = V.screen(minecraft);
@@ -1912,7 +2074,7 @@ private int featuresOn() {
                 Ui.button("Press a key...", bx, y, 150, 18, true);
                 Ui.text("right click = cancel", bx - Ui.w("right click = cancel") - 8, y + 5, Ui.muted());
                 if (Ui.rpressed) { Ui.rpressed = false; flRebind = false; }
-                long win = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
+                long win = V.window(net.minecraft.client.Minecraft.getInstance());
                 for (int code = 32; flRebind && win != 0 && code <= 348; code++) {
                     if (code == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) continue;
                     if (org.lwjgl.glfw.GLFW.glfwGetKey(win, code) == org.lwjgl.glfw.GLFW.GLFW_PRESS) {

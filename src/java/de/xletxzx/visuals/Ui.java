@@ -19,10 +19,11 @@ final class Ui {
         0xFFFF3D5A, 0xFFFF5FB4, 0xFFFFFFFF, 0xFFB0B6C8, 0xFF3A4060, 0xFF0B0D18
     };
 
+    private static final Mouse.Poll LEFT = new Mouse.Poll(0), RIGHT = new Mouse.Poll(1);
+
     static void begin(GuiGraphics gg, Font f, int x, int y) {
         g = gg; font = f; mx = x; my = y;
-        long w = GLFW.glfwGetCurrentContext();
-        boolean d = w != 0 && GLFW.glfwGetMouseButton(w, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean d = LEFT.down();
         pressed = d && !prev;
         released = !d && prev;
         down = d;
@@ -34,7 +35,7 @@ final class Ui {
             if (mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3]) { active = b.getKey(); grab = Integer.MIN_VALUE; pressed = false; break; }
         }
         BARS.clear();
-        boolean rd = w != 0 && GLFW.glfwGetMouseButton(w, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        boolean rd = RIGHT.down();
         rpressed = rd && !rprev;
         rprev = rd;
         cx0 = 0; cy0 = 0; cx1 = Integer.MAX_VALUE; cy1 = Integer.MAX_VALUE;

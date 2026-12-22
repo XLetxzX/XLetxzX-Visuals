@@ -32,6 +32,8 @@ final class UpdateScreen extends XTitleScreen {
         return out;
     }
 
+    private final Mouse.Poll mouse = new Mouse.Poll(0);
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         long now = System.currentTimeMillis();
@@ -41,8 +43,7 @@ final class UpdateScreen extends XTitleScreen {
         int a = (int) (in * 255);
         background(g, width, height, mx, my, now);
 
-        long win = GLFW.glfwGetCurrentContext();
-        boolean d = win != 0 && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean d = mouse.down();
         boolean click = d && !prevDown && now - opened > 400;
         prevDown = d;
 

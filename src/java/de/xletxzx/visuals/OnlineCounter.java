@@ -39,7 +39,7 @@ public final class OnlineCounter {
 
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
     private static final AtomicBoolean busy = new AtomicBoolean();
-    private static long lastPing, lastOwner;
+    private static volatile long lastPing, lastOwner;
     private static volatile int online = -1, total = -1, allTime = -1;
     private static volatile List<String> names = new ArrayList<>();
 
@@ -47,7 +47,7 @@ public final class OnlineCounter {
         Config.Privacy p = Config.get().privacy;
         long now = System.currentTimeMillis();
         boolean world = mc.player != null && mc.level != null;
-        if (world && !inWorld) { lastPing = 0; lastCheck = 0; }   // joined a world: report and look for mod users at once
+        // 2026-12-21 (user): joining a world sends NOTHING extra - report and mod-icon check stay in their 3-minute rhythm
         inWorld = world;
         try { sendOwnerAnim(); } catch (Throwable ignored) {}
         try { if (Config.get().privacy.icons) pollEmote(mc); } catch (Throwable ignored) {}
@@ -55,29 +55,21 @@ public final class OnlineCounter {
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
             String name = mc.getUser().getName();
-            if (!async(() -> { post("/ping", "{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\"}"); reported = true; })) lastPing = 0;   // busy: try again next tick
+            if (!async(() -> { if (post("/ping", "{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\"}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
         }
     }
 
-    /** Left the world or closed the game: the name is shown as offline right away (not deleted). */
-    static void bye() {
-        try {
-            String name = Minecraft.getInstance().getUser().getName();
-            Thread t = new Thread(() -> post("/bye", "{\"name\":\"" + clean(name) + "\"}"), "XLetxzX-Online-Bye");
-            t.setDaemon(false);   // also finishes when the game is closing
-            t.start();
-        } catch (Throwable ignored) {}
-    }
+    // 2026-12-21 (user): leaving a world or closing the game sends NOTHING (no /bye) - the server shows you offline
+    // by itself a few minutes after the last 3-minute report (Cloudflare request limit).
 
-    static {
-        // game closed: offline at once
-        try {
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                if (reported && Config.get().privacy.online) {
-                    try { post("/bye", "{\"name\":\"" + clean(Minecraft.getInstance().getUser().getName()) + "\"}"); } catch (Throwable ignored) {}
-                }
-            }, "XLetxzX-Online-Exit"));
-        } catch (Throwable ignored) {}
+    private static int retries;
+    /**
+     * The first report of this game start did not reach the server (no internet yet): again in 15 s, at most 5 times,
+     * so somebody who only plays for a moment is counted too. An answer of the server (also an error) is never
+     * repeated early - so this costs no extra Cloudflare requests.
+     */
+    private static void retrySoon() {
+        if (!reported && retries++ < 5) lastPing = System.currentTimeMillis() - PING_MS + 15_000;
     }
 
     /** Called when the player switches the counter off: their name is removed right away. */
@@ -162,14 +154,16 @@ public final class OnlineCounter {
         }
     }
 
-    private static void post(String path, String json) {
+    /** False = the server was not reached at all. */
+    private static boolean post(String path, String json) {
         try {
             HttpRequest req = HttpRequest.newBuilder(URI.create(URL + path))
                 .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json")
                 .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
                 .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8)).build();
             CLIENT.send(req, HttpResponse.BodyHandlers.discarding());
-        } catch (Exception ignored) {}
+            return true;
+        } catch (Exception e) { return false; }
     }
 
     private static boolean async(Runnable r) {

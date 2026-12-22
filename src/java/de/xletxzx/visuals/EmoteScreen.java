@@ -132,7 +132,7 @@ final class EmoteScreen extends Screen {
             if (Ui.button("Change", rx + 14 + hw, by, hw, 18, false)) { open(Emotes.isCustom(sel) ? sel : Emotes.copy(sel)); return; }
             // the wheel: 8 small places - click one to put the chosen emote there
             int wcx = rx + rw / 2, wcy = ry + rh - wheelH / 2 - 6, wr = 30;
-            Ui.textC(choosing ? "Click a place" : "Your wheel (K)", wcx, wcy - 4, choosing ? Ui.accent() : Ui.muted());
+            Ui.textC(choosing ? "Click a place" : Tr.t("Your wheel") + " (" + Bridge.emoteKeyName() + ")", wcx, wcy - 4, choosing ? Ui.accent() : Ui.muted());
             List<String> w = Emotes.wheel();
             for (int i = 0; i < Emotes.WHEEL; i++) {
                 double a = Math.toRadians(i * 360.0 / Emotes.WHEEL - 90);
@@ -320,7 +320,7 @@ final class EmoteScreen extends Screen {
                 for (int b = 0; b < 3; b++) f[1 + part * 3 + b] = Emotes.KEEP;
             y += 22;
         }
-        Ui.text("Tip: \"Test\" plays it - K and the pen bring you back here.", x, Math.min(y + 4, py + ph - 14), Ui.muted());
+        Ui.text("Tip: \"Test\" plays it - the emote key and the pen bring you back here.", x, Math.min(y + 4, py + ph - 14), Ui.muted());
     }
 
     private void done() { Config.save(); edit = null; nameFocus = false; }

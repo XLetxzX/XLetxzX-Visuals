@@ -284,7 +284,9 @@ public final class Emotes {
 
     // ---------------------------------------------------------------- playing
     private static Config.EmoteDef playing;
-    private static long start, stopAt;
+    private static long start, stopAt, moveSince;
+    /** Moving this long without a break stops the emote. */
+    private static final long MOVE_STOP_MS = 500;
     private static CameraType prevCam;
     private static boolean camChanged;
     private static final long FADE = 160;
@@ -297,7 +299,7 @@ public final class Emotes {
         if (!enabled() || d == null || d.frames.isEmpty()) return;
         if (!d.loop && d.ms < MIN_MS) { d.ms = MIN_MS; Config.save(); }   // user 2026-12-21: every emote at least 5 s
         Minecraft mc = Minecraft.getInstance();
-        playing = d; start = System.currentTimeMillis(); stopAt = 0;
+        playing = d; start = System.currentTimeMillis(); stopAt = 0; moveSince = 0;
         OnlineCounter.sendEmote(toServer(d));   // everyone with the mod near you sees it
         if (cfg().frontView && !camChanged) {
             prevCam = mc.options.getCameraType();
@@ -324,9 +326,14 @@ public final class Emotes {
         long now = System.currentTimeMillis();
         if (stopAt != 0) { if (now - stopAt > FADE) finish(); return; }
         var o = mc.options;
-        // the first 5 seconds every emote keeps playing (user 2026-12-21), after that moving or hitting ends it
-        if (now - start >= MIN_MS && V.screen(mc) == null && (o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown()
-                || o.keyJump.isDown() || o.keyAttack.isDown() || o.keyUse.isDown())) { stop(); return; }
+        // walking or jumping for half a second ends every emote (user 2026-12-22) - a short tap does not
+        boolean free = V.screen(mc) == null;
+        boolean moving = free && (o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown() || o.keyJump.isDown());
+        if (!moving) moveSince = 0;
+        else if (moveSince == 0) moveSince = now;
+        else if (now - moveSince >= MOVE_STOP_MS) { stop(); return; }
+        // hitting or using an item ends it after the first 5 seconds
+        if (now - start >= MIN_MS && free && (o.keyAttack.isDown() || o.keyUse.isDown())) { stop(); return; }
         if (!playing.loop && now - start > Math.max(200, playing.ms)) stop();
     }
 

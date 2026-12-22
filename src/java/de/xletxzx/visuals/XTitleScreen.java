@@ -106,6 +106,8 @@ public class XTitleScreen extends TitleScreen {
     /** Colour of the buttons (hover fill, bar, borders). */
     static int btnColor() { Config.Title t = cfg(); return t.useAccent ? accent() : 0xFF000000 | t.button; }
 
+    private final Mouse.Poll mouse = new Mouse.Poll(0);
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
@@ -117,8 +119,7 @@ public class XTitleScreen extends TitleScreen {
 
         drawBackground(g, tc, mx, my, now);
 
-        long w = GLFW.glfwGetCurrentContext();
-        boolean d = w != 0 && GLFW.glfwGetMouseButton(w, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean d = mouse.down();
         boolean click = d && !prevDown && now - opened > 200;
         prevDown = d;
 

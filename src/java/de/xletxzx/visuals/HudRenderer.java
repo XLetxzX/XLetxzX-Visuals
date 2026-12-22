@@ -328,24 +328,84 @@ final class HudRenderer {
     private static final java.util.Map<Item, Integer> COUNTS = new java.util.HashMap<>();
     private static final java.util.Map<Item, ItemStack> STACKS = new java.util.HashMap<>();
 
+    /** True while a picture for the menu is drawn: example values instead of the real ones (they work without a world too). */
+    private static boolean sample;
+
+    /** The module with example values in the middle of a box, never bigger than max. */
+    static void preview(GuiGraphics g, Font f, String key, int x, int y, int w, int h, float max) {
+        sample = true;
+        g.enableScissor(x, y, x + w, y + h);
+        g.pose().pushMatrix();
+        int[] old = null;
+        try {
+            int[] s = size(key);
+            float sc = Math.min(max, Math.min((w - 8f) / s[0], (h - 8f) / s[1]));
+            g.pose().translate(x + (w - s[0] * sc) / 2f, y + (h - s[1] * sc) / 2f);
+            g.pose().scale(sc, sc);
+            old = Tone.begin(page(key));
+            drawBase(g, f, key, Config.get().hud.get(key));
+        } finally {
+            if (old != null) Tone.end(old);
+            g.pose().popMatrix();
+            g.disableScissor();
+            sample = false;
+        }
+    }
+
+    private static String sampleLine(String key, Config.Hud h) {
+        switch (key) {
+            case "fps": return lab(h, "FPS: ") + "144";
+            case "ping": return lab(h, "Ping: ") + "24 ms";
+            case "tps": return lab(h, "TPS: ") + "20.0";
+            case "coords": {
+                String v = ((h.cx ? "120 " : "") + (h.cy ? "64 " : "") + (h.cz ? "-35" : "")).trim();
+                return v.isEmpty() ? "-" : lab(h, (h.cx ? "X" : "") + (h.cy ? "Y" : "") + (h.cz ? "Z" : "") + ": ") + v;
+            }
+            case "direction": return "N (180)";
+            case "speed": return lab(h, "Speed: ") + "5.6 b/s";
+            case "cps": return lab(h, "CPS ") + "8 | 3";
+            case "memory": return lab(h, "RAM: ") + "1500 / 4096 MB";
+            case "cpu": return lab(h, "CPU: ") + "32 %";
+            case "gpu": return lab(h, "GPU: ") + "58 %";
+            case "light": return lab(h, "Light: ") + "12";
+            case "server": return "play.example.net";
+            case "health": return lab(h, "HP: ") + "18.0";
+            case "food": return lab(h, "Food: ") + "17";
+            case "xp": return lab(h, "XP: ") + "30";
+            case "daycount": return lab(h, "Day: ") + "42";
+            case "combo": return lab(h, "Combo: ") + "5";
+            case "hand": return new ItemStack(Items.DIAMOND_SWORD).getHoverName().getString();
+            case "durability": return lab(h, "Durability: ") + "1200/1561";
+            default: return null;   // the same with and without a world
+        }
+    }
+
+    private static final List<Object[]> SAMPLE_FX = List.of(
+        new Object[]{"Speed 2", "1:30", net.minecraft.resources.Identifier.withDefaultNamespace("mob_effect/speed"), true, false},
+        new Object[]{"Strength", "0:48", net.minecraft.resources.Identifier.withDefaultNamespace("mob_effect/strength"), true, false});
+    private static final Item[] SAMPLE_INV = {Items.TOTEM_OF_UNDYING, Items.END_CRYSTAL, Items.OBSIDIAN, null, Items.GOLDEN_APPLE, null, Items.ENDER_PEARL, null, Items.ARROW,
+        null, Items.OAK_LOG, null, Items.COBBLESTONE, null, Items.TORCH, null, Items.BREAD, null, Items.TOTEM_OF_UNDYING, null, null, Items.DIAMOND, null, Items.IRON_INGOT, null, null, Items.SHIELD};
+
     /** Called every game tick: the texts are built fresh in the next frame. */
     static void newTick() { LINES.clear(); SIZES.clear(); COUNTS.clear(); sessionCache = null; effectCache = null; }
 
     /** {word, value} of a module, e.g. {"FPS: ", "121"}; the word is empty when there is none. */
     private static String[] line(String key, Config.Hud h) {
-        String[] s = LINES.get(key);
+        String id = sample ? "~" + key : key;
+        String[] s = LINES.get(id);
         if (s == null) {
             String l = line0(key, h);
             int i = l.indexOf(SPLIT);
             s = i < 0 ? new String[]{"", l} : new String[]{l.substring(0, i), l.substring(i + 1)};
-            LINES.put(key, s);
+            LINES.put(id, s);
         }
         return s;
     }
 
     private static String line0(String key, Config.Hud h) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return "-";
+        if (sample) { String s = sampleLine(key, h); if (s != null) return s; }
+        else if (mc.player == null) return "-";
         switch (key) {
             case "fps": return lab(h, "FPS: ") + mc.getFps();
             case "ping": return lab(h, "Ping: ") + XLetxzXVisuals.ping() + " ms";
@@ -403,6 +463,7 @@ final class HudRenderer {
 
     /** Rows: name, time, icon sprite, beneficial, running out. */
     private static List<Object[]> effectRows() {   // built once per game tick, not twice per frame
+        if (sample) return SAMPLE_FX;
         List<Object[]> c = effectCache;
         if (c == null) effectCache = c = effectRows0();
         return c;
@@ -483,8 +544,9 @@ final class HudRenderer {
 
     // ------------------------------------------------------------ size (unscaled)
     static int[] size(String key) {
-        int[] s = SIZES.get(key);
-        if (s == null) SIZES.put(key, s = size0(key));
+        String id = sample ? "~" + key : key;
+        int[] s = SIZES.get(id);
+        if (s == null) SIZES.put(id, s = size0(key));
         return s;
     }
 
@@ -617,7 +679,10 @@ final class HudRenderer {
             }
         } else if (key.equals("inventory")) {
             box(g, sz[0], sz[1], h);
-            if (mc.player != null) {
+            if (sample) {
+                for (int i = 0; i < SAMPLE_INV.length; i++)
+                    if (SAMPLE_INV[i] != null) g.renderItem(STACKS.computeIfAbsent(SAMPLE_INV[i], ItemStack::new), 2 + (i % 9) * 18, 2 + (i / 9) * 18);
+            } else if (mc.player != null) {
                 for (int i = 0; i < 27; i++) {
                     ItemStack st = mc.player.getInventory().getItem(9 + i);
                     if (st.isEmpty()) continue;   // FPS: empty slots cost nothing
@@ -705,8 +770,9 @@ final class HudRenderer {
             }
         } else if (ci != null) {
             box(g, sz[0], sz[1], h);
-            HudItems.draw(g, STACKS.computeIfAbsent(ci, ItemStack::new), 40 + indexOf(key) % 24, 4, 4);
-            Tone.text(g, f, "x" + count(ci), 24, 8, col, h.shadow);
+            if (sample) g.renderItem(STACKS.computeIfAbsent(ci, ItemStack::new), 4, 4);
+            else HudItems.draw(g, STACKS.computeIfAbsent(ci, ItemStack::new), 40 + indexOf(key) % 24, 4, 4);
+            Tone.text(g, f, "x" + (sample ? 12 : count(ci)), 24, 8, col, h.shadow);
         } else {
             box(g, sz[0], sz[1], h);
             // only the word (FPS, CPS ...) has the chosen colour, the numbers stay white; without a word the value has it
@@ -752,7 +818,7 @@ final class HudRenderer {
             case "SPACE": return mc.options.keyJump.isDown();
             default: {
                 int code = glfw(id);
-                long w = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
+                long w = V.window(net.minecraft.client.Minecraft.getInstance());
                 return code > 0 && w != 0 && org.lwjgl.glfw.GLFW.glfwGetKey(w, code) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
             }
         }

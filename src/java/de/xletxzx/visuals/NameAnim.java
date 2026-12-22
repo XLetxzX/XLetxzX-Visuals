@@ -78,7 +78,7 @@ public final class NameAnim {
         double p = f * n;
         int a = (int) p % n, b = (a + 1) % n;
         double k = p - Math.floor(p);
-        k = k * k * (3 - 2 * k);   // soft
+        // 2026-12-21: straight blend (the old soft curve made the colours stand still in bands - not clean)
         return mix(cs.get(a), cs.get(b), k);
     }
 
@@ -90,6 +90,9 @@ public final class NameAnim {
         return mix(cs.get(a), cs.get(a + 1), f - a);
     }
 
+    /** Distance of letter i from the middle of the name (0 in the middle, both ends the same). */
+    private static double mid(int i, int n) { return Math.abs(i - (n - 1) / 2.0); }
+
     /** The colour of letter i of n letters at time t (seconds). */
     static int color(Config.Names c, List<Integer> cs, int i, int n, double t) {
         double sp = Math.max(5, c.animSpeed) / 100.0;   // 100 % = normal
@@ -97,9 +100,10 @@ public final class NameAnim {
         double dir = c.animDir == 1 ? -1 : 1;
         double tt = t * sp;
         switch (c.animStyle) {
-            case 1: {   // rainbow running over the letters - like the Lyrics "Rainbow Wave" (14 degrees per letter)
-                double h = (i * 14.0 - dir * tt * 125.0) / 360.0;
-                return 0xFF000000 | java.awt.Color.HSBtoRGB((float) (h - Math.floor(h)), 0.65f, 1f);
+            case 1: {   // clean rainbow (2026-12-21): the whole rainbow fits over the name, clear colours, runs smoothly
+                double per = 300.0 / Math.max(6, n);             // red ... violet over the name
+                double h = (i * per - dir * tt * 35.0) / 360.0;   // slow and calm (user 2026-12-21): one round in ~10 s
+                return 0xFF000000 | java.awt.Color.HSBtoRGB((float) (h - Math.floor(h)), 0.78f, 1f);
             }
             case 2:     // the whole name goes through all colours together
                 return ring(cs, tt * 0.35);
@@ -117,8 +121,8 @@ public final class NameAnim {
             }
             case 5:     // static gradient over the name, no movement
                 return line(cs, n <= 1 ? 0 : i / (double) (n - 1));
-            default:    // wave through all colours
-                return ring(cs, i / wave - dir * tt * 0.5);
+            default:    // wave (2026-12-21): from both ends to the middle, all the time (direction "back" = middle to the ends)
+                return ring(cs, mid(i, n) / wave + dir * tt * 0.5);
         }
     }
 
@@ -141,9 +145,12 @@ public final class NameAnim {
             Style st = c.animColors ? st0.withColor(TextColor.fromRgb(color(c, cs, i, n, t) & 0xFFFFFF)) : st0;   // style off: own colour
             // letters go up and down in a wave: the same Minecraft letters, drawn 1 - 4 pixels lower (fonts xletxzx:wave1-4)
             if (h > 0 && cp < 128 && (Character.isLetterOrDigit(cp) || cp == '_')) {
-                int d = c.animStyle <= 1
-                    // styles "Wave" and "Rainbow": the letters go up and down like the Lyrics "Wave" (0.55 apart), but half as fast (one round every 2.3 s)
-                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 1000.0 / 360.0 * sp - dir * i * 0.55)) * h)
+                int d = c.animStyle == 0
+                    // style "Wave": the letters wave from both ends into the middle, like the colours (mirrored)
+                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 1000.0 / 360.0 * sp + dir * mid(i, n) * 0.55)) * h)
+                    : c.animStyle == 1
+                    // style "Rainbow": the letters go up and down slowly and calmly (0.55 apart, one round every ~4.5 s)
+                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 500.0 / 360.0 * sp - dir * i * 0.55)) * h)
                     : (int) Math.round((0.5 - 0.5 * Math.sin(i / wave * Math.PI * 2 - dir * t * sp * 4.0)) * h);
                 if (d > 0) st = st.withFont(WAVE[d]);
             }
@@ -162,7 +169,7 @@ public final class NameAnim {
     static { for (int d = 1; d <= 4; d++) WAVE[d] = V.font(net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", "wave" + d)); }
 
     // ---------------------------------------------------------------- cache (FPS)
-    private static final int STEP_MS = 40;   // 25 new pictures a second: looks smooth, costs nearly nothing
+    private static final int STEP_MS = 25;   // 40 new pictures a second (2026-12-21: smoother), still costs nearly nothing
     /** plain text + name -> {time step, settings, input, result} */
     private static final Map<String, Object[]> CACHE = new HashMap<>();
 

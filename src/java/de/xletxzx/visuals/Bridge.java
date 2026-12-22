@@ -256,7 +256,7 @@ public final class Bridge {
     public static int[] packSearchRect(int x, int y, int w) { return PacksPanel.searchRect(x, y, w); }
 
     /** Extras: back to the cards (tab / tile clicked), and the arrow keys + Enter there. */
-    public static void extrasHome() { extras().goHome(); }
+    public static void extrasHome() { extras().startHome(); }
     public static boolean extrasKey(int key) { return extras().key(key); }
     /** Search under the icons: draws the results, returns what the menu has to open (null = nothing). */
     public static String renderSearch(Object g, int x, int y, int w, int h, int mx, int my, int accent, String q, boolean enter) {
@@ -338,6 +338,13 @@ public final class Bridge {
     /** Freelook key state, every tick. */
     public static void freelookKey(boolean down) { Freelook.key(down); }
     /** Emote menu (key K, Owner jar only). */
+    /** The key of the emote wheel (made in the menu module), for the texts. */
+    public static volatile Object emKey;
+    public static void setEmoteMapping(Object k) { emKey = k; }
+    static String emoteKeyName() {
+        return emKey instanceof net.minecraft.client.KeyMapping k ? k.getTranslatedKeyMessage().getString() : "K";
+    }
+
     public static void openEmotes() {
         Minecraft mc = Minecraft.getInstance();
         if (Emotes.enabled() && V.screen(mc) == null && mc.player != null) V.setScreen(mc, new EmoteWheelScreen());

@@ -16,7 +16,16 @@ public final class SelfArmor {
 
     public static boolean isMine(Object state) { return MINE.contains(state); }
 
+    /** Skin previews in the menu (all Extras pages): never any armour, whatever you wear (only the TXT glint preview keeps it). */
+    private static final Set<Object> PREVIEW = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+
+    public static void preview(Object state, boolean noArmor) {
+        if (noArmor) PREVIEW.add(state); else PREVIEW.remove(state);
+    }
+
     public static boolean hide(Object state) {
-        return Config.get().fx.hideMyArmor && MINE.contains(state);
+        // 2026-12-21: emptying the equipment in extractRenderState was not enough - the player renderer fills it
+        // again after that, so the armour layer itself is skipped for preview states
+        return PREVIEW.contains(state) || (Config.get().fx.hideMyArmor && MINE.contains(state));
     }
 }

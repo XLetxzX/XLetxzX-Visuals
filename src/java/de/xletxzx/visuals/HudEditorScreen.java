@@ -70,7 +70,7 @@ public class HudEditorScreen extends Screen {
         Ui.textC("HUD Editor", width / 2, py + 7, Ui.text());
         if (Ui.button("Done", width / 2 - 30, py + 19, 60, 13, true)) onClose();
 
-        long w = GLFW.glfwGetCurrentContext();
+        long w = V.window(net.minecraft.client.Minecraft.getInstance());
         boolean k = w != 0 && XLetxzXVisuals.menuKeyDown(w);
         if (k && !prevKey) onClose();
         prevKey = k;

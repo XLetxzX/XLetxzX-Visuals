@@ -226,7 +226,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         ShieldSync.rendering = false;   // (safety: never left on outside drawing)
         ShieldSync.tick(mc);
         Config.autosave();
-        long w = GLFW.glfwGetCurrentContext();
+        long w = V.window(mc);
         if (w == 0) return;
         Config c = Config.get();
         long now = System.currentTimeMillis();
@@ -242,7 +242,9 @@ public class XLetxzXVisuals implements ClientModInitializer {
                     System.out.println("[XLetxzX] VSync switched off (Settings > Performance)");
                 }
             } catch (Throwable ignored) {}
+            keepUnlimited(mc);
         }
+        if (!worldFps && mc.level != null) { worldFps = true; keepUnlimited(mc); }   // once more in the first world: other mods load their settings late
         if (!packScanStarted && de.xletxzx.visuals.V.overlay(mc) == null && (de.xletxzx.visuals.V.screen(mc) instanceof TitleScreen || mc.level != null)) {
             packScanStarted = true;
             PacksPanel.rescanPacks();   // find every resource pack - now that Minecraft has finished loading
@@ -253,8 +255,6 @@ public class XLetxzXVisuals implements ClientModInitializer {
         if (c.fx.noBob && mc.options.bobView().get()) mc.options.bobView().set(false);
         if (c.fx.noSprintFov && mc.options.fovEffectScale().get() > 0.0) mc.options.fovEffectScale().set(0.0);
 
-        // CPS: every single click is counted the moment it happens (not only 20 times per second)
-        hookClicks(mc);
         trimClicks(now);
 
         // Speed
@@ -613,7 +613,22 @@ public class XLetxzXVisuals implements ClientModInitializer {
     // ---------------------------------------------------------------- performance
     private static boolean autoDone;
 
-    private static boolean startDone, packScanStarted;
+    private static boolean startDone, packScanStarted, worldFps;
+
+    /**
+     * Settings > Performance "Unlimited FPS": the launcher sets the limit back to 120 before the game starts. Only when
+     * a level (Low / Middle / Hard) was chosen - somebody with own settings keeps the own limit.
+     */
+    private static void keepUnlimited(Minecraft mc) {
+        try {
+            Config.Perf p = Config.get().perf;
+            int was = mc.options.framerateLimit().get();
+            if (!p.unlimitedFps || p.level == 0 || was >= 260) return;
+            mc.options.framerateLimit().set(260);
+            mc.options.save();
+            System.out.println("[XLetxzX] FPS limit " + was + " removed (Settings > Performance)");
+        } catch (Throwable ignored) {}
+    }
 
     /**
      * Settings > Performance: 1 = Low (weak PCs, most FPS), 2 = Middle, 3 = Hard (strong PCs, best look). Sets Minecraft's
@@ -683,34 +698,12 @@ public class XLetxzXVisuals implements ClientModInitializer {
     }
 
     // ---------------------------------------------------------------- CPS
-    /** One press of the left / right mouse button (26.3: called by MouseClickMixin). */
+    /** One press of the left / right mouse button (called by MouseClickMixin). */
     public static void clicked(boolean left) {
         long t = System.currentTimeMillis();
         clicks.addLast(t);
+        Mouse.press(left);
         if (left) clicksL.addLast(t); else clicksR.addLast(t);
-    }
-
-    //#if MC < 26.3
-    private static long hookedWindow;
-    private static org.lwjgl.glfw.GLFWMouseButtonCallbackI prevMouse;
-    //#endif
-
-    /**
-     * Puts a small listener in front of Minecraft's own mouse button handler: each press is counted right
-     * away, then Minecraft gets the click exactly as before. Fast clicking (jitter / butterfly) is counted fully.
-     */
-    private static void hookClicks(Minecraft mc) {
-        //#if MC < 26.3
-        long win = de.xletxzx.visuals.V.window(mc);
-        if (win == 0 || win == hookedWindow) return;
-        hookedWindow = win;
-        org.lwjgl.glfw.GLFWMouseButtonCallback old = GLFW.glfwSetMouseButtonCallback(win, null);
-        prevMouse = old;
-        GLFW.glfwSetMouseButtonCallback(win, (window, button, action, mods) -> {
-            if (action == GLFW.GLFW_PRESS && (button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT)) clicked(button == GLFW.GLFW_MOUSE_BUTTON_LEFT);
-            if (prevMouse != null) prevMouse.invoke(window, button, action, mods);
-        });
-        //#endif
     }
 
     private static void trimClicks(long now) {

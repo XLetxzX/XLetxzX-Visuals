@@ -28,7 +28,7 @@ final class SearchPanel {
     /** Pages and settings of the menu itself: name, where it is, item, code for the menu. */
     private static final String[][] MENU = {
         {"Settings", "Menu", "#gear", "5"}, {"FPS boost", "Settings", "#rocket", "perf"}, {"Low (weak PC)", "Performance", "#rocket", "perf"}, {"Middle", "Performance", "#sliders", "perf"}, {"Hard (strong PC)", "Performance", "#gem", "perf"}, {"Performance", "Settings", "#rocket", "perf"},
-        {"Keybinds", "Settings", "#keycap", "keys"}, {"Menu key", "Settings", "#keycap", "perf"}, {"Languages", "Settings", "#globe", "perf"},
+        {"Keybinds", "Settings", "#keycap", "keys"}, {"Zoom key", "Keybinds", "#keycap", "keys"}, {"Freelook key", "Keybinds", "#keycap", "keys"}, {"Emote key", "Keybinds", "#keycap", "keys"}, {"Menu key", "Settings", "#keycap", "perf"}, {"Languages", "Settings", "#globe", "perf"},
         {"Full screen", "Settings", "#image", "perf"}, {"3D buttons", "Settings", "#box", "perf"}, {"Title screen", "Settings", "#monitor", "perf"},
         {"Restore video settings", "Settings", "#reset", "perf"}, {"Window size", "Settings", "#image", "perf"},
         {"Protection", "Settings", "#lock", "10"}, {"Discord status", "Protection", "#lock", "10"}, {"Online counter", "Protection", "#lock", "10"},
