@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 import java.io.InputStream;
 
 /**
- * Extras > Custom Sky (user 2026-12-22, for now only the Owner jar, Minecraft 1.21.11): own skies, each with a day and
+ * Extras > Custom Sky (user 2026-12-22, for everybody, every Minecraft version): own skies, each with a day and
  * a night picture that melt into each other with the time of the world. Only a switch and the skies, no settings.
  *
  * The pictures lie finished in the jar (SkyArt). The chosen one is read while the game starts, another one in a moment
@@ -24,11 +24,7 @@ public final class CustomSky {
 
     /** The page exists in this jar. */
     static boolean available() {
-        //#if MC >= 1.21.11 && MC < 26.1
-        return OnlineCounter.ownerBuild() && SkyArt.COUNT > 0;
-        //#else
-        //$$ return false;
-        //#endif
+        return SkyArt.COUNT > 0;
     }
 
     public static boolean on() { return Config.get() != null && Config.get().csky.on && available(); }
@@ -76,8 +72,11 @@ public final class CustomSky {
             if ((Integer) r[0] != id) { day.close(); night.close(); if (wanted == (Integer) r[0]) wanted = -1; }   // another one was chosen in the meantime
             else {
                 var tm = Minecraft.getInstance().getTextureManager();
-                tm.register(DAY, new DynamicTexture(() -> "xletxzx sky day", day));
-                tm.register(NIGHT, new DynamicTexture(() -> "xletxzx sky night", night));
+                DynamicTexture td = new DynamicTexture(() -> "xletxzx sky day", day), tn = new DynamicTexture(() -> "xletxzx sky night", night);
+                tm.register(DAY, td);
+                tm.register(NIGHT, tn);
+                SkyGl.smooth(td, true);
+                SkyGl.smooth(tn, true);
                 shown = id;
                 wanted = -1;
             }

@@ -102,7 +102,7 @@ final class SearchPanel {
                 add(0, HudRenderer.LABELS[i], "HUD Modules", ExtrasPanel.HUD_GLYPH[i], "ex|" + ExtrasPanel.HUD + "|" + HudRenderer.KEYS[i] + "|", words);
         for (Map.Entry<Integer, String[]> e : SearchIndex.OPTIONS.entrySet()) {
             int p = e.getKey();
-            if (p == ExtrasPanel.CSKY && !CustomSky.available()) continue;   // only in the Owner jar
+            if (p == ExtrasPanel.CSKY && !CustomSky.available()) continue;   // no pictures in this jar
             for (String n : e.getValue()) if (seen.add(p + lowerCase(n))) add(0, n, pageName(p), pageIcon(p), "ex|" + p + "||" + n, words);
         }
         for (String[] it : ExtrasPanel.ITEMS) {

@@ -16,18 +16,18 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Extras > Skys: finds your own sky resource packs (OptiFine / MCPatcher sky format and FabricSkyboxes format).
- * The skies themselves are drawn by the separate mod Skyboxify (linked on the page), this page only finds the
- * sky packs and switches them on and off.
+ * Extras > Skys: finds your own sky resource packs (OptiFine / MCPatcher sky format) and switches them on and off.
+ * The skies themselves are drawn by SkyPacks (or by another sky mod when one is installed).
  */
 final class Skys {
     private Skys() {}
 
-    static final String SKYBOXIFY_URL = "https://modrinth.com/mod/skyboxify";
-
     /** Sky folders inside a pack ("assets/..."). */
     private static final String[] SKY_DIRS = {
         "assets/minecraft/optifine/sky/", "assets/minecraft/mcpatcher/sky/", "assets/fabricskyboxes/sky/"};
+
+    /** The last format (FabricSkyboxes) is only drawn by other mods, SkyPacks cannot show it. */
+    private static String[] dirs() { return SkyPacks.otherMod() ? SKY_DIRS : new String[]{SKY_DIRS[0], SKY_DIRS[1]}; }
 
     /** pack file + size -> number of sky files (0 = no sky) */
     private static final Map<String, Integer> CACHE = new HashMap<>();
@@ -88,7 +88,7 @@ final class Skys {
         int n = 0;
         try {
             if (p.dir) {
-                for (String d : SKY_DIRS) {
+                for (String d : dirs()) {
                     Path sky = p.real.resolve(p.prefix + d);
                     if (!Files.isDirectory(sky)) continue;
                     try (Stream<Path> s = Files.walk(sky, 6)) {
@@ -102,7 +102,7 @@ final class Skys {
                         String name = en.nextElement().getName();
                         if (!name.startsWith(p.prefix)) continue;
                         String rel = name.substring(p.prefix.length()).toLowerCase(Locale.ROOT);
-                        for (String d : SKY_DIRS) {
+                        for (String d : dirs()) {
                             if (rel.startsWith(d) && isSkyFile(rel)) { n++; break; }
                         }
                     }

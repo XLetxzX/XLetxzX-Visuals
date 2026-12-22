@@ -1,30 +1,12 @@
-//#file MC >= 1.21.11 && MC < 26.1
 package de.xletxzx.visuals;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.SkyRenderState;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
-
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
-
 /** Draws the Custom Sky into the world: a ball with the picture, sharp stars, a round sun and moon (called by SkyMixin). */
 public final class SkyDraw {
     private SkyDraw() {}
@@ -32,22 +14,33 @@ public final class SkyDraw {
     private static final int SLICES = 64, STACKS = 32;
     private static final Identifier LIGHTS = Identifier.fromNamespaceAndPath("xletxzx", "sky/lights");
     private static final int LS = 256;            // sun, moon and star: three pictures next to each other
-    private static GpuBuffer ball, sun, moon;
-    private static final GpuBuffer[] stars = new GpuBuffer[2];
-    private static final int[] starCount = new int[2];
+    private static SkyGl.Mesh ball, sun, moon;
+    private static final SkyGl.Mesh[] stars = new SkyGl.Mesh[2];
     private static int starsOf = -1;
     private static boolean broken;
 
-    public static void state(SkyRenderState s) {
-        CustomSky.sunAngle = s.sunAngle;
-        CustomSky.rain = 1 - s.rainBrightness;
+    /** From the game, once per frame: where the sun is (in radians, 0 = noon) and how bright it is because of the rain. */
+    public static void state(float sunAngle, float rainBrightness) {
+        CustomSky.sunAngle = sunAngle;
+        CustomSky.rain = 1 - rainBrightness;
     }
 
-    /** Instead of Minecraft's sky. False = Minecraft draws its own one. */
-    public static boolean sky() {
+    /** Older versions do not collect these values, so they are taken from the world. */
+    public static void stateFromWorld() {
+        //#if MC < 1.21.11
+        //$$ Minecraft mc = Minecraft.getInstance();
+        //$$ if (mc.level == null) return;
+        //$$ float part = V.partial(mc);
+        //$$ state(mc.level.getTimeOfDay(part) * (float) (Math.PI * 2), 1 - mc.level.getRainLevel(part));
+        //#endif
+    }
+
+    /** Everything that is new is made here, before something is drawn. False = Minecraft draws its own sky. */
+    public static boolean prepare() {
         if (broken || !CustomSky.on() || !CustomSky.prepare()) return false;
         try {
             if (ball == null) ball = ball();
+            if (sun == null) { sun = light(0, 13f); moon = light(1, 9f); }
             lights();
             if (starsOf != CustomSky.shown) {
                 for (int n = 0; n < 2; n++) {
@@ -56,94 +49,67 @@ public final class SkyDraw {
                 }
                 starsOf = CustomSky.shown;
             }
+            SkyGl.ready(Math.max(SLICES * STACKS, SkyArt.STARS), SkyGl.ALPHA);
+            return true;
+        } catch (Throwable t) { return broken(t); }
+    }
+
+    private static boolean broken(Throwable t) {
+        broken = true;   // never crash the game because of a sky
+        System.err.println("[XLetxzX] Custom Sky cannot be drawn: " + t);
+        return false;
+    }
+
+    /** Instead of Minecraft's sky (after prepare). */
+    public static boolean sky() {
+        if (broken || ball == null) return false;
+        try {
             float night = CustomSky.night(), d = CustomSky.dim();
             // the sky turns very slowly, so the clouds move
             float turn = (float) (System.currentTimeMillis() % 86_400_000L / 1000.0 * 0.0018 % (Math.PI * 2));
-            Matrix4f m = new Matrix4f(RenderSystem.getModelViewMatrix()).rotateY(turn);
-            GpuSampler smooth = RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR);
-            if (night < 1) draw(m, ball, SLICES * STACKS, CustomSky.DAY, smooth, d, 1);
-            if (night > 0) draw(m, ball, SLICES * STACKS, CustomSky.NIGHT, smooth, d, night);
+            Matrix4f m = SkyGl.view().rotateY(turn);
+            if (night < 1) SkyGl.draw(m, ball, CustomSky.DAY, true, d, d, d, 1, SkyGl.ALPHA);
+            if (night > 0) SkyGl.draw(m, ball, CustomSky.NIGHT, true, d, d, d, night, SkyGl.ALPHA);
             float sa = 1 - CustomSky.rain;
             for (int n = 0; n < 2; n++) {
                 float a = Math.min(1, sa) * (n == 1 ? night : 1 - night);
-                if (stars[n] != null && a > 0.01f) draw(m, stars[n], starCount[n], LIGHTS, smooth, 1, a);
+                if (stars[n] != null && a > 0.01f) SkyGl.draw(m, stars[n], LIGHTS, false, 1, 1, 1, a, SkyGl.ALPHA);
             }
             CustomSky.drawn();
             return true;
-        } catch (Throwable t) {
-            broken = true;   // never crash the game because of a sky
-            System.err.println("[XLetxzX] Custom Sky cannot be drawn: " + t);
-            return false;
-        }
+        } catch (Throwable t) { return broken(t); }
     }
 
     /** Round sun and moon at the place where Minecraft has them. */
     public static void sunAndMoon(float sunAngle, float moonAngle) {
-        if (broken) return;
+        if (broken || sun == null) return;
         try {
-            if (sun == null) { sun = light(0, 13f); moon = light(1, 9f); }
-            GpuSampler smooth = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
             float a = 1 - 0.85f * Math.max(0, Math.min(1, CustomSky.rain));
             // only above the horizon, and the moon only at night (user 2026-12-22: no moon by day)
             float s = a * step(-0.02f, 0.10f, (float) Math.cos(sunAngle)), m = a * step(-0.02f, 0.10f, (float) Math.cos(moonAngle)) * step(0.45f, 1f, CustomSky.night());
-            if (s > 0.01f) draw(at(sunAngle), sun, 1, LIGHTS, smooth, 1, s);
-            if (m > 0.01f) draw(at(moonAngle), moon, 1, LIGHTS, smooth, 1, m);
-        } catch (Throwable t) {
-            broken = true;
-            System.err.println("[XLetxzX] Custom Sky cannot be drawn: " + t);
-        }
+            if (s > 0.01f) SkyGl.draw(at(sunAngle), sun, LIGHTS, false, 1, 1, 1, s, SkyGl.ALPHA);
+            if (m > 0.01f) SkyGl.draw(at(moonAngle), moon, LIGHTS, false, 1, 1, 1, m, SkyGl.ALPHA);
+        } catch (Throwable t) { broken(t); }
     }
 
-    private static Matrix4f at(float angle) {
-        return new Matrix4f(RenderSystem.getModelViewMatrix()).rotateY((float) (-Math.PI / 2)).rotateX(angle);
-    }
-
-    private static void draw(Matrix4f m, GpuBuffer mesh, int quads, Identifier tex, GpuSampler sampler, float bright, float alpha) {
-        Minecraft mc = Minecraft.getInstance();
-        var t = mc.getTextureManager().getTexture(tex);
-        GpuBufferSlice tr = RenderSystem.getDynamicUniforms().writeTransform(m, new Vector4f(bright, bright, bright, alpha), new Vector3f(), new Matrix4f());
-        RenderSystem.AutoStorageIndexBuffer idx = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        GpuBuffer ib = idx.getBuffer(quads * 6);
-        try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "xletxzx sky",
-                mc.getMainRenderTarget().getColorTextureView(), OptionalInt.empty(), mc.getMainRenderTarget().getDepthTextureView(), OptionalDouble.empty())) {
-            p.setPipeline(RenderPipelines.END_SKY);   // position + picture + colour, see-through, behind everything
-            RenderSystem.bindDefaultUniforms(p);
-            p.setUniform("DynamicTransforms", tr);
-            p.bindTexture("Sampler0", t.getTextureView(), sampler);
-            p.setVertexBuffer(0, mesh);
-            p.setIndexBuffer(ib, idx.type());
-            p.drawIndexed(0, 0, quads * 6, 1);
-        }
-    }
+    private static Matrix4f at(float angle) { return SkyGl.view().rotateY((float) (-Math.PI / 2)).rotateX(angle); }
 
     // ---------------------------------------------------------------- shapes (made once)
-    private interface Fill { void fill(BufferBuilder b); }
-
-    private static GpuBuffer mesh(String name, int quads, Fill f) {
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(quads * 4 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
-            BufferBuilder b = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            f.fill(b);
-            try (MeshData d = b.buildOrThrow()) {
-                return RenderSystem.getDevice().createBuffer(() -> "xletxzx " + name, GpuBuffer.USAGE_VERTEX, d.vertexBuffer());
-            }
-        }
-    }
-
-    private static GpuBuffer ball() {
-        return mesh("sky ball", SLICES * STACKS, b -> {
+    private static SkyGl.Mesh ball() {
+        return SkyGl.mesh("sky ball", SLICES * STACKS, b -> {
             for (int j = 0; j < STACKS; j++) for (int i = 0; i < SLICES; i++) {   // seen from inside
                 ballPoint(b, i + 1, j); ballPoint(b, i + 1, j + 1); ballPoint(b, i, j + 1); ballPoint(b, i, j);
             }
         });
     }
 
-    private static void ballPoint(BufferBuilder b, int i, int j) {
+    private static void ballPoint(VertexConsumer b, int i, int j) {
         double a = i / (double) SLICES * Math.PI * 2, lat = Math.PI / 2 - j / (double) STACKS * Math.PI, r = Math.cos(lat) * 100;
         b.addVertex((float) (Math.sin(a) * r), (float) (Math.sin(lat) * 100), (float) (Math.cos(a) * r)).setUv(i / (float) SLICES, j / (float) STACKS).setColor(0xFFFFFFFF);
     }
 
     /** A flat picture in the direction d, size = degrees from its middle to its edge, pic = 0 sun, 1 moon, 2 star. */
-    private static void flat(BufferBuilder b, Vector3f d, float size, int pic, int color) {
+    private static void flat(VertexConsumer b, Vector3f d, float size, int pic, int color) {
         Vector3f r = new Vector3f(d).cross(Math.abs(d.y) > 0.99f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0)).normalize(), u = new Vector3f(r).cross(d).normalize();
         float s = (float) Math.tan(Math.toRadians(size)) * 99;
         float e = 0.5f / (3 * LS), u0 = pic / 3f + e, u1 = (pic + 1) / 3f - e;
@@ -153,11 +119,11 @@ public final class SkyDraw {
                 .setUv(q[0] < 0 ? u0 : u1, q[1] > 0 ? 0.002f : 0.998f).setColor(color);
     }
 
-    private static GpuBuffer light(int pic, float size) {
-        return mesh("sky light", 1, b -> flat(b, new Vector3f(0, 1, 0), size, pic, 0xFFFFFFFF));
+    private static SkyGl.Mesh light(int pic, float size) {
+        return SkyGl.mesh("sky light", 1, b -> flat(b, new Vector3f(0, 1, 0), size, pic, 0xFFFFFFFF));
     }
 
-    private static GpuBuffer stars(int n) {
+    private static SkyGl.Mesh stars(int n) {
         int id = CustomSky.shown, all = Math.round(SkyArt.STARS * Math.min(1, SkyArt.starAmount(id, n == 1)));
         byte[] free = SkyArt.free(id);
         java.util.List<float[]> l = new java.util.ArrayList<>();
@@ -166,9 +132,8 @@ public final class SkyDraw {
             s[4] *= (free[i] & 255) / 255f;   // behind the clouds there are no stars
             if (s[4] > 0.03f) l.add(s);
         }
-        starCount[n] = l.size();
         if (l.isEmpty()) return null;
-        return mesh("sky stars", l.size(), b -> {
+        return SkyGl.mesh("sky stars", l.size(), b -> {
             for (float[] s : l) flat(b, new Vector3f(s[0], s[1], s[2]), s[3], 2, (int) (255 * Math.min(1, s[4])) << 24 | (int) s[5]);
         });
     }
@@ -197,7 +162,9 @@ public final class SkyDraw {
             float st = Math.min(1, (float) Math.exp(-d * d * 9) * 1.35f) * step(1f, 0.75f, d);
             img.setPixel(2 * LS + x, y, argb(st, 0xFFFFFF, 0xFFFFFF, 1));
         }
-        Minecraft.getInstance().getTextureManager().register(LIGHTS, new DynamicTexture(() -> "xletxzx sky lights", img));
+        DynamicTexture t = new DynamicTexture(() -> "xletxzx sky lights", img);
+        Minecraft.getInstance().getTextureManager().register(LIGHTS, t);
+        SkyGl.smooth(t, false);
     }
 
     /** Soft step: 0 at a, 1 at b. */

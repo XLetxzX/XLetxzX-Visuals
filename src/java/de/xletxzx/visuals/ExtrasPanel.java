@@ -1563,7 +1563,7 @@ private int featuresOn() {
         return y + 10;
     }
 
-    // ================================================================ CUSTOM SKY (Owner jar): one switch and all skies, nothing else (user 2026-12-22)
+    // ================================================================ CUSTOM SKY: one switch and all skies, nothing else (user 2026-12-22)
     private int customSkyTab(int x, int y, int w) {
         Config.SkyCfg c = Config.get().csky;
         boolean on = togD("Custom Sky", "Click a sky - it is there at once.", x, y, w, c.on);
@@ -1585,28 +1585,21 @@ private int featuresOn() {
     // ================================================================ SKYS
     private int skyTab(int x, int y, int w) {
         Config c = Config.get();
-        y = header("#cloud", "Skys", "Your own sky packs - switch them on here", x, y, w);
+        y = header("#cloud", "Skys", "Your sky packs - switch one on and look up", x, y, w);
         if (!Skys.scanned && !Skys.scanning) Skys.rescan();
 
-        // Skyboxify draws the skies; without it (or another sky mod) the packs show no sky
-        boolean sbx = Skys.skyboxify();
-        String other = Skys.otherSkyMod();
-        Ui.rrect(x, y, w, 44, 4, sbx || other != null ? 0x2232D27A : 0x33FF5C5C);
-        if (sbx) {
-            Ui.text("Skyboxify is installed - your sky packs work.", x + 8, y + 8, 0xFF3DDC84);
-            Ui.text("Skyboxify by lowercasebtw draws OptiFine skies on Fabric.", x + 8, y + 22, Ui.muted());
-        } else if (other != null) {
-            Ui.text(other + " is installed - sky packs in its format work.", x + 8, y + 8, 0xFF3DDC84);
-            Ui.text("For OptiFine sky packs get Skyboxify.", x + 8, y + 22, Ui.muted());
-        } else {
-            Ui.text("Skyboxify is missing - without it the skies do not show.", x + 8, y + 8, 0xFFFF8A8A);
-            Ui.text("Download it, put it in your mods folder, restart Minecraft.", x + 8, y + 22, Ui.muted());
-        }
-        y += 50;
+        // our own drawing (SkyPacks); another sky mod goes first, otherwise every sky would be there twice
         int hw = (w - 4) / 2;
-        if (Ui.button(sbx ? "Skyboxify on Modrinth" : "Get Skyboxify (Modrinth)", x, y, hw, 16, !sbx)) OpenUtil.open(Skys.SKYBOXIFY_URL);
-        if (Ui.button("Open mods folder", x + hw + 4, y, w - hw - 4, 16, false)) OpenUtil.open(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("mods"));
-        y += 24;
+        if (SkyPacks.otherMod()) {
+            String other = Skys.skyboxify() ? "Skyboxify" : Skys.otherSkyMod();
+            Ui.rrect(x, y, w, 44, 4, 0x2232D27A);
+            Ui.text(other + " is installed and draws your sky packs.", x + 8, y + 8, 0xFF3DDC84);
+            Ui.text("You do not need it any more: this mod can do it alone.", x + 8, y + 22, Ui.muted());
+            y += 50;
+        } else {
+            c.skyPacks = togD("Show sky packs", "The sky of your resource pack is drawn right here. You need no other mod.", x, y, w, c.skyPacks); y += 30;
+            if (CustomSky.on()) { Ui.text("Custom Sky is on - it goes before your sky packs.", x, y, 0xFFFFC857); y += 14; }
+        }
 
         y = section("Your skys", x, y, w);
         c.skyOnlyOne = togD("Only one sky", "Switching a sky on switches the other sky packs off.", x, y, w, c.skyOnlyOne); y += 30;

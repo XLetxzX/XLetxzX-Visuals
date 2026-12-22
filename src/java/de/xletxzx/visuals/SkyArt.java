@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Extras > Custom Sky: the list of the skies. The pictures are painted before (Projekt/tools/SkyBake.java, all own work)
- * and lie finished in the Owner jar under assets/xletxzx/skies, so nothing has to be calculated in the game.
+ * and lie finished in the jar under assets/xletxzx/skies, so nothing has to be calculated in the game.
  */
 final class SkyArt {
     private SkyArt() {}

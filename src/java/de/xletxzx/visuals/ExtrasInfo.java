@@ -31,7 +31,7 @@ final class ExtrasInfo {
         TEXT.put(ExtrasPanel.OPAC, "Makes things see-through: fire, water, pumpkin, hotbar or single items.");
         TEXT.put(ExtrasPanel.ITEMHL, "Marks important items in your inventory, so you find potions, apples and totems faster.");
         TEXT.put(ExtrasPanel.BLOCK, "Changes the thin line around the block you look at: colour, thickness and filling.");
-        TEXT.put(ExtrasPanel.SKY, "Changes the sky. You need a sky pack, this page shows you what is missing.");
+        TEXT.put(ExtrasPanel.SKY, "Shows the sky of your sky packs. Switch one on and look up - you need no other mod.");
         TEXT.put(ExtrasPanel.SWINGSP, "Make your hand swing slower or faster and see more with a bigger FOV. Only the look changes, not your damage.");
         TEXT.put(ExtrasPanel.CSKY, "Beautiful skies for day and night. Click one and it is in your world - you need no pack for it.");
         TEXT.put(ExtrasPanel.DROPS, "Changes how items on the ground look, and makes valuable ones glow.");

@@ -791,8 +791,7 @@ final class Previews {
             java.util.Collection<String> sel = Minecraft.getInstance().getResourcePackRepository().getSelectedIds();
             for (PackManager.Pack p : Skys.found) if (sel.contains(p.id())) { on = p.name; break; }
         } catch (Throwable ignored) {}
-        boolean mod = Skys.skyboxify() || Skys.otherSkyMod() != null;
-        if (!mod) tag("Skyboxify missing", sx + 4, sy + 3, 0xFFFF8A8A);
+        if (!SkyPacks.otherMod() && !Config.get().skyPacks) tag("Sky packs are off", sx + 4, sy + 3, 0xFFFF8A8A);
         else tag(on != null ? Ui.fit(on, sw - 20) : Skys.found.isEmpty() ? "No sky packs found" : Skys.found.size() + " sky packs - none on", sx + 4, sy + 3, on != null ? 0xFF3DDC84 : 0xFFAAAAAA);
     }
 

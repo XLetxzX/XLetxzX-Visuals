@@ -756,6 +756,8 @@ public class Config {
 
     /** Extras > Skys: switching a sky on switches the other sky packs off. */
     public boolean skyOnlyOne = true;
+    /** Extras > Skys: the skies of resource packs are drawn by us (no other mod needed). */
+    public boolean skyPacks = true;
 
     /** Lyrics next to the crosshair. */
     public static class LyricsStyle {
