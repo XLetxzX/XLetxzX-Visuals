@@ -4257,6 +4257,8 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Extras > Skys: sky packs work by themselves now, this mod draws them - you need no Skyboxify any more (all Minecraft versions)",
+                "+ Extras > Custom Sky is there for everybody now: 20 skies for day and night, in every Minecraft version - no pack needed",
                 "! Spotify HUD: the cover sits exactly on the screen pixels and is sharper, most of all when the HUD is big",
                 "+ Spotify HUD: shows the real cover of the song you are listening to",
                 "+ Extras > Hand > Custom Swingspeed: your hand swings slower or faster (0.10 - 3.00), and your own FOV up to 160 - only the look, your hits stay the same",
