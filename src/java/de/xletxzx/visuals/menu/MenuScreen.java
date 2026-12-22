@@ -37,7 +37,7 @@ public class MenuScreen extends Screen {
     private static final String[] TABS = {"HOME", "TXT", "EXTRAS"};
     private static final int[] TAB_PAGES = {0, 9, 1};
     private static final int HOME = 0, EXTRAS = 1, DESIGN = 2, CREDITS = 3, IMPORT = 4, SETTINGS = 5,
-            MODLIST = 6, CHANGELOG = 7, PRESETS = 8, PACKS = 9, PRIVACY = 10, UPDATES = 11, SEARCH = 12;
+            MODLIST = 6, CHANGELOG = 7, PRESETS = 8, PACKS = 9, PRIVACY = 10, UPDATES = 11, SEARCH = 12, KEYS = 13;
     /** Update state the buttons of the Updates page were made for (they are rebuilt when it changes). */
     private int updShown = -1;
     private boolean applyShown;   // TXT: the "Apply" button at the bottom right is there
@@ -46,25 +46,18 @@ public class MenuScreen extends Screen {
     // ---- Tuto (tutorial). Targets: 0 = centre panel, 1 = tabs, 2 = TXT tab, 3 = EXTRAS tab, 4 = look icon,
     //      5 = settings icon, 6 = HOME tab, 7 = tiles, 8 = presets icon, 9 = changelog icon, 10 = texture packs icon,
     //      11 = bottom bar
+    // 2026-12-22: 8 short steps instead of 15 (players found the mod confusing) - the rest is explained on the pages themselves
     private static final String[][] TOUR = {
-        {"Welcome to XLetxzX Visual´s", "This tutorial shows you everything the mod can do, step by step. Click Next to go on - you can skip it at any time."},
-        {"The main pages", "HOME, TXT and EXTRAS at the top are the three main pages of the mod. Click a tab to switch."},
-        {"HOME", "This is the start page. You always land here when you open the menu."},
-        {"Quick buttons", "Continue closes the menu and brings you back into the game. TXT textures and Credits open those pages directly."},
-        {"Shortcuts", "These tiles take you straight to Extras, TXT, Settings, Look and the Changelog. They also show how many HUD modules are on and how many textures you changed. Tuto starts this tutorial again."},
-        {"TXT - your own texture pack", "Mix the PvP textures from all your resource packs: sword, totem, crystal, shield, pearls, potions, blocks and more."},
-        {"How TXT works", "Click an item, then pick the pack you like. The texture is previewed first. Click Apply, or simply close the menu, to use it - Discard throws it away."},
-        {"EXTRAS", "HUD modules (FPS, CPS, armour, potions ...), Spotify HUD with lyrics, zoom, crosshair, totem pop chams, kill effects and lots of small tweaks."},
-        {"Extras tips", "Go left and right through the extras with the arrows, the mouse wheel or by pulling them, and click one to open it. The search at the top right finds every option."},
-        {"Presets", "Save your whole setup as a preset and load it again with one click."},
-        {"Changelog", "See what is new in every version of XLetxzX Visual´s."},
-        {"Look & backgrounds", "Themes, colours, fonts and animated backgrounds for this menu. Make it look the way you like."},
-        {"Texture packs", "See and search all your resource packs. Drag new packs into the Minecraft window to add them."},
-        {"Settings", "FPS boost, language, keybinds, credits and Protection. The menu and zoom keys are in Minecraft: Options > Controls > Key Binds > XLetxzX Visual´s."},
-        {"Your mod icon", "Switch this on and other XLetxzX Visual´s players see the mod icon next to your name - and you see theirs. Only your Minecraft name and the mod version are sent. You can switch it on or off here or any time in Settings > Protection.", "online"},
-        {"Need help?", "Join the Discord at the bottom of the menu if something does not work. That's it - have fun with XLetxzX Visual´s!"}
+        {"Welcome to XLetxzX Visual´s", "This short tutorial shows you the most important things. Click Next to go on - you can skip it at any time."},
+        {"Three pages", "HOME is the start page. In TXT you change textures. In EXTRAS you switch on everything else."},
+        {"TXT - change textures", "Click an item, for example the sword, and pick how it should look. Then click Apply."},
+        {"EXTRAS - find something", "Everything is sorted into 12 cards. Go left and right with the mouse wheel, the arrows or by pulling. Click a card to see the extras in it."},
+        {"EXTRAS - switch something on", "Click a card to open it, then switch it on. Every page starts with a short explanation."},
+        {"Settings", "More FPS, your language and all keys of the mod: Settings > Keybinds."},
+        {"You do not find something?", "Type it into the search below the icons at the top right. It finds every option of the mod."},
+        {"Need help?", "Click Join Discord at the bottom and ask us. Have fun with XLetxzX Visual´s!"}
     };
-    private static final int[] TOUR_TARGET = {0, 1, 6, 0, 7, 2, 2, 3, 3, 8, 9, 4, 10, 5, 5, 11};
+    private static final int[] TOUR_TARGET = {0, 1, 2, 3, 3, 5, 5, 11};
     private int tourStep = -1;
     private boolean tourOffered;
     private String[] presetNames = new String[0], presetInfo = new String[0];
@@ -197,7 +190,9 @@ public class MenuScreen extends Screen {
     private final int[] secY = new int[4];
     private int W, H, OX, OY;
     private int dScroll, dMax;
+    private final de.xletxzx.visuals.Mouse.Poll mouse = new de.xletxzx.visuals.Mouse.Poll(0);
     private boolean listenKey;
+    private int listenIdx = -1;            // Keybinds page: this key waits for a new one (-1 = none)
     private boolean designClick, designDown, mPrev;
     private String dragId = "";
     private int bgPage = 0;
@@ -527,11 +522,30 @@ public class MenuScreen extends Screen {
         return y;
     }
 
+    // ---------------------------------------------------------------- Keybinds: every key of the mod with an explanation
+    private static final int KEY_Y = 72, KEY_H = 28;
+    private long keyWait;   // right after a new key was pressed: it is still held down
+
+    private void drawKeysPage(GuiGraphics ctx) {
+        ctx.drawString(font, lit("Keybinds"), 90, 40, tc(0xFFFFFFFF), false);
+        ctx.drawString(font, lit("Click a key, then press the new one."), 20, 58, tc(0xFF9EA0B8), false);
+        List<net.minecraft.client.KeyMapping> ks = XLetxzXVisualsMenu.keys();
+        int w = W - 40 - 60 - 4 - 110 - 10, y = KEY_Y;
+        for (net.minecraft.client.KeyMapping k : ks) {
+            ctx.drawString(font, Component.literal(fitText(Component.translatable(k.getName()).getString(), w)), 20, y, tc(0xFFFFFFFF), false);
+            String used = XLetxzXVisualsMenu.usedBy(k);
+            String s = used == null ? Core.tr(XLetxzXVisualsMenu.about(k)) : Core.tr("Same key as:") + " " + used;
+            ctx.drawString(font, Component.literal(fitText(s, w)), 20, y + 10, used == null ? tc(0xFF9EA0B8) : 0xFFFFC857, false);
+            y += KEY_H;
+        }
+        ctx.drawString(font, lit("Esc = keep the old key, Delete = no key"), 20, y + 2, tc(0xFF6F7290), false);
+    }
+
     private void drawPrivacyPage(GuiGraphics ctx, int acc) {
         int w = Math.min(420, W - 40);
         ctx.drawString(font, lit("Protection"), 90, 40, tc(0xFFFFFFFF), false);
         para(ctx, "Shows your Discord friends that you play Minecraft with XLetxzX Visual´s (with a DOWNLOAD button to the XLetxzX Discord). Only works with the Discord app on this PC.", 20, 62, w, 0xFF9EA0B8);
-        int y = para(ctx, "Counts how many people play with the mod. Sends your Minecraft name and the mod version as soon as Minecraft starts and then every few seconds while the game is open (closing the game shows you as offline at once). Nothing else - no IP addresses are stored, no chat, no worlds. Turning it off removes your name at once; names not seen for 30 days are deleted. Only one number is kept: how many players there ever were.", 20, 118 - 2 + 46, w, 0xFF9EA0B8);
+        int y = para(ctx, "Counts how many people play with the mod. Sends your Minecraft name and the mod version when Minecraft starts and then every 3 minutes while the game is open (a few minutes after closing it you are shown as offline). Nothing else - no IP addresses are stored, no chat, no worlds. Turning it off removes your name at once; names not seen for 30 days are deleted. Only one number is kept: how many players there ever were.", 20, 118 - 2 + 46, w, 0xFF9EA0B8);
         y = para(ctx, "Only the creator of the mod can see the list. Other XLetxzX Visual´s players on the same server see the mod icon next to your name while this is on.", 20, y + 2, w, 0xFF6F7290);
         y = para(ctx, "Shows the XLetxzX Visual´s icon next to the names of players who use the mod (above their head, in the tab list and in the chat). To find them, the names in your tab list are sent to the counter - they are only compared, not saved.", 20, y + 40, w, 0xFF9EA0B8);
         // who you can see
@@ -739,7 +753,7 @@ public class MenuScreen extends Screen {
     private void openResult(String r) {
         String[] p = r.split("\\|", 2);
         switch (p[0]) {
-            case "keys": openKeybinds(); return;
+            case "keys": page = KEYS; break;
             case "tour": startTour(); return;
             case "look": setLook = true; page = SETTINGS; break;
             case "perf": setLook = false; page = SETTINGS; break;
@@ -886,10 +900,21 @@ public class MenuScreen extends Screen {
         Btn b = iconTip;
         iconTip = null;
         if (b == null) return;
-        int tw = tw(b.label), x = Math.min(b.x + b.w / 2 - tw / 2 - 6, W - 8 - tw - 12), y = 41;   // below the search
-        de.xletxzx.visuals.XTitleScreen.round(ctx, x, y, tw + 12, 15, 5, 0xF00B0D14, false);
-        de.xletxzx.visuals.XTitleScreen.round(ctx, x, y, tw + 12, 15, 5, 0x30FFFFFF, true);
+        String about = switch (b.label) {
+            case "Updates" -> "Get the newest version of the mod.";
+            case "Presets" -> "Save all your settings and load them again.";
+            case "Changelog" -> "See what is new.";
+            case "Look & backgrounds" -> "Change the look of this menu.";
+            case "Texture packs" -> "See and add your resource packs.";
+            case "Settings" -> "FPS, keys, language and protection.";
+            default -> "";
+        };
+        int tw = Math.max(tw(b.label), about.isEmpty() ? 0 : tw(about)), th = about.isEmpty() ? 15 : 26;
+        int x = Math.min(b.x + b.w / 2 - tw / 2 - 6, W - 8 - tw - 12), y = 41;   // below the search
+        de.xletxzx.visuals.XTitleScreen.round(ctx, x, y, tw + 12, th, 5, 0xF00B0D14, false);
+        de.xletxzx.visuals.XTitleScreen.round(ctx, x, y, tw + 12, th, 5, 0x30FFFFFF, true);
         ctx.drawString(font, lit(b.label), x + 6, y + 4, tc(0xFFFFFFFF), false);
+        if (!about.isEmpty()) ctx.drawString(font, lit(about), x + 6, y + 15, tc(0xFFA9ABC0), false);
     }
     /** Background of the small icons at the top right: nothing, until the mouse is on it or its page is open. */
     private void iconBg(GuiGraphics ctx, Btn b, boolean hov, int acc) {
@@ -1361,6 +1386,7 @@ public class MenuScreen extends Screen {
     @Override
     protected void init() {
         Core.clearTr();
+        if (page != KEYS) listenIdx = -1;
         computeWindow();
         btns.clear();
         headers.clear();
@@ -1450,7 +1476,7 @@ public class MenuScreen extends Screen {
             // menu width (60 - 130 %), right next to the title
             // menu width (60 - 130 %): drag bar right next to the title, drawn in render (winBar)
             int hb = (bw - 4) / 2;
-            add(0, 20, 76, hb, 18, "Keybinds", false, this::openKeybinds);
+            add(0, 20, 76, hb, 18, "Keybinds", false, () -> { page = KEYS; rebuildWidgets(); });
             add(0, 20 + hb + 4, 76, bw - hb - 4, 18, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); });
             add(2, 20, 97, hb, 18, "Tuto: " + (c.tourAuto ? "ON" : "OFF"), c.tourAuto, () -> {
                 c.tourAuto = !c.tourAuto;
@@ -1481,6 +1507,18 @@ public class MenuScreen extends Screen {
                     Core.call("setLanguage", code); rebuildWidgets();
                 });
             }
+        } else if (page == KEYS) {
+            add(0, 20, 36, 60, 16, "< Back", false, () -> { page = SETTINGS; setLook = false; rebuildWidgets(); });
+            List<net.minecraft.client.KeyMapping> ks = XLetxzXVisualsMenu.keys();
+            for (int i = 0; i < ks.size(); i++) {
+                final int idx = i;
+                final net.minecraft.client.KeyMapping k = ks.get(i);
+                int y = KEY_Y + i * KEY_H;
+                add(2, W - 20 - 60 - 4 - 110, y, 110, 18, listenIdx == i ? "Press a key..." : k.getTranslatedKeyMessage().getString(), listenIdx == i,
+                    () -> { listenIdx = listenIdx == idx ? -1 : idx; rebuildWidgets(); });
+                add(0, W - 20 - 60, y, 60, 18, "Reset", false, () -> { listenIdx = -1; XLetxzXVisualsMenu.setKey(k, 0); rebuildWidgets(); });
+            }
+            add(0, 20, KEY_Y + ks.size() * KEY_H + 16, 170, 18, "All Minecraft keys", false, this::openKeybinds);
         } else if (page == PRIVACY) {
             add(0, 20, 36, 60, 16, "< Back", false, () -> { page = SETTINGS; rebuildWidgets(); });
             boolean dcOn = Core.bool("discord"), onOn = Core.bool("onlineCounter");
@@ -3970,7 +4008,7 @@ public class MenuScreen extends Screen {
         rawMx = mouseX;
         rawMy = mouseY;
         boolean mdown = false;
-        try { mdown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(de.xletxzx.visuals.V.window(Minecraft.getInstance()), 0) == 1; } catch (Throwable ignored) {}
+        try { mdown = mouse.down(); } catch (Throwable ignored) {}
         if (listenKey) {
             try {
                 long wh = de.xletxzx.visuals.V.window(Minecraft.getInstance());
@@ -3983,6 +4021,20 @@ public class MenuScreen extends Screen {
                     }
                 }
             } catch (Throwable ignored) { listenKey = false; }
+        }
+        if (listenIdx >= 0 && page == KEYS) {
+            try {
+                long wh = de.xletxzx.visuals.V.window(Minecraft.getInstance());
+                for (int k = 32; k <= 348; k++) {
+                    if (org.lwjgl.glfw.GLFW.glfwGetKey(wh, k) != 1) continue;
+                    // Esc = keep the old key, Backspace / Delete = no key
+                    if (k != 256) XLetxzXVisualsMenu.setKey(XLetxzXVisualsMenu.keys().get(listenIdx), k == 259 || k == 261 ? -1 : k);
+                    listenIdx = -1;
+                    keyWait = System.currentTimeMillis() + 400;
+                    rebuildWidgets();
+                    break;
+                }
+            } catch (Throwable ignored) { listenIdx = -1; }
         }
         designClick = mdown && !mPrev;
         designDown = mdown;
@@ -4203,6 +4255,30 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "! More FPS: \"Unlimited FPS\" (Settings > Performance) also works when the launcher sets the limit back to 120 at every start",
+                "! More FPS while the Extras are open: the resource packs are not asked in every frame any more",
+                "! Extras: the cards are in one row in the middle again - go left and right with the mouse wheel, the arrows, the arrow keys or by pulling",
+                "! Extras: 12 cards on the start page, in each one are the 4 or 5 extras that belong together",
+                "! Extras: cleaner start page - only big names without boxes, and the extras below each name really belong together",
+                "! Online counter: if there is no internet for a moment at the start, the first report is sent again after 15 seconds",
+                "! Extras: only the big titles at first - click a title and its extras open below it, click it again to close it",
+                "+ Extras: big titles with 4 cards each, the best ones for the start at the top - scroll down for more",
+                "+ HUD Modules: every module is a card with a live preview; click it for a big preview, an explanation, all settings and a small screen to pull it to its place",
+                "+ Extras: every page explains in simple words what it does (below the cards and at the top of the page)",
+                "+ Settings > Keybinds: all keys of the mod on one page with an explanation - click a key and press the new one (menu, emotes, zoom, freelook, pop counter); shows when a key is used twice",
+                "! OneClient: the menu opens for everybody now - OneConfig uses Right Shift too and removed our key, so the menu key is O there (you can change it in Settings > Keybinds)",
+                "! Anubis Client and Meteor: their menus use Right Shift too, so our menu key is O there as well",
+                "! Very short clicks (touchpad, low FPS) are never missed in the menu any more",
+                "! Emotes: walking or jumping for half a second stops the emote",
+                "! Tutorial: 8 short steps instead of 15, in simpler words",
+                "+ The icons at the top right say what they are for when the mouse is on them",
+                "! Protection: the text about the online counter is right again (it reports every 3 minutes)",
+                "! Animated Names: \"Rainbow\" runs slowly and calmly now (colours about 2.5 x slower, letters go up and down half as fast)",
+                "! Animated Names: \"Rainbow\" is a clean rainbow now (clear colours, the whole rainbow over the name, runs smoothly); colour sets blend evenly without bands",
+                "! Animated Names: \"Wave\" runs from both ends of the name into the middle, all the time - colours and letters - and is drawn 40 times a second for a smoother look",
+                "! Tutorial: the step \"Your mod icon\" is gone (the tip already explains it)",
+                "! Fix: your skin in the previews of all Extras pages really shows no armour now, whatever you wear (only the TXT glint preview keeps it)",
+                "! Online counter: joining or leaving a world and closing the game send nothing extra any more - you show up as online / offline with the next 3-minute report",
                 "+ Title screen: new background button bottom left (next to the colour button) - Dark, your head with floating squares, or one of your own pictures (+ Add, Open folder); pictures are darkened so the buttons stay easy to read",
                 "! \"Test in world\" is only on pages with an effect now and plays it: Armor warning, Pop Chams (ghost, in F5), Pop Counter (-1 above your head, in F5), Hit Color (you flash in your hit colour, in F5), Cleaner Hit (your item swings)",
                 "+ Extras: every page has a \"Test in world\" button - the menu closes for 4 seconds, you see the effect in the world, then the same page opens again",
@@ -4760,6 +4836,7 @@ public class MenuScreen extends Screen {
         drawSearch(ctx, mouseX, mouseY, acc);
         if (tourStep >= 0 && page == HOME && !tipOpen) drawTour(ctx, mouseX, mouseY, designClick, acc);
         if (page == PRIVACY) drawPrivacyPage(ctx, acc);
+        if (page == KEYS) drawKeysPage(ctx);
         if (tipOpen) drawProtectTip(ctx, tipMx, tipMy, tipClick, acc);
         if (page == SETTINGS && !setLook) {
             for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, 247 + (i / 3) * 22);
@@ -4807,7 +4884,7 @@ public class MenuScreen extends Screen {
                     extrasCtx.setValue(tx);
                     // the box was just clicked into place (e.g. waypoint name <-> coordinates): type right away
                     if (rawMx >= cr[0] && rawMx < cr[0] + cr[2] && rawMy >= cr[1] && rawMy < cr[1] + 16
-                            && org.lwjgl.glfw.GLFW.glfwGetMouseButton(de.xletxzx.visuals.V.window(minecraft), 0) == 1) {
+                            && (designDown || de.xletxzx.visuals.Mouse.justClicked())) {
                         setFocused(extrasCtx); extrasCtx.setFocused(true);
                     }
                 } else if (!extrasCtx.isFocused() && !tx.equals(extrasCtx.getValue())) {
@@ -4848,6 +4925,7 @@ public class MenuScreen extends Screen {
     //#else
     //$$ public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
     //#endif
+        if (page == KEYS && (listenIdx >= 0 || System.currentTimeMillis() < keyWait)) return true;   // the new key does nothing else
         if (capturingKey()) {
             Core.call("extrasCaptureKey", keyCode);
             setFocused(null);

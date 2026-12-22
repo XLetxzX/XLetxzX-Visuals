@@ -37,6 +37,8 @@ public class Config {
     public int bgCol1 = 0, bgCol2 = 0;                        // colour over the world: top and bottom
     public int bgDark = 40;      // how strong that colour is (0 = you see the game, 100 = nothing of it)
     public int bgShade = 50;     // soft shade at the top and the bottom edge
+    /** The menu key was checked once for these mods (OneConfig, Meteor, Anubis use Right Shift as well). */
+    public String menuKeyCheckedFor = "";
     public int bgBlur = 0;       // blur of the game behind the menu (0 - 10)
     public int bgFx = 0;         // 0 nothing, 1 squares, 2 snow, 3 stars, 4 rain
     public int bgFxAmount = 40;

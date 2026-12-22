@@ -35,6 +35,77 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         }
     }
 
+    // ---- Settings > Keybinds: every key of the mod with an explanation
+    /** All keys of the mod (the emote key only in the Owner jar). */
+    static java.util.List<KeyMapping> keys() {
+        java.util.List<KeyMapping> l = new java.util.ArrayList<>();
+        for (KeyMapping k : new KeyMapping[]{openKey, emoteKey, zoomKey, zoom2Key, freelookKey, popResetKey}) if (k != null) l.add(k);
+        return l;
+    }
+
+    /** What the key does, in simple words. */
+    static String about(KeyMapping k) {
+        if (k == openKey) return "Opens this menu.";
+        if (k == emoteKey) return "Opens the emote wheel in the game.";
+        if (k == zoomKey) return "Hold it to see far away.";
+        if (k == zoom2Key) return "A second zoom with its own strength.";
+        if (k == freelookKey) return "Hold it to look around while you walk straight on.";
+        return "Sets the counted totem pops back to 0.";
+    }
+
+    /** Another key binding of the game on the same key (null = none). */
+    static String usedBy(KeyMapping k) {
+        if (k.isUnbound()) return null;
+        for (KeyMapping o : net.minecraft.client.Minecraft.getInstance().options.keyMappings)
+            if (o != k && k.same(o)) return net.minecraft.network.chat.Component.translatable(o.getName()).getString();
+        return null;
+    }
+
+    /** code: the new key, 0 = the key it had at first, -1 = no key. */
+    static void setKey(KeyMapping k, int code) {
+        try {
+            k.setKey(code == 0 ? k.getDefaultKey() : code < 0 ? InputConstants.UNKNOWN : InputConstants.Type.KEYSYM.getOrCreate(code));
+            KeyMapping.resetMapping();
+            net.minecraft.client.Minecraft.getInstance().options.save();
+        } catch (Throwable t) {
+            System.err.println("[XLetxzX] key change failed: " + t);
+        }
+    }
+
+    /** Mods that open their own menu with Right Shift ("" = none of them is there). */
+    private static final String SHIFT_MODS = shiftMods();
+
+    private static String shiftMods() {
+        StringBuilder s = new StringBuilder();
+        for (net.fabricmc.loader.api.ModContainer m : net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods()) {
+            String id = m.getMetadata().getId();
+            if (id.equals("oneconfig") || id.equals("meteor-client") || id.contains("anubis")) s.append(id).append(' ');
+        }
+        return s.toString();
+    }
+
+    private static int ocTicks;
+    private static final int RIGHT_SHIFT = GLFW.GLFW_KEY_RIGHT_SHIFT;
+
+    /**
+     * Players who started OneClient with an older version have no menu key any more (OneConfig removed it) or share
+     * Right Shift with OneConfig. Once, they get a free key. A key somebody picked is never touched.
+     */
+    private static void freeMenuKey(net.minecraft.client.Minecraft client) {
+        if (SHIFT_MODS.isEmpty() || SHIFT_MODS.equals(Config.get().menuKeyCheckedFor) || client.player == null || ++ocTicks < 60) return;
+        Config.get().menuKeyCheckedFor = SHIFT_MODS;
+        Config.save();
+        if (openKey.isUnbound() || KeyBindingHelper.getBoundKeyOf(openKey).getValue() == RIGHT_SHIFT) {
+            for (int code : new int[]{GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_J, GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_RIGHT_CONTROL}) {
+                setKey(openKey, code);
+                if (usedBy(openKey) == null) break;
+            }
+        }
+        // tell the key once, so everybody finds the menu
+        de.xletxzx.visuals.V.msg(client.player, net.minecraft.network.chat.Component.literal(
+            "XLetxzX Visual\u00b4s: " + Core.tr("Open the menu with this key:") + " " + openKey.getTranslatedKeyMessage().getString()), false);
+    }
+
     private static volatile boolean openFromCommand;
 
     @Override
@@ -46,8 +117,11 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         //#else
         //$$ String cat = "key.categories.xletxzx";
         //#endif
-        openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.xletxzx.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
+        // OneConfig (in every OneClient profile) opens its own menu with Right Shift and removes that key from all other mods,
+        // Meteor and Anubis use Right Shift too
+        openKey = KeyBindingHelper.registerKeyBinding(!SHIFT_MODS.isEmpty()
+            ? new KeyMapping("key.xletxzx.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, cat)
+            : new KeyMapping("key.xletxzx.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.xletxzx.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, cat));
         zoom2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping(   // not bound at first
@@ -63,6 +137,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         if (Boolean.TRUE.equals(Core.call("ownerBuild")))
             emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                     "key.xletxzx.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, cat));
+        Core.call("setEmoteMapping", emoteKey);
         // chat command /XLetxzXVisuals opens the menu (only exactly this spelling)
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
             dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("XLetxzXVisuals")
@@ -76,6 +151,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
             int code = KeyBindingHelper.getBoundKeyOf(openKey).getValue();
             Core.call("setMenuKey", code);
             migrateZoomKey(client);
+            freeMenuKey(client);
             Core.call("setZoomState", zoomKey.isDown(), zoomKey.getTranslatedKeyMessage().getString());
             Core.call("setZoom2State", zoom2Key.isDown(), zoom2Key.getTranslatedKeyMessage().getString());
             while (popResetKey.consumeClick()) Core.call("resetPopCounter");
@@ -85,7 +161,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
                 if (de.xletxzx.visuals.V.screen(client) == null) de.xletxzx.visuals.V.setScreen(client, new MenuScreen(null));
             }
             // also on the title screen
-            long w = GLFW.glfwGetCurrentContext();
+            long w = de.xletxzx.visuals.V.window(client);
             boolean down = w != 0 && code > 0 && GLFW.glfwGetKey(w, code) == GLFW.GLFW_PRESS;
             if (down && !prevTitleKey && de.xletxzx.visuals.V.screen(client) instanceof TitleScreen t) de.xletxzx.visuals.V.setScreen(client, new MenuScreen(t));
             prevTitleKey = down;
