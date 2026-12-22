@@ -701,3 +701,39 @@ Names|Namen|||||
 Chat|Chat|||||
 Click a title to see its extras.|Klick auf eine Überschrift, um ihre Extras zu sehen.|||||
 Small displays on your screen: FPS, CPS, ping, coordinates and more. Switch one on, or click its card to change colour, size and place.|Kleine Anzeigen auf deinem Bildschirm: FPS, CPS, Ping, Koordinaten und mehr. Schalte eine ein oder klick ihre Karte an, um Farbe, Größe und Platz zu ändern.|||||
+Up / down|Hoch / runter|||||
+Left / right|Links / rechts|||||
+Extras cards|Extras-Karten|||||
+Title screen|Titelbild|||||
+Full screen|Vollbild|||||
+Old GUI|Altes Menü|||||
+Custom Sky|Eigener Himmel|||||
+10 clean skies, each for day and night - no pack needed|10 schöne Himmel, jeder für Tag und Nacht - ohne Pack|||||
+Your own sky instead of the one from Minecraft. Works in every world and on every server, not in the Nether and the End.|Dein eigener Himmel statt dem von Minecraft. Geht in jeder Welt und auf jedem Server, nicht im Nether und im End.|||||
+Like the world|Wie die Welt|||||
+Always day|Immer Tag|||||
+Always night|Immer Nacht|||||
+Sun and moon|Sonne und Mond|||||
+Round|Rund|||||
+Stars|Sterne|||||
+Clouds move|Wolken bewegen|||||
+Hide the square clouds|Eckige Wolken ausblenden|||||
+The sky has its own clouds. Your video setting is not changed.|Der Himmel hat eigene Wolken. Deine Grafikeinstellung bleibt gleich.|||||
+Fog in the colour of the sky|Nebel in Himmelsfarbe|||||
+The land far away melts softly into the sky.|Das Land in der Ferne geht weich in den Himmel über.|||||
+Only you see this sky. With shaders the shader draws the sky.|Nur du siehst diesen Himmel. Mit Shadern malt der Shader den Himmel.|||||
+Ten beautiful skies for day and night. Click one and it is in your world - you need no pack for it.|Zehn schöne Himmel für Tag und Nacht. Klick einen an und er ist in deiner Welt - du brauchst kein Pack dafür.|||||
+Sky packs from the page Skys are drawn on top - use only one of both.|Himmel-Packs von der Seite Skys liegen darüber - nimm nur eins von beiden.|||||
+Click a sky - it is there at once.|Klick einen Himmel an - er ist sofort da.|||||
+Beautiful skies for day and night. Click one and it is in your world - you need no pack for it.|Schöne Himmel für Tag und Nacht. Klick einen an und er ist in deiner Welt - du brauchst kein Pack dafür.|||||
+Custom Swingspeed|Schlag-Tempo|||||
+How fast your hand swings, and your own field of view|Wie schnell deine Hand schlägt, und dein eigenes Sichtfeld|||||
+Swing speed|Schlag-Tempo|||||
+Your hand swings slower or faster. Only you see it, your hits stay the same.|Deine Hand schlägt langsamer oder schneller. Nur du siehst das, deine Treffer bleiben gleich.|||||
+Field of view|Sichtfeld|||||
+Custom FOV|Eigenes FOV|||||
+Your own field of view, further than Minecraft allows. The Minecraft setting is not changed.|Dein eigenes Sichtfeld, weiter als Minecraft erlaubt. Die Minecraft-Einstellung bleibt gleich.|||||
+The picture of the song on the left.|Das Bild vom Lied links.|||||
+How far the song is, with the times.|Wie weit das Lied ist, mit den Zeiten.|||||
+Your hand swings as fast as you want|Deine Hand schlägt so schnell du willst|||||
+Make your hand swing slower or faster and see more with a bigger FOV. Only the look changes, not your damage.|Lass deine Hand langsamer oder schneller schlagen und sieh mehr mit größerem FOV. Nur das Aussehen ändert sich, nicht dein Schaden.|||||
