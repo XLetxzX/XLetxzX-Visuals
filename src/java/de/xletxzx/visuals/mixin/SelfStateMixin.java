@@ -22,6 +22,7 @@ public abstract class SelfStateMixin {
     private void xletxzx$mark(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
         boolean self = entity == Minecraft.getInstance().player;
         SelfArmor.mark(state, self);
+        SelfArmor.preview(state, self && Bridge.menuPreview && !Bridge.glintPreview);
         if (self && Bridge.menuPreview) {
             de.xletxzx.visuals.Emotes.tagPreview(state);   // emote menu: this skin plays an emote
             // skin preview in the XLetxzX menu: always just the plain skin. "Hide armor" works here too -
