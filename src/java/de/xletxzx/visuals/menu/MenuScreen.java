@@ -419,7 +419,7 @@ public class MenuScreen extends Screen {
             o.simulationDistance().set(6);
             setLastEnum(o.particles());
             o.entityDistanceScaling().set(0.5);
-            o.framerateLimit().set(260);
+            o.framerateLimit().set(de.xletxzx.visuals.XLetxzXVisuals.fpsLimit());
             o.enableVsync().set(false);
             o.biomeBlendRadius().set(1);
             o.save();
@@ -465,7 +465,7 @@ public class MenuScreen extends Screen {
             o.simulationDistance().set(max ? 5 : 6);
             setEnumIndex(o.particles(), -1);
             o.entityDistanceScaling().set(max ? 0.5 : 0.75);
-            o.framerateLimit().set(260);
+            o.framerateLimit().set(de.xletxzx.visuals.XLetxzXVisuals.fpsLimit());
             o.enableVsync().set(false);
             o.biomeBlendRadius().set(max ? 0 : 1);
             o.entityShadows().set(false);
@@ -4255,6 +4255,9 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "! More FPS: the FPS limit is unlimited for everybody at every start now, also without a level (Low / Middle / Hard) - Settings > Performance \"Unlimited FPS\" switches it off",
+                "! Animated Names: \"Wave\" is one soft, clean wave now - it runs over the name from one side, then comes back from the other side; the letters glide in quarter pixels instead of jumping",
+                "! Owner version: the FPS limit always stays at 120 - the FPS levels and \"Unlimited FPS\" do not change it there",
                 "! More FPS: \"Unlimited FPS\" (Settings > Performance) also works when the launcher sets the limit back to 120 at every start",
                 "! More FPS while the Extras are open: the resource packs are not asked in every frame any more",
                 "! Extras: the cards are in one row in the middle again - go left and right with the mouse wheel, the arrows, the arrow keys or by pulling",
