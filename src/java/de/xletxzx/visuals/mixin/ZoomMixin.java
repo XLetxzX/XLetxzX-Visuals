@@ -1,5 +1,6 @@
 package de.xletxzx.visuals.mixin;
 
+import de.xletxzx.visuals.SwingSpeed;
 import de.xletxzx.visuals.Zoom;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,8 +17,8 @@ public abstract class ZoomMixin {
     //#if MC >= 26.1
     //$$ @Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true, require = 0)
     //$$ private void xletxzx$zoom(float partial, CallbackInfoReturnable<Float> cir) {
-    //$$     float f = Zoom.factor();
-    //$$     if (f != 1f) cir.setReturnValue(cir.getReturnValue() * f);
+    //$$     float v = cir.getReturnValue(), n = SwingSpeed.fov(v) * Zoom.factor();
+    //$$     if (n != v) cir.setReturnValue(n);
     //$$ }
     //$$ @Inject(method = "calculateHudFov", at = @At("RETURN"), cancellable = true, require = 0)
     //$$ private void xletxzx$zoomHand(float partial, CallbackInfoReturnable<Float> cir) {
@@ -27,8 +28,8 @@ public abstract class ZoomMixin {
     //#else
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true, require = 0)
     private void xletxzx$zoom(net.minecraft.client.Camera camera, float partial, boolean world, CallbackInfoReturnable<Float> cir) {
-        float f = world ? Zoom.factor() : Zoom.handFactor();
-        if (f != 1f) cir.setReturnValue(cir.getReturnValue() * f);
+        float v = cir.getReturnValue(), n = world ? SwingSpeed.fov(v) * Zoom.factor() : v * Zoom.handFactor();
+        if (n != v) cir.setReturnValue(n);
     }
     //#endif
 }
