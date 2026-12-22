@@ -615,15 +615,27 @@ public class XLetxzXVisuals implements ClientModInitializer {
 
     private static boolean startDone, packScanStarted, worldFps;
 
+    private static final int OWNER_FPS = 120;
+
+    /** The limit the FPS buttons set: none (260), in the Owner jar always 120. */
+    public static int fpsLimit() { return OnlineCounter.ownerBuild() ? OWNER_FPS : 260; }
+
     /**
-     * Settings > Performance "Unlimited FPS": the launcher sets the limit back to 120 before the game starts. Only when
-     * a level (Low / Middle / Hard) was chosen - somebody with own settings keeps the own limit.
+     * Settings > Performance "Unlimited FPS": the launcher sets the limit back to 120 before the game starts. For
+     * everybody (user 2026-12-22), only the Owner jar stays at 120. Who switches "Unlimited FPS" off keeps the own limit.
      */
     private static void keepUnlimited(Minecraft mc) {
         try {
             Config.Perf p = Config.get().perf;
             int was = mc.options.framerateLimit().get();
-            if (!p.unlimitedFps || p.level == 0 || was >= 260) return;
+            if (OnlineCounter.ownerBuild()) {   // the owner always plays with 120 FPS
+                if (was == OWNER_FPS) return;
+                mc.options.framerateLimit().set(OWNER_FPS);
+                mc.options.save();
+                System.out.println("[XLetxzX] FPS limit " + was + " -> " + OWNER_FPS + " (Owner)");
+                return;
+            }
+            if (!p.unlimitedFps || was >= 260) return;
             mc.options.framerateLimit().set(260);
             mc.options.save();
             System.out.println("[XLetxzX] FPS limit " + was + " removed (Settings > Performance)");
@@ -690,7 +702,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
             mc.options.simulationDistance().set(p.simDistance);
         }
         if (p.vsyncOff) mc.options.enableVsync().set(false);
-        if (p.unlimitedFps) mc.options.framerateLimit().set(260);
+        if (p.unlimitedFps || OnlineCounter.ownerBuild()) mc.options.framerateLimit().set(fpsLimit());
         mc.options.entityShadows().set(!p.shadowsOff);
         mc.options.biomeBlendRadius().set(p.biomeBlend);
         mc.options.entityDistanceScaling().set(p.entityDistance / 100.0);

@@ -90,8 +90,24 @@ public final class NameAnim {
         return mix(cs.get(a), cs.get(a + 1), f - a);
     }
 
-    /** Distance of letter i from the middle of the name (0 in the middle, both ends the same). */
-    private static double mid(int i, int n) { return Math.abs(i - (n - 1) / 2.0); }
+    /**
+     * Style "Wave" (user 2026-12-22): ONE soft wave runs over the name from one side to the other, a very short rest,
+     * then it comes back from the other side. 0 = letter at rest, 1 = top of the wave. Letters and colours use the same
+     * value, so they always belong together. Direction = the side it starts from.
+     */
+    static double crest(Config.Names c, int i, int n, double t) {
+        double sp = Math.max(5, c.animSpeed) / 100.0;
+        double run = 2.2 / sp, rest = 0.35 / sp;                 // seconds
+        double half = Math.max(2.4, c.animWave / 2.0 + 1.4);     // letters from the top of the wave to its end
+        double p = t % (2 * (run + rest));
+        boolean back = p >= run + rest;
+        if (back) p -= run + rest;
+        if (p >= run) return 0;
+        double head = -half + p / run * (n - 1 + 2 * half);      // starts and ends outside the name: no jump
+        if (back != (c.animDir == 1)) head = n - 1 - head;
+        double d = Math.abs(i - head) / half;
+        return d >= 1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * d);
+    }
 
     /** The colour of letter i of n letters at time t (seconds). */
     static int color(Config.Names c, List<Integer> cs, int i, int n, double t) {
@@ -121,8 +137,8 @@ public final class NameAnim {
             }
             case 5:     // static gradient over the name, no movement
                 return line(cs, n <= 1 ? 0 : i / (double) (n - 1));
-            default:    // wave (2026-12-21): from both ends to the middle, all the time (direction "back" = middle to the ends)
-                return ring(cs, mid(i, n) / wave + dir * tt * 0.5);
+            default:    // wave (2026-12-22): calm first colour, the crest of the wave shines up to the last colour
+                return line(cs, crest(c, i, n, t));
         }
     }
 
@@ -145,9 +161,10 @@ public final class NameAnim {
             Style st = c.animColors ? st0.withColor(TextColor.fromRgb(color(c, cs, i, n, t) & 0xFFFFFF)) : st0;   // style off: own colour
             // letters go up and down in a wave: the same Minecraft letters, drawn 1 - 4 pixels lower (fonts xletxzx:wave1-4)
             if (h > 0 && cp < 128 && (Character.isLetterOrDigit(cp) || cp == '_')) {
-                int d = c.animStyle == 0
-                    // style "Wave": the letters wave from both ends into the middle, like the colours (mirrored)
-                    ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 1000.0 / 360.0 * sp + dir * mid(i, n) * 0.55)) * h)
+                // style "Wave": the letters rise with the wave in quarter pixels (fonts xletxzx:rise1-16, GlyphRiseMixin)
+                int up = c.animStyle == 0 ? (int) Math.round(crest(c, i, n, t) * h * 4) : 0;
+                if (up > 0) st = st.withFont(RISE[up]);
+                int d = c.animStyle == 0 ? 0
                     : c.animStyle == 1
                     // style "Rainbow": the letters go up and down slowly and calmly (0.55 apart, one round every ~4.5 s)
                     ? (int) Math.round((0.5 - 0.5 * Math.sin(t * 500.0 / 360.0 * sp - dir * i * 0.55)) * h)
@@ -162,11 +179,12 @@ public final class NameAnim {
     }
 
     //#if MC >= 1.21.9
-    private static final net.minecraft.network.chat.FontDescription[] WAVE = new net.minecraft.network.chat.FontDescription[5];
+    private static final net.minecraft.network.chat.FontDescription[] WAVE = new net.minecraft.network.chat.FontDescription[5], RISE = new net.minecraft.network.chat.FontDescription[17];
     //#else
-    //$$ private static final net.minecraft.resources.Identifier[] WAVE = new net.minecraft.resources.Identifier[5];
+    //$$ private static final net.minecraft.resources.Identifier[] WAVE = new net.minecraft.resources.Identifier[5], RISE = new net.minecraft.resources.Identifier[17];
     //#endif
     static { for (int d = 1; d <= 4; d++) WAVE[d] = V.font(net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", "wave" + d)); }
+    static { for (int d = 1; d <= 16; d++) RISE[d] = V.font(net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", "rise" + d)); }
 
     // ---------------------------------------------------------------- cache (FPS)
     private static final int STEP_MS = 25;   // 40 new pictures a second (2026-12-21: smoother), still costs nearly nothing
@@ -192,7 +210,7 @@ public final class NameAnim {
         if (text == null || c == null) return text;
         try {
             boolean still = (!c.animColors || c.animStyle == 5) && (!c.animMove || c.animHeight <= 0);
-            long step = still ? 0 : System.currentTimeMillis() / STEP_MS;   // static + no wave: never again
+            long step = still ? 0 : System.currentTimeMillis() / (c.animStyle == 0 ? 12 : STEP_MS);   // static + no wave: never again
             String plain = text.getString();
             String key = plain + "\u0000" + name;
             int sk = settingsKey(c);

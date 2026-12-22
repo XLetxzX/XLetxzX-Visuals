@@ -4828,7 +4828,7 @@ private int featuresOn() {
         p.mipmap = sl("mm", "Mipmap levels", String.valueOf(p.mipmap), x, y, w, p.mipmap, 0, 4); y += 26;
         p.weather = sl("wr", "Weather radius", String.valueOf(p.weather), x, y, w, p.weather, 3, 10); y += 28;
         p.vsyncOff = tog("Turn VSync off", x, y, w, p.vsyncOff); y += 20;
-        p.unlimitedFps = tog("Unlimited FPS", x, y, w, p.unlimitedFps); y += 20;
+        if (!OnlineCounter.ownerBuild()) { p.unlimitedFps = tog("Unlimited FPS", x, y, w, p.unlimitedFps); y += 20; }   // Owner jar: always 120
         p.shadowsOff = tog("Turn entity shadows off", x, y, w, p.shadowsOff); y += 24;
 
         y = section("Graphics", x, y, w);
