@@ -557,3 +557,147 @@ Search everything...|Alles suchen...|Buscar todo...|Szukaj wszystkiego...|Tout r
 results|Ergebnisse|resultados|wyników|résultats|risultati|результатов
 Textures|Texturen|Texturas|Tekstury|Textures|Texture|Текстуры
 Hide in first person|In Ego-Ansicht verstecken|Ocultar en primera persona|Ukryj w pierwszej osobie|Masquer en première personne|Nascondi in prima persona|
+Shows your armour and how long it lasts, and warns you before a piece breaks.|Zeigt deine Rüstung und wie lange sie noch hält, und warnt dich, bevor ein Teil kaputtgeht.|||||
+Marks places in the world with a name and distance, so you find them again. Can also mark where you died.|Markiert Orte in der Welt mit Name und Entfernung, damit du sie wiederfindest. Kann auch deinen Todesort markieren.|||||
+Shows the song you hear on Spotify, and the lyrics if you want.|Zeigt das Lied, das du auf Spotify hörst, und auf Wunsch den Songtext.|||||
+Protects your tools: an item that is almost broken cannot be used any more.|Schützt dein Werkzeug: Ein Item, das fast kaputt ist, kann nicht mehr benutzt werden.|||||
+Replaces the server's scoreboard on the right with your own one.|Ersetzt die Anzeigetafel des Servers rechts durch deine eigene.|||||
+For crystal PvP: smaller totem pop, less fire on your screen, fewer effects.|Für Crystal-PvP: kleinerer Totem-Pop, weniger Feuer im Bild, weniger Effekte.|||||
+Makes the items, shield and totem in your hand smaller, so you see more.|Macht Items, Schild und Totem in deiner Hand kleiner, damit du mehr siehst.|||||
+Gives the item in your hand a glowing outline. Can also make placed blocks and crystals glow.|Gibt dem Item in deiner Hand einen leuchtenden Rand. Kann auch platzierte Blöcke und Kristalle leuchten lassen.|||||
+Shows above a player's head how many totems they have used.|Zeigt über dem Kopf eines Spielers, wie viele Totems er verbraucht hat.|||||
+When a player uses a totem, a coloured ghost stays at that spot for a moment.|Wenn ein Spieler ein Totem verbraucht, bleibt dort kurz ein farbiger Geist stehen.|||||
+Colours your shield, so you see at once if it is ready.|Färbt deinen Schild, damit du sofort siehst, ob er bereit ist.|||||
+Shows other players' shields correctly: up only while they really block.|Zeigt die Schilde anderer Spieler richtig an: nur oben, wenn sie wirklich blocken.|||||
+Changes the red colour of players and mobs you hit to any colour you like.|Ändert das Rot von getroffenen Spielern und Mobs in deine Lieblingsfarbe.|||||
+Items swing in your hand like in Bedrock Edition. Only the look changes, not your damage.|Items schwingen in deiner Hand wie in der Bedrock Edition. Nur das Aussehen ändert sich, nicht dein Schaden.|||||
+Replaces the cross in the middle of the screen. Pick a shape, size and colour.|Ersetzt das Fadenkreuz in der Bildmitte. Wähl Form, Größe und Farbe.|||||
+Moves the hand and the item you hold to another place on your screen.|Verschiebt deine Hand und das gehaltene Item auf dem Bildschirm.|||||
+Makes things see-through: fire, water, pumpkin, hotbar or single items.|Macht Dinge durchsichtig: Feuer, Wasser, Kürbis, Hotbar oder einzelne Items.|||||
+Marks important items in your inventory, so you find potions, apples and totems faster.|Markiert wichtige Items in deinem Inventar, damit du Tränke, Äpfel und Totems schneller findest.|||||
+Changes the thin line around the block you look at: colour, thickness and filling.|Ändert die dünne Linie um den Block, den du ansiehst: Farbe, Dicke und Füllung.|||||
+Changes the sky. You need a sky pack, this page shows you what is missing.|Ändert den Himmel. Du brauchst ein Sky-Pack, die Seite zeigt dir, was fehlt.|||||
+Changes how items on the ground look, and makes valuable ones glow.|Ändert, wie Items am Boden aussehen, und lässt wertvolle leuchten.|||||
+Items lie flat on the ground instead of floating and spinning.|Items liegen flach am Boden, statt zu schweben und sich zu drehen.|||||
+Hides particles you do not want to see. That can also give you more FPS.|Blendet Partikel aus, die du nicht sehen willst. Das kann auch mehr FPS bringen.|||||
+Every side of a block, player or item is equally bright, without shading.|Alle Seiten von Blöcken, Spielern und Items sind gleich hell, ohne Schattierung.|||||
+Makes everything bright, also at night and in caves.|Macht alles hell, auch nachts und in Höhlen.|||||
+Makes fast movement look softer.|Lässt schnelle Bewegungen weicher aussehen.|||||
+Makes the colours of the game stronger or weaker.|Macht die Farben im Spiel kräftiger oder blasser.|||||
+Changes the writing in the game and in this menu.|Ändert die Schrift im Spiel und in diesem Menü.|||||
+Capes, wings, hats and pets for your player. Only you can see them.|Umhänge, Flügel, Hüte und Haustiere für deinen Spieler. Nur du siehst sie.|||||
+Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it.|Dein Spieler tanzt, winkt oder klatscht. Öffne im Spiel das Rad mit der Emote-Taste und klick ein Emote an. Wenn du eine halbe Sekunde läufst, hört es auf.|||||
+Capes move like real cloth when you walk, jump or turn.|Umhänge bewegen sich wie echter Stoff, wenn du läufst, springst oder dich drehst.|||||
+Choose the icon of the mod: star, or star with hat.|Wähl das Symbol der Mod: Stern oder Stern mit Mütze.|||||
+Leaves particles behind you while you walk. Only you see them.|Hinterlässt Partikel hinter dir, wenn du läufst. Nur du siehst sie.|||||
+More natural movements, for example when eating, climbing or rowing a boat.|Natürlichere Bewegungen, zum Beispiel beim Essen, Klettern oder Rudern.|||||
+Shows you with another name. Only you see it, others still see your real name.|Zeigt dich mit einem anderen Namen. Nur du siehst das, andere sehen weiter deinen echten Namen.|||||
+Shows your own name above your head when you press F5.|Zeigt deinen eigenen Namen über deinem Kopf, wenn du F5 drückst.|||||
+Your name in moving colours above your head and in the tab list.|Dein Name in bewegten Farben über deinem Kopf und in der Tab-Liste.|||||
+Plays an effect when someone dies, uses a totem or is hit with a mace.|Spielt einen Effekt ab, wenn jemand stirbt, ein Totem verbraucht oder mit einem Streitkolben getroffen wird.|||||
+Replaces the sounds for hits and other moments with ones you pick.|Ersetzt die Töne für Treffer und andere Momente durch welche, die du aussuchst.|||||
+One key sends a message or command, for example Z sends /home.|Eine Taste schickt eine Nachricht oder einen Befehl, zum Beispiel Z schickt /home.|||||
+Shows small heads and the mod icon in front of chat messages.|Zeigt kleine Köpfe und das Mod-Symbol vor Chat-Nachrichten.|||||
+Extra chat windows, for example one only for private messages.|Zusätzliche Chat-Fenster, zum Beispiel eins nur für private Nachrichten.|||||
+Asks again before you leave a server, so you never leave by accident.|Fragt noch mal nach, bevor du einen Server verlässt, damit das nie aus Versehen passiert.|||||
+Counts the items of a player when you use /invsee. For servers where you may use that command.|Zählt die Items eines Spielers, wenn du /invsee benutzt. Für Server, auf denen du den Befehl benutzen darfst.|||||
+Hold the zoom key to see far away. Use the mouse wheel to zoom further.|Halt die Zoom-Taste, um weit zu sehen. Mit dem Mausrad zoomst du weiter.|||||
+Hold the Freelook key to look around while you keep walking straight on.|Halt die Freelook-Taste, um dich umzusehen, während du geradeaus weiterläufst.|||||
+Auctions, giveaways and small games in the chat for you and other players.|Auktionen, Verlosungen und kleine Spiele im Chat für dich und andere Spieler.|||||
+Small switches: no view bobbing, no speed effect while sprinting, sliding buttons.|Kleine Schalter: kein Wackeln beim Laufen, kein Tempo-Effekt beim Sprinten, gleitende Knöpfe.|||||
+See more in first person: lower fire, shield and totem, and hide your own armour.|Mehr sehen in der Ego-Ansicht: Feuer, Schild und Totem tiefer, eigene Rüstung ausblenden.|||||
+Locks items you pick, so you cannot throw them away by accident.|Sperrt Items, die du auswählst, damit du sie nicht aus Versehen wegwirfst.|||||
+Makes the F3 screen tidy and easier to read.|Macht den F3-Bildschirm ordentlich und leichter lesbar.|||||
+All|Alle|||||
+World|Welt|||||
+Game|Spiel|||||
+Welcome to XLetxzX Visual´s|Willkommen bei XLetxzX Visual´s|||||
+This short tutorial shows you the most important things. Click Next to go on - you can skip it at any time.|Dieses kurze Tutorial zeigt dir das Wichtigste. Klick auf Weiter - du kannst es jederzeit überspringen.|||||
+Three pages|Drei Seiten|||||
+HOME is the start page. In TXT you change textures. In EXTRAS you switch on everything else.|HOME ist die Startseite. In TXT änderst du Texturen. In EXTRAS schaltest du alles andere ein.|||||
+TXT - change textures|TXT - Texturen ändern|||||
+Click an item, for example the sword, and pick how it should look. Then click Apply.|Klick ein Item an, zum Beispiel das Schwert, und wähl aus, wie es aussehen soll. Klick dann auf Anwenden.|||||
+EXTRAS - switch something on|EXTRAS - etwas einschalten|||||
+Click a card to open it, then switch it on. Every page starts with a short explanation.|Klick eine Karte an, um sie zu öffnen, und schalte sie ein. Jede Seite beginnt mit einer kurzen Erklärung.|||||
+More FPS, your language and all keys of the mod: Settings > Keybinds.|Mehr FPS, deine Sprache und alle Tasten der Mod: Einstellungen > Tastenbelegung.|||||
+You do not find something?|Du findest etwas nicht?|||||
+Type it into the search below the icons at the top right. It finds every option of the mod.|Schreib es in die Suche unter den Symbolen oben rechts. Sie findet jede Option der Mod.|||||
+Need help?|Brauchst du Hilfe?|||||
+Click Join Discord at the bottom and ask us. Have fun with XLetxzX Visual´s!|Klick unten auf den Discord-Knopf und frag uns. Viel Spaß mit XLetxzX Visual´s!|||||
+Opens this menu.|Öffnet dieses Menü.|||||
+Opens the emote wheel in the game.|Öffnet im Spiel das Emote-Rad.|||||
+Hold it to see far away.|Halten, um weit zu sehen.|||||
+A second zoom with its own strength.|Ein zweiter Zoom mit eigener Stärke.|||||
+Hold it to look around while you walk straight on.|Halten, um dich umzusehen, während du geradeaus läufst.|||||
+Sets the counted totem pops back to 0.|Setzt die gezählten Totem-Pops auf 0.|||||
+Same key as:|Gleiche Taste wie:|||||
+Click a key, then press the new one.|Klick eine Taste an und drück dann die neue.|||||
+Esc = keep the old key, Delete = no key|Esc = alte Taste behalten, Entf = keine Taste|||||
+All Minecraft keys|Alle Minecraft-Tasten|||||
+Your wheel|Dein Rad|||||
+Get the newest version of the mod.|Hol dir die neueste Version der Mod.|||||
+Save all your settings and load them again.|Speicher alle Einstellungen und lade sie wieder.|||||
+See what is new.|Sieh nach, was neu ist.|||||
+Change the look of this menu.|Ändere das Aussehen dieses Menüs.|||||
+See and add your resource packs.|Sieh deine Ressourcenpakete an und füg neue hinzu.|||||
+FPS, keys, language and protection.|FPS, Tasten, Sprache und Schutz.|||||
+Open the menu with this key:|Öffne das Menü mit dieser Taste:|||||
+Best for the start|Am besten zum Start|||||
+Info on your screen|Infos auf dem Bildschirm|||||
+Hits and shield|Treffer und Schild|||||
+Your hand|Deine Hand|||||
+Your items|Deine Items|||||
+The world|Die Welt|||||
+Drops and colours|Drops und Farben|||||
+Your player|Dein Spieler|||||
+Name and style|Name und Stil|||||
+Chat and games|Chat und Spiele|||||
+Camera and view|Kamera und Sicht|||||
+More|Mehr|||||
+Click a card to open it.|Klick eine Karte an, um sie zu öffnen.|||||
+Pictures per second. More = smoother.|Bilder pro Sekunde. Mehr = flüssiger.|||||
+How fast the server answers you. Less = better.|Wie schnell der Server dir antwortet. Weniger = besser.|||||
+How fast the server runs. 20 is perfect.|Wie schnell der Server läuft. 20 ist perfekt.|||||
+Where you are in the world.|Wo du in der Welt bist.|||||
+Which way you look: north, east, south or west.|In welche Richtung du schaust: Norden, Osten, Süden oder Westen.|||||
+How many blocks you move per second.|Wie viele Blöcke du dich pro Sekunde bewegst.|||||
+Your clicks per second, left and right.|Deine Klicks pro Sekunde, links und rechts.|||||
+The time on your clock.|Die echte Uhrzeit.|||||
+Play time, kills, deaths and totem pops since the game started.|Spielzeit, Kills, Tode und Totem-Pops seit dem Spielstart.|||||
+How much memory Minecraft uses.|Wie viel Arbeitsspeicher Minecraft benutzt.|||||
+How busy your processor is.|Wie stark dein Prozessor arbeitet.|||||
+How busy your graphics card is.|Wie stark deine Grafikkarte arbeitet.|||||
+How bright it is where you stand.|Wie hell es ist, wo du stehst.|||||
+The server you play on.|Der Server, auf dem du spielst.|||||
+Your health as a number.|Deine Leben als Zahl.|||||
+Your hunger as a number. 20 is full.|Dein Hunger als Zahl. 20 ist satt.|||||
+Your experience level.|Dein Erfahrungslevel.|||||
+How many days old the world is.|Wie viele Tage die Welt alt ist.|||||
+Your potion effects and how long they last.|Deine Trankeffekte und wie lange sie noch wirken.|||||
+How many hits you land in a row.|Wie viele Treffer du hintereinander schaffst.|||||
+The name of the item in your hand.|Der Name des Items in deiner Hand.|||||
+How long the item in your hand still lasts.|Wie lange das Item in deiner Hand noch hält.|||||
+How many totems you have.|Wie viele Totems du hast.|||||
+How many end crystals you have.|Wie viele Endkristalle du hast.|||||
+How many golden apples you have.|Wie viele goldene Äpfel du hast.|||||
+How many ender pearls you have.|Wie viele Enderperlen du hast.|||||
+How many splash potions you have.|Wie viele Wurftränke du hast.|||||
+How many arrows you have.|Wie viele Pfeile du hast.|||||
+Shows your inventory without opening it.|Zeigt dein Inventar, ohne es zu öffnen.|||||
+Shows which keys you press.|Zeigt, welche Tasten du drückst.|||||
+Move all (HUD Editor)|Alle verschieben (HUD-Editor)|||||
+< All modules|< Alle Module|||||
+Pull it to its place:|Zieh es an seinen Platz:|||||
+EXTRAS - find something|EXTRAS - etwas finden|||||
+Everything is sorted into 12 cards. Go left and right with the mouse wheel, the arrows or by pulling. Click a card to see the extras in it.|Alles ist in 12 Karten sortiert. Geh mit dem Mausrad, den Pfeilen oder durch Ziehen nach links und rechts. Klick auf eine Karte, um die Extras darin zu sehen.|||||
+PvP|PvP|||||
+Chat and server|Chat und Server|||||
+Screen|Bildschirm|||||
+View|Sicht|||||
+Armor and shield|Rüstung und Schild|||||
+Light and colours|Licht und Farben|||||
+Motion|Bewegung|||||
+Names|Namen|||||
+Chat|Chat|||||
+Click a title to see its extras.|Klick auf eine Überschrift, um ihre Extras zu sehen.|||||
+Small displays on your screen: FPS, CPS, ping, coordinates and more. Switch one on, or click its card to change colour, size and place.|Kleine Anzeigen auf deinem Bildschirm: FPS, CPS, Ping, Koordinaten und mehr. Schalte eine ein oder klick ihre Karte an, um Farbe, Größe und Platz zu ändern.|||||
