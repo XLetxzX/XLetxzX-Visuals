@@ -576,7 +576,13 @@ Moves the hand and the item you hold to another place on your screen.|Verschiebt
 Makes things see-through: fire, water, pumpkin, hotbar or single items.|Macht Dinge durchsichtig: Feuer, Wasser, Kürbis, Hotbar oder einzelne Items.|||||
 Marks important items in your inventory, so you find potions, apples and totems faster.|Markiert wichtige Items in deinem Inventar, damit du Tränke, Äpfel und Totems schneller findest.|||||
 Changes the thin line around the block you look at: colour, thickness and filling.|Ändert die dünne Linie um den Block, den du ansiehst: Farbe, Dicke und Füllung.|||||
-Changes the sky. You need a sky pack, this page shows you what is missing.|Ändert den Himmel. Du brauchst ein Sky-Pack, die Seite zeigt dir, was fehlt.|||||
+Shows the sky of your sky packs. Switch one on and look up - you need no other mod.|Zeigt den Himmel deiner Sky-Packs. Schalte eins an und schau nach oben - du brauchst keine andere Mod.|||||
+Show sky packs|Sky-Packs anzeigen|||||
+The sky of your resource pack is drawn right here. You need no other mod.|Der Himmel aus deinem Texturenpaket wird direkt hier gemalt. Du brauchst keine andere Mod.|||||
+Custom Sky is on - it goes before your sky packs.|Eigener Himmel ist an - er geht vor deine Sky-Packs.|||||
+Your sky packs - switch one on and look up|Deine Sky-Packs - schalte eins an und schau nach oben|||||
+You do not need it any more: this mod can do it alone.|Du brauchst sie nicht mehr: Diese Mod kann es allein.|||||
+Sky packs are off|Sky-Packs sind aus|||||
 Changes how items on the ground look, and makes valuable ones glow.|Ändert, wie Items am Boden aussehen, und lässt wertvolle leuchten.|||||
 Items lie flat on the ground instead of floating and spinning.|Items liegen flach am Boden, statt zu schweben und sich zu drehen.|||||
 Hides particles you do not want to see. That can also give you more FPS.|Blendet Partikel aus, die du nicht sehen willst. Das kann auch mehr FPS bringen.|||||
