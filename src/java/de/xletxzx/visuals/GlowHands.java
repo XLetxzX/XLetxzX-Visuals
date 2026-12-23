@@ -164,8 +164,31 @@ public final class GlowHands {
     public static boolean finish() {
         if (!pending || inside || failed) return false;
         finishNow();
+        //#if MC >= 1.21.5 && MC < 26.3
+        show();
+        //#endif
         return !failed;
     }
+
+    //#if MC >= 1.21.5 && MC < 26.3
+    /**
+     * Puts the line over the game ourselves: mods like Polydium let Minecraft show its outline picture only when something
+     * in the world glows, then the line was drawn but never seen. The picture is emptied right after, so it is never shown twice.
+     */
+    private static void show() {
+        if (!pending || failed) return;
+        try {
+            RenderTarget t = target();
+            //#if MC >= 26.2
+            //$$ RenderTarget game = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+            //$$ if (t != null) t.blitAndBlendToTexture(game.getColorTextureView(), game.getDepthTextureView());
+            //#else
+            if (t != null) t.blitAndBlendToTexture(Minecraft.getInstance().getMainRenderTarget().getColorTextureView());
+            //#endif
+        } catch (Throwable e) { fail(e); return; }
+        clean();
+    }
+    //#endif
 
     private static void finishNow() {
         try {
