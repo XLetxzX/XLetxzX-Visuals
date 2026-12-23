@@ -21,6 +21,7 @@ getGameProfile\(\)\.id\(\) => getGameProfile().getId()
 net\.minecraft\.util\.Util\b => net.minecraft.Util
 # sounds: getIdentifier() was getLocation()
 \.getIdentifier\(\)\.getPath\(\) => .getLocation().getPath()
+otherWarning\(s\.getIdentifier\(\)\) => otherWarning(s.getLocation())
 # authlib GameProfile getters (record in 1.21.9+)
 getProfile\(\)\.id\(\) => getProfile().getId()
 getProfile\(\)\.name\(\) => getProfile().getName()
