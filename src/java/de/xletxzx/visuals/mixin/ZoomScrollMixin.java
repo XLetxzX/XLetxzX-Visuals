@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ZoomScrollMixin {
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true, require = 0)
     private void xletxzx$scroll(long window, double dx, double dy, CallbackInfo ci) {
-        if (Zoom.scroll(dy)) ci.cancel();
+        if (Zoom.scroll(dy) || de.xletxzx.visuals.ChatMove.scroll(dy)) ci.cancel();
     }
 }
