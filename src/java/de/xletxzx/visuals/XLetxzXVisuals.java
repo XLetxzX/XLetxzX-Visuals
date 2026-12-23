@@ -655,7 +655,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         p.renderDistance = low ? 6 : hard ? 16 : 10;
         p.simDistance = low ? 5 : hard ? 10 : 7;
         p.vsyncOff = true; p.unlimitedFps = true;
-        p.shadowsOff = !hard; p.particlesMin = low; p.cloudsOff = low; p.aoOff = low;
+        p.shadowsOff = !hard; p.particlesMin = low; p.cloudsOff = low;   // Smooth Lighting is never touched here (user 2026-12-23)
         p.fastLeaves = !hard; p.noImprovedTrans = true; p.noFade = !hard; p.noMenuBlur = low;
         p.biomeBlend = low ? 0 : hard ? 3 : 1;
         p.mipmap = low ? 0 : hard ? 4 : 2;
@@ -675,7 +675,6 @@ public class XLetxzXVisuals implements ClientModInitializer {
         var o = mc.options;
         o.particles().set(low ? net.minecraft.server.level.ParticleStatus.MINIMAL : hard ? net.minecraft.server.level.ParticleStatus.ALL : net.minecraft.server.level.ParticleStatus.DECREASED);
         o.cloudStatus().set(low ? net.minecraft.client.CloudStatus.OFF : hard ? net.minecraft.client.CloudStatus.FANCY : net.minecraft.client.CloudStatus.FAST);
-        o.ambientOcclusion().set(!low);
         //#if MC >= 1.21.11
         o.cutoutLeaves().set(hard);
         if (hard) o.chunkSectionFadeInTime().set(0.75);
@@ -687,7 +686,6 @@ public class XLetxzXVisuals implements ClientModInitializer {
         Config.Perf p = Config.get().perf;
         if (p.particlesMin) mc.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL);
         if (p.cloudsOff) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
-        if (p.aoOff) mc.options.ambientOcclusion().set(false);
         //#if MC >= 1.21.11
         if (p.fastLeaves) mc.options.cutoutLeaves().set(false);
         if (p.noImprovedTrans) mc.options.improvedTransparency().set(false);

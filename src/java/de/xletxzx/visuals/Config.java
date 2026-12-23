@@ -732,8 +732,6 @@ public class Config {
     /** Extras > Simply No Shading and Extras > Fullbright. */
     public static class Light {
         public boolean noShade = false;     // no shading: blocks, entities, items, clouds equally bright on every side
-        public boolean noAo = false;        // also no dark corners (Smooth Lighting off while this is on)
-        public boolean aoBefore = true;     // the player's Smooth Lighting setting before "No corner shadows"
         public boolean fullbright = false;  // everything bright, without the Night Vision effect
         public int brightness = 100;        // percent of the fullbright strength (10 - 100)
         public boolean brightMenus = false; // menus in a world: the world behind is not darkened
@@ -866,7 +864,7 @@ public class Config {
         public boolean shadowsOff = true;
         public int biomeBlend = 1;
         public int entityDistance = 75;   // percent
-        public boolean particlesMin = true, cloudsOff = true, aoOff = true, fastLeaves = true;
+        public boolean particlesMin = true, cloudsOff = true, fastLeaves = true;
         public boolean noImprovedTrans = true, noFade = true, noMenuBlur = true, autoApply = false;
         public int mipmap = 0, weather = 3;
         public boolean cullEntities = false, noAnim = false;

@@ -1513,14 +1513,6 @@ private int featuresOn() {
         boolean was = l.noShade;
         l.noShade = togD("Simply No Shading", "No shading anywhere: blocks, players, mobs, items, chests and clouds are equally bright on every side.", x, y, w, l.noShade); y += 30;
         if (was != l.noShade) after = () -> { Tweaks.apply(); toast("Simply No Shading - reloading resources..."); };
-        boolean aoWas = l.noAo;
-        l.noAo = togD("No corner shadows", "Also removes the dark corners between blocks (Smooth Lighting / ambient occlusion). Your setting comes back when you switch it off.", x, y, w, l.noAo); y += 30;
-        if (aoWas != l.noAo) after = () -> {
-            var ao = minecraft.options.ambientOcclusion();
-            if (l.noAo) { l.aoBefore = ao.get(); ao.set(false); } else ao.set(l.aoBefore);
-            minecraft.options.save();
-            de.xletxzx.visuals.V.reloadChunks(minecraft);
-        };
         Ui.text("Resources are reloaded once when you switch it.", x, y + 4, Ui.muted()); y += 18;
         return y + 24;
     }
@@ -4887,7 +4879,6 @@ private int featuresOn() {
         y = section("Graphics", x, y, w);
         p.particlesMin = tog("Minimal particles", x, y, w, p.particlesMin); y += 20;
         p.cloudsOff = tog("Clouds off", x, y, w, p.cloudsOff); y += 20;
-        p.aoOff = tog("Smooth lighting off", x, y, w, p.aoOff); y += 20;
         p.fastLeaves = tog("Fast leaves", x, y, w, p.fastLeaves); y += 20;
         p.noImprovedTrans = tog("Improved transparency off", x, y, w, p.noImprovedTrans); y += 20;
         p.noFade = tog("No chunk fade-in", x, y, w, p.noFade); y += 20;

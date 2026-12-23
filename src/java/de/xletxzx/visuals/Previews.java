@@ -337,8 +337,8 @@ final class Previews {
         Ui.rrect(x + 12, y + 34, bw, 8, 3, 0xFF2A2E42);
         Ui.rrect(x + 12, y + 34, Math.max(4, fill), 8, 3, fps >= 144 ? 0xFF3DDC84 : fps >= 60 ? 0xFFFFD43B : 0xFFFF5C5C);
         Config.Perf p = Config.get().perf;
-        String[] names = {"Particles min", "No clouds", "No smooth light", "Fast leaves", "No shadows", "VSync off"};
-        boolean[] on = {p.particlesMin, p.cloudsOff, p.aoOff, p.fastLeaves, p.shadowsOff, p.vsyncOff};
+        String[] names = {"Particles min", "No clouds", "Fast leaves", "No shadows", "VSync off"};
+        boolean[] on = {p.particlesMin, p.cloudsOff, p.fastLeaves, p.shadowsOff, p.vsyncOff};
         int cx = x + 12, cy = y + 50;
         for (int i = 0; i < names.length; i++) {
             int tw = Minecraft.getInstance().font.width(names[i]) + 10;
@@ -859,11 +859,9 @@ final class Previews {
         cube(lx, cy, a, grass[0], Ui.mix(grass[1], 0xFF000000, 0.2f), Ui.mix(grass[1], 0xFF000000, 0.4f));
         if (l.noShade) cube(rx, cy, a, grass[0], grass[1], grass[1]);
         else cube(rx, cy, a, grass[0], Ui.mix(grass[1], 0xFF000000, 0.2f), Ui.mix(grass[1], 0xFF000000, 0.4f));
-        if (!l.noAo) {   // corner shadow under the block
-            Ui.g.fillGradient(rx - a, cy + a / 2 + 2, rx + a, cy + a / 2 + 6, 0x66000000, 0x00000000);
-        }
+        Ui.g.fillGradient(rx - a, cy + a / 2 + 2, rx + a, cy + a / 2 + 6, 0x66000000, 0x00000000);   // corner shadow under the block
         Ui.textC("Minecraft", lx, y + H - 14, 0xFF777A90);
-        Ui.textC(l.noShade ? "No shading" + (l.noAo ? " + no corners" : "") : "No Shading is off", rx, y + H - 14, l.noShade ? Ui.accent() : 0xFF777A90);
+        Ui.textC(l.noShade ? "No shading" : "No Shading is off", rx, y + H - 14, l.noShade ? Ui.accent() : 0xFF777A90);
     }
 
     private static void fullb(int x, int y, int w) {

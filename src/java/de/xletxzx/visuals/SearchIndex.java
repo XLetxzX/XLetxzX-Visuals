@@ -20,7 +20,7 @@ final class SearchIndex {
         o(SOUNDS, "Custom sounds", "Volume", "Pitch", "Also other players' hits");
         o(EFFECTS, "Effect enabled", "Second colour", "Any death", "Mob kills", "Only players", "Lowest fall height", "My own pops", "Only this close to me", "Volume", "Pitch", "Sound range", "Own mace sound", "Without Minecraft's mace sound", "Own totem pop sound");
         o(CHAMS, "Totem pop chams", "Opacity", "Duration", "Grows while it fades", "Float up", "How high", "Also my own pops", "Rainbow");
-        o(SHADE, "Simply No Shading", "No corner shadows");
+        o(SHADE, "Simply No Shading");
         o(FULLB, "Fullbright", "Strength", "Bright menus", "Darkness behind menus");
         o(SFIX, "Shield Fixes", "Fix stuck shields", "Shown down for", "Show missed blocks", "Shown up for");
         o(SKY, "Only one sky");
@@ -63,6 +63,6 @@ final class SearchIndex {
         o(HIT, "Hit Color", "Rainbow", "Rainbow speed", "Opacity");
         o(CROSS, "Own crosshair", "Also in F5", "Other colour when you aim at someone", "Rainbow speed", "Dot size", "Cooldown bar under the crosshair", "Custom crosshair (draw your own)", "Pixel size", "Rainbow", "Opacity", "Size", "Gap", "Thickness", "Center dot", "Outline", "T shape (no top line)");
         o(TWEAKS, "Invisibility", "No fire in Ego", "Low Fire (first person only)", "Fire drop", "Low Shield", "Shield drop", "Low Totem (offhand)", "Totem drop", "Hide armor (only mine)", "No vignette");
-        o(PERF, "Keep my render and simulation distance", "Render distance", "Simulation distance", "Entity distance", "Biome blend", "Mipmap levels", "Weather radius", "Turn VSync off", "Unlimited FPS", "Turn entity shadows off", "Minimal particles", "Clouds off", "Smooth lighting off", "Fast leaves", "Improved transparency off", "No chunk fade-in", "No menu background blur", "Lower FPS in the background", "Background FPS", "Particle limit", "Max particles (each kind)", "No far particles", "Particle distance", "Hide far chests, signs, banners", "Block entity distance", "Simple far players and mobs", "Detail distance", "Hide far dropped items", "Dropped item distance", "HUD updates", "Freeze animated textures", "Hide far entities", "Entity cull distance");
+        o(PERF, "Keep my render and simulation distance", "Render distance", "Simulation distance", "Entity distance", "Biome blend", "Mipmap levels", "Weather radius", "Turn VSync off", "Unlimited FPS", "Turn entity shadows off", "Minimal particles", "Clouds off", "Fast leaves", "Improved transparency off", "No chunk fade-in", "No menu background blur", "Lower FPS in the background", "Background FPS", "Particle limit", "Max particles (each kind)", "No far particles", "Particle distance", "Hide far chests, signs, banners", "Block entity distance", "Simple far players and mobs", "Detail distance", "Hide far dropped items", "Dropped item distance", "HUD updates", "Freeze animated textures", "Hide far entities", "Entity cull distance");
     }
 }
