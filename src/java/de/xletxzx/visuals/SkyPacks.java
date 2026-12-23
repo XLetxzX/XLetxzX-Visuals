@@ -70,7 +70,9 @@ public final class SkyPacks {
     private static volatile int round;                       // counts up when the packs change
     private static int signature;
     private static long lookedAt, drawnAt;
-    private static boolean broken;
+    private static int errors;                               // three in one session = we stop
+    private static long errorAt;
+    private static volatile String foreign;
     private static Boolean other;
     private static int nextId;
 
@@ -82,13 +84,26 @@ public final class SkyPacks {
         return other;
     }
 
-    static boolean on() { return !broken && Config.get() != null && Config.get().skyPacks && !otherMod(); }
+    static boolean on() { return !broken() && Config.get() != null && Config.get().skyPacks && !otherMod(); }
 
     /** A sky pack was on the screen just now: Minecraft's own stars stay away. */
     public static boolean active() { return System.currentTimeMillis() - drawnAt < 500; }
 
-    /** Name of the pack whose sky is used right now, null = none. */
-    static String current() { Sky s = skies[0]; return s == null ? null : s.pack; }
+    /** Name of the pack whose sky is used, null = none (world: 0 = normal, 1 = End). */
+    static String current(int world) { Sky s = skies[world]; return s == null ? null : s.pack; }
+
+    /** A pack that only has a sky in the FabricSkyBoxes format, null = none. */
+    static String foreign() { return foreign; }
+
+    /** A picture that belongs on the screen now is still on its way. */
+    static boolean loading() {
+        long now = System.currentTimeMillis();
+        for (Sky s : skies) if (s != null) for (Picture p : s.pictures) if (p.state == 1 && now - p.used < 1000) return true;
+        return false;
+    }
+
+    /** One error is no reason to stay without a sky until the next start: it tries again after a moment. */
+    private static boolean broken() { return errors >= 3 || errors > 0 && System.currentTimeMillis() - errorAt < 5000; }
 
     private static ExecutorService pool;
     private static synchronized void work(Runnable r) {
@@ -116,6 +131,7 @@ public final class SkyPacks {
             int r = ++round;
             Sky[] old = skies;
             skies = new Sky[2];
+            foreign = null;
             for (Sky s : old) if (s != null) for (Picture p : s.pictures) free(p);
             work(() -> scan(packs, r));
             return;
@@ -149,7 +165,15 @@ public final class SkyPacks {
                 }
             }
         }
-        if (r == round) skies = out;
+        String far = null;
+        if (out[0] == null) for (PackResources p : packs) {
+            try {
+                boolean[] has = {false};
+                p.listResources(PackType.CLIENT_RESOURCES, "fabricskyboxes", "sky", (id, io) -> { if (id.getPath().endsWith(".json")) has[0] = true; });
+                if (has[0]) far = p.packId();
+            } catch (Throwable ignored) {}
+        }
+        if (r == round) { foreign = far; skies = out; }
     }
 
     private static List<Layer> layers(PackResources pack, String root, int world) {
@@ -388,7 +412,9 @@ public final class SkyPacks {
     }
 
     private static boolean broken(Throwable t) {
-        broken = true;   // never crash the game because of a sky
+        errors++;        // never crash the game because of a sky
+        errorAt = System.currentTimeMillis();
+        lookedAt = 0;
         NOW.clear(); HOW.clear();
         System.err.println("[XLetxzX] Sky packs cannot be drawn: " + t);
         return false;

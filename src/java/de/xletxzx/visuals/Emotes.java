@@ -73,6 +73,15 @@ public final class Emotes {
         return d;
     }
 
+    /** A part that moves in some frames only goes back to 0 in the others (without this it would jump). */
+    private static void smooth(Config.EmoteDef d) {
+        for (int i = 1; i <= LEN; i++) {
+            boolean used = false;
+            for (float[] f : d.frames) used |= f[i] != KEEP;
+            if (used) for (float[] f : d.frames) if (f[i] == KEEP) f[i] = 0;
+        }
+    }
+
     static {
         // ===================================================== gestures
         def("wave", "Wave", "hand", "Gestures", 1800, false,
@@ -173,6 +182,42 @@ public final class Emotes {
             .75, p().ra(-90, 0, 20).la(-90, 0, -20), 1, p().ra(-170, 0, 0).la(0, 0, 0));
         def("wiggle", "Wiggle", "dance", "Dances", 800, true,
             0, p().arms(-20, 0, 25).h(0, 0, 12).legs(0, 0, 6), .5, p().arms(-20, 0, 25).h(0, 0, -12).legs(0, 0, -6).j(-1), 1, p().arms(-20, 0, 25).h(0, 0, 12).legs(0, 0, 6));
+
+        // 2026-12-23: more dances in the style of the pictures of the user (own animations, own names)
+        smooth(def("partyqueen", "Party queen", "sparkles", "Dances", 1200, true,
+            0, p().ra(-150, 0, 20).la(-40, 40, 0).h(-8, -15, 8).b(0, 10, 0), .25, p().ra(-165, 0, 5).la(-55, 45, 0).h(-8, 0, -4).j(-1), .5, p().ra(-40, -40, 0).la(-150, 0, -20).h(-8, 15, -8).b(0, -10, 0),
+            .75, p().ra(-55, -45, 0).la(-165, 0, -5).h(-8, 0, 4).j(-1), 1, p().ra(-150, 0, 20).la(-40, 40, 0).h(-8, -15, 8).b(0, 10, 0)));
+        smooth(def("rockstar", "Rock star", "star", "Dances", 900, true,
+            0, p().la(-75, 35, 0).ra(-40, -25, 0).h(12, 10, 0).legs(0, 0, 10), .25, p().la(-75, 35, 0).ra(-62, -25, 0).h(-12, 10, 6).legs(0, 0, 10).j(-1), .5, p().la(-75, 35, 0).ra(-40, -25, 0).h(12, 10, 0).legs(0, 0, 10),
+            .75, p().la(-80, 35, 0).ra(-170, 0, 20).h(-20, 0, 0).legs(0, 0, 14).j(-2), 1, p().la(-75, 35, 0).ra(-40, -25, 0).h(12, 10, 0).legs(0, 0, 10)));
+        smooth(def("sideslide", "Side slide", "dance", "Dances", 1600, true,
+            0, p().arms(-20, 0, 12).rl(0, 0, 22).ll(0, 0, 0).h(0, -15, 5), .2, p().arms(-60, 0, 12).legs(0, 0, 0).h(0, -5, 0).j(-1), .45, p().arms(-20, 0, 12).rl(0, 0, 0).ll(0, 0, -22).h(0, 15, -5),
+            .65, p().arms(-60, 0, 12).legs(0, 0, 0).j(-1), .82, p().arms(-120, -30, 0).legs(0, 0, 4).h(-8, 0, 0), 1, p().arms(-20, 0, 12).rl(0, 0, 22).ll(0, 0, 0).h(0, -15, 5)));
+        smooth(def("armpump", "Arm pump", "bolt", "Dances", 700, true,
+            0, p().ra(-100, -20, 0).la(-40, 20, 0).h(8, -10, 0).rl(-12, 0, 0), .25, p().ra(-150, -10, 0).la(-20, 20, 0).h(-4, 0, 0).j(-1), .5, p().ra(-40, -20, 0).la(-100, 20, 0).h(8, 10, 0).ll(-12, 0, 0),
+            .75, p().ra(-20, -20, 0).la(-150, 10, 0).h(-4, 0, 0).j(-1), 1, p().ra(-100, -20, 0).la(-40, 20, 0).h(8, -10, 0).rl(-12, 0, 0)));
+        smooth(def("bananadance", "Banana dance", "dance", "Dances", 1000, true,
+            0, p().arms(-10, 0, 40).h(0, 0, 14).b(0, 0, 8).legs(0, 0, 5), .25, p().arms(-10, 0, 25).h(0, 0, 0).j(1), .5, p().arms(-10, 0, 40).h(0, 0, -14).b(0, 0, -8).legs(0, 0, 5), .75, p().arms(-10, 0, 25).h(0, 0, 0).j(1),
+            1, p().arms(-10, 0, 40).h(0, 0, 14).b(0, 0, 8).legs(0, 0, 5)));
+        smooth(def("stayhome", "Couch shuffle", "dance", "Dances", 1400, true,
+            0, p().arms(-70, -30, 0).h(5, -30, 0).b(0, -20, 0), .25, p().arms(-55, -30, 0).h(10, 0, 0).rl(-20, 0, 0).j(-1), .5, p().arms(-70, -30, 0).h(5, 30, 0).b(0, 20, 0), .75, p().arms(-55, -30, 0).h(10, 0, 0).ll(-20, 0, 0).j(-1),
+            1, p().arms(-70, -30, 0).h(5, -30, 0).b(0, -20, 0)));
+        smooth(def("monsterstomp", "Monster stomp", "skull", "Dances", 1200, true,
+            0, p().arms(-130, 0, 35).rl(-45, 0, 8).h(-10, 0, 10), .2, p().arms(-100, 0, 25).legs(0, 0, 8).h(15, 0, 0), .5, p().arms(-130, 0, 35).ll(-45, 0, -8).h(-10, 0, -10), .7, p().arms(-100, 0, 25).legs(0, 0, 8).h(15, 0, 0),
+            1, p().arms(-130, 0, 35).rl(-45, 0, 8).h(-10, 0, 10)));
+        smooth(def("moneydance", "Money rain", "sparkles", "Dances", 900, true,
+            0, p().ra(-80, -25, 0).la(-85, 30, 0).h(5, 12, 0), .25, p().ra(-80, 15, 0).la(-85, 30, 0).h(5, 6, 4).j(-1), .5, p().ra(-80, -25, 0).la(-85, 30, 0).h(5, 12, 0), .75, p().ra(-80, 15, 0).la(-85, 30, 0).h(5, 18, -4).j(-1),
+            1, p().ra(-80, -25, 0).la(-85, 30, 0).h(5, 12, 0)));
+        smooth(def("vibe", "Vibe", "note", "Dances", 1600, true,
+            0, p().arms(-35, -20, 5).h(4, -12, 6).b(0, 6, 0), .25, p().arms(-55, -20, 5).h(12, 0, 0).j(1), .5, p().arms(-35, -20, 5).h(4, 12, -6).b(0, -6, 0), .75, p().arms(-55, -20, 5).h(12, 0, 0).j(1), 1, p().arms(-35, -20, 5).h(4, -12, 6).b(0, 6, 0)));
+        smooth(def("holdon", "Wait a second", "clock", "Dances", 1800, true,
+            0, p().ra(-90, 0, 0).la(0, 0, -12).h(0, -10, 0), .2, p().ra(-90, 25, 0).la(0, 0, -12).h(0, 15, 0), .4, p().ra(-90, -25, 0).la(0, 0, -12).h(0, -15, 0), .6, p().arms(-65, -50, 0).h(-5, 0, 8), .85, p().arms(-65, -50, 0).h(-5, 0, -8).j(-1),
+            1, p().ra(-90, 0, 0).la(0, 0, -12).h(0, -10, 0)));
+        smooth(def("spinstep", "Star steps", "comet", "Dances", 1200, true,
+            0, p().arms(-90, 0, 80).rl(-30, 0, 12).h(0, -25, 0).b(0, -15, 0), .25, p().arms(-20, 0, 20).legs(0, 0, 0).j(-2), .5, p().arms(-90, 0, 80).ll(-30, 0, -12).h(0, 25, 0).b(0, 15, 0), .75, p().arms(-20, 0, 20).legs(0, 0, 0).j(-2),
+            1, p().arms(-90, 0, 80).rl(-30, 0, 12).h(0, -25, 0).b(0, -15, 0)));
+        smooth(def("penguin", "Penguin walk", "snow", "Funny", 900, true,
+            0, p().arms(0, 0, 28).h(0, 0, 12).rl(-14, 0, 4).b(0, 0, 5), .5, p().arms(0, 0, 40).h(0, 0, -12).ll(-14, 0, -4).b(0, 0, -5), 1, p().arms(0, 0, 28).h(0, 0, 12).rl(-14, 0, 4).b(0, 0, 5)));
 
         // 2026-12-20: more in the style the user showed (own animations)
         def("sad", "Sad", "cry", "Emojis", 2600, false,
@@ -353,6 +398,9 @@ public final class Emotes {
     }
 
     static boolean hasPreview(Object state) { return !PREVIEW.isEmpty() && PREVIEW.containsKey(state); }
+
+    /** The emote page is open (for the blur behind it). */
+    public static boolean menuOpen(Object screen) { return screen instanceof EmoteScreen; }
 
     public static boolean any() { return playing != null || !PREVIEW.isEmpty() || remoteDef != null; }
 

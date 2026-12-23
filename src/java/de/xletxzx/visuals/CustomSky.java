@@ -36,6 +36,9 @@ public final class CustomSky {
         return level != null && level.dimension() != Level.NETHER && level.dimension() != Level.END;
     }
 
+    /** Our sky can really be drawn: only then the skies of another mod pause (while it loads they stay). */
+    public static boolean covers() { return first() && shown >= 0; }
+
     // ---------------------------------------------------------------- the pictures of the chosen sky
     static final Identifier DAY = id("sky/day"), NIGHT = id("sky/night");
     /** The sky whose pictures are on the graphics card, -1 = none yet. */

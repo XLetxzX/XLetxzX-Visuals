@@ -782,19 +782,14 @@ final class Previews {
         double ang = t * Math.PI * 2;   // sun goes down, moon comes up
         int ox = sx + sw / 2, oy = sy + sh * 2 / 3, rad = sw / 2 - 16;
         int sunX = ox - (int) (Math.cos(ang) * rad), sunY = oy - (int) (Math.sin(-ang + Math.PI) * sh * 0.55);
-        Ui.fill(sunX - 5, sunY - 5, 10, 10, 0xFFFFF3B0);
-        Ui.fill(ox + (int) (Math.cos(ang) * rad) - 4, oy - (int) (Math.sin(ang) * sh * 0.55) - 4, 8, 8, 0xFFDDE3F0);
+        if (sunY < oy) Ui.fill(sunX - 5, sunY - 5, 10, 10, 0xFFFFF3B0);   // under the land they would stick out of the picture
+        if (oy - (int) (Math.sin(ang) * sh * 0.55) < oy) Ui.fill(ox + (int) (Math.cos(ang) * rad) - 4, oy - (int) (Math.sin(ang) * sh * 0.55) - 4, 8, 8, 0xFFDDE3F0);
         int g = sy + sh * 2 / 3;
         for (int i = 0; i < sw; i += 4) Ui.fill(sx + i, g - (int) (Math.sin(i * 0.05) * 3) - 2, 4, 3, Ui.mix(0xFF5E9E3A, 0xFF1E3418, night));
         Ui.fill(sx, g, sw, sh - (g - sy), Ui.mix(0xFF5E9E3A, 0xFF1E3418, night));
         // the sky pack that is on, or what is missing
-        String on = null;
-        try {
-            java.util.Collection<String> sel = Minecraft.getInstance().getResourcePackRepository().getSelectedIds();
-            for (PackManager.Pack p : Skys.found) if (sel.contains(p.id())) { on = p.name; break; }
-        } catch (Throwable ignored) {}
-        if (!SkyPacks.otherMod() && !Config.get().skyPacks) tag("Sky packs are off", sx + 4, sy + 3, 0xFFFF8A8A);
-        else tag(on != null ? Ui.fit(on, sw - 20) : Skys.found.isEmpty() ? "No sky packs found" : Skys.found.size() + " sky packs - none on", sx + 4, sy + 3, on != null ? 0xFF3DDC84 : 0xFFAAAAAA);
+        SkyNow.Info on = SkyNow.get();
+        tag(Ui.fit(on.name(), sw - 20), sx + 4, sy + 3, on.kind() != SkyNow.NORMAL ? 0xFF3DDC84 : 0xFFAAAAAA);
     }
 
     private static void dura(int x, int y, int w) {

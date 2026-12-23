@@ -223,7 +223,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "new1", CSKY, "new1", SWINGSP, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        COS, "more1", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -262,6 +262,7 @@ final class ExtrasPanel {
             try { return Config.get().chatKeys.list.get(Integer.parseInt(ctxId.substring(3))).text; } catch (Exception e) { return ""; }
         }
         if (ctxId.startsWith("sc")) { String s = scGet(ctxId); if (s != null) return s; }
+        if (ctxId.equals("cosq")) return cosQ;
         if (ctxId.equals("wpnew")) return wpNew;
         if (ctxId.startsWith("wpk")) {
             try { Waypoints.Wp p = Waypoints.cfg().list.get(Integer.parseInt(ctxId.substring(3))); return p.x + " " + p.y + " " + p.z; } catch (Exception e) { return ""; }
@@ -279,6 +280,7 @@ final class ExtrasPanel {
             try { Config.get().chatKeys.list.get(Integer.parseInt(ctxId.substring(3))).text = t == null ? "" : t; } catch (Exception ignored) {}
         }
         else if (ctxId.startsWith("scn") || ctxId.startsWith("scr") || ctxId.startsWith("scs")) scSet(ctxId, t == null ? "" : t);
+        else if (ctxId.equals("cosq")) cosQ = t == null ? "" : t;
         else if (ctxId.equals("wpnew")) wpNew = t == null ? "" : t;
         else if (ctxId.startsWith("wpk")) {   // own coordinates of a waypoint: used as soon as X Y Z are complete
             try {
@@ -1603,21 +1605,20 @@ private int featuresOn() {
         if (Ui.button(Skys.scanning ? "Searching ..." : "Search again", x, y, hw, 16, false) && !Skys.scanning) Skys.rescan();
         if (Ui.button("Open resourcepacks folder", x + hw + 4, y, w - hw - 4, 16, false)) OpenUtil.open(PackManager.dir());
         y += 24;
+        SkyNow.Info now = SkyNow.get();   // the sky that is really there, also Custom Sky and the pack of a server
+        boolean special = now.kind() != SkyNow.NORMAL;
+        int nh = now.note().isEmpty() ? 22 : 34;
+        Ui.rrect(x, y, w, nh, 4, special ? Ui.alpha(Ui.accent(), 70) : 0x14FFFFFF);
+        Ui.text("Current sky: ", x + 8, y + 7, Ui.muted());
+        Ui.text(Ui.fit(now.name(), w - 90), x + 8 + Ui.w("Current sky: "), y + 7, special ? 0xFFFFFFFF : Ui.text());
+        if (nh > 22) Ui.text(Ui.fit(now.note(), w - 16), x + 8, y + 20, Ui.muted());
+        y += nh + 6;
         List<PackManager.Pack> list = Skys.found;
         if (list.isEmpty()) {
             Ui.text(Skys.scanning || !Skys.scanned ? "Searching your packs for skys ..." : "No sky packs found. Put sky packs (OptiFine sky format) in your resourcepacks folder.", x, y, Ui.muted());
             return y + 30;
         }
         Set<String> on = PackManager.selected();
-        {   // the sky you have right now (the highest sky pack that is switched on wins)
-            String cur = null;
-            for (String id : new ArrayList<>(Minecraft.getInstance().getResourcePackRepository().getSelectedIds()))
-                for (PackManager.Pack p : list) if (p.id().equals(id)) cur = p.name;
-            Ui.rrect(x, y, w, 22, 4, cur != null ? Ui.alpha(Ui.accent(), 70) : 0x14FFFFFF);
-            Ui.text("Current sky: ", x + 8, y + 7, Ui.muted());
-            Ui.text(Ui.fit(cur != null ? cur : "Normal Minecraft sky", w - 90), x + 8 + Ui.w("Current sky: "), y + 7, cur != null ? 0xFFFFFFFF : Ui.text());
-            y += 28;
-        }
         for (PackManager.Pack p : list) {
             boolean active = on.contains(p.id());
             Ui.rrect(x, y, w, 30, 4, active ? Ui.alpha(Ui.accent(), 60) : 0x14FFFFFF);
@@ -2719,6 +2720,108 @@ private int featuresOn() {
         } catch (Throwable ignored) {}
     }
 
+    // ---------------------------------------------------------------- cards: your own figure wears the thing
+    private static String cosQ = "", cosFilter = "all";
+    private static boolean cosGear;
+    private static final java.util.Map<String, int[]> CAPE_PX = new java.util.HashMap<>();
+
+    /** One card of the list. */
+    private record Card(String slot, String key, String name, Cosmetics3D.Shape shape) {
+        String fav() { return (slot.startsWith("shoulder") ? "shoulder" : slot) + "|" + key; }
+        boolean fresh() { return shape != null && CosmeticsMore.NEW.contains(shape.key); }
+    }
+
+    /** Search field on the left, filters on the right. */
+    private int cosBar(int x, int y, int w) {
+        String[][] f = {{"all", "All"}, {"new", "New"}, {"fav", "Favourites"}, {"own", "My models"}};
+        int fw = 0; for (String[] q : f) fw += Ui.w(q[1]) + 14;
+        int sw = Math.max(90, Math.min(200, w - fw - 10));
+        ctx("cosq", "Search...", x, y, sw);
+        boolean two = sw + fw + 10 > w;   // narrow window: the filters go under the search field
+        int fx = two ? x : x + w - fw, fy = two ? y + 22 : y;
+        for (String[] q : f) {
+            int bw = Ui.w(q[1]) + 14; boolean on = q[0].equals(cosFilter), hv = Ui.hover(fx, fy, bw, 16);
+            Ui.text(q[1], fx + 7, fy + 4, on ? 0xFFFFFFFF : hv ? 0xFFDDDDEE : Ui.muted());
+            if (on) Ui.fill(fx + 5, fy + 15, bw - 10, 2, 0xFF3DDC84);
+            if (hv && Ui.pressed) { Ui.pressed = false; cosFilter = q[0]; }
+            fx += bw;
+        }
+        return y + (two ? 46 : 26);
+    }
+
+    private static boolean cosMatch(Card k) {
+        String q = cosQ.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!q.isEmpty() && !k.name.toLowerCase(java.util.Locale.ROOT).contains(q)) return false;
+        switch (cosFilter) {
+            case "new": return k.fresh();
+            case "fav": return Config.get().cos.fav.contains(k.fav());
+            case "own": return k.key.startsWith("model:") || k.key.startsWith("file:");
+            default: return true;
+        }
+    }
+
+    /** The big cards: 4 in a row, first "Nothing", your figure with the thing on, the name below. */
+    private int cosCards(List<Card> all, String noneSlot, int x, int y, int w) {
+        Config.Cosmetics c = Config.get().cos;
+        int cols = Math.max(2, Math.min(6, (w + 8) / 96)), gap = 8, cw = (w - gap * (cols - 1)) / cols, ch = cw + 16, col = 0, row = 0;
+        List<Card> l = new ArrayList<>();
+        if (cosQ.trim().isEmpty()) l.add(new Card(noneSlot, "", "Nothing", null));
+        for (Card k : all) if (cosMatch(k)) l.add(k);
+        for (Card k : l) {
+            int bx = x + col * (cw + gap), by = y + row * (ch + gap);
+            if (++col >= cols) { col = 0; row++; }
+            if (by + ch < viewTop || by > viewBot) continue;
+            boolean cape = k.slot.equals("cape");
+            String cur = cape ? (c.cape == null ? "" : c.cape) : c.slot.getOrDefault(k.slot, "");
+            boolean on = k.key.equals(cur), hv = Ui.hover(bx, by, cw, ch) && Ui.hover(bx, viewTop, cw, viewBot - viewTop);
+            Ui.rrect(bx, by, cw, ch, 6, hv ? 0xFF22252F : 0xFF1A1C24);
+            if (k.fresh() || on) Ui.grad(bx + 2, by + ch / 3, cw - 4, ch - ch / 3 - 16, 0x0032D27A, on ? 0x5032D27A : 0x2432D27A);
+            if (k.shape == null) {   // "Nothing": a crossed circle
+                int r = cw / 7, mx = bx + cw / 2, my = by + cw / 2;
+                for (int a = 0; a < 360; a += 4) { double q = Math.toRadians(a); Ui.fill((int) Math.round(mx + Math.cos(q) * r) - 1, (int) Math.round(my + Math.sin(q) * r) - 1, 2, 2, 0xFF8A8FA2); }
+                for (int a = -r + 2; a <= r - 2; a++) Ui.fill(mx + (int) (a * 0.7f) - 1, my + (int) (a * 0.7f) - 1, 2, 2, 0xFF8A8FA2);
+            } else {
+                String look = !cape && on ? c.slotPic.getOrDefault(k.slot, "") : "";
+                net.minecraft.resources.Identifier id = CosmeticIcons.card(k.slot, k.shape, look, hv);
+                if (id != null) try {
+                    int t = CosmeticIcons.CARD;
+                    Ui.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, id, bx + 2, by + 2, 0f, 0f, cw - 4, cw - 4, t, t, t, t);
+                } catch (Throwable ignored) {}
+            }
+            Ui.fill(bx + 1, by + ch - 16, cw - 2, 15, 0x30FFFFFF);
+            Ui.textC(Ui.fit(k.name, cw - 8), bx + cw / 2, by + ch - 12, on ? 0xFF3DDC84 : 0xFFFFFFFF);
+            Ui.border(bx, by, cw, ch, on ? 0xFF3DDC84 : hv ? 0x88FFFFFF : 0x22FFFFFF);
+            // small icons at the top: star = favourite, sliders = size, height and look
+            if (k.shape != null) {
+                boolean fav = c.fav.contains(k.fav()), sh = hv && Ui.hover(bx + 2, by + 2, 14, 14);
+                if (fav || hv) Ui.text("★", bx + 5, by + 5, fav ? 0xFFFFD23D : sh ? 0xFFFFFFFF : 0x77FFFFFF);
+                if (sh && Ui.pressed) { Ui.pressed = false; if (!c.fav.remove(k.fav())) c.fav.add(k.fav()); Config.save(); continue; }
+                if (on && !cape) {
+                    int gx = bx + cw - 17, gy = by + 4; boolean gh = hv && Ui.hover(gx - 2, gy - 2, 16, 15);
+                    int gc = cosGear ? 0xFF3DDC84 : gh ? 0xFFFFFFFF : 0xFFB0B4C4;
+                    for (int i = 0; i < 3; i++) { Ui.fill(gx, gy + 1 + i * 4, 12, 1, gc); Ui.fill(gx + (i == 1 ? 7 : 2), gy + i * 4, 3, 3, gc); }
+                    if (gh && Ui.pressed) { Ui.pressed = false; cosGear = !cosGear; continue; }
+                }
+            }
+            if (hv && Ui.pressed) {
+                Ui.pressed = false;
+                if (cape) c.cape = k.key; else if (k.key.isEmpty()) c.slot.remove(k.slot); else c.slot.put(k.slot, k.key);
+                Config.save();
+            }
+        }
+        y += (row + (col > 0 ? 1 : 0)) * (ch + gap);
+        if (l.size() <= 1 && !(cosFilter.equals("all") && cosQ.isEmpty())) {
+            Ui.text(Ui.fit(cosFilter.equals("fav") ? "No favourites here yet - click the star on a card." : cosFilter.equals("own") ? "Put your pictures and models into \"My Files\"." : "Nothing found.", w), x, y + 2, Ui.muted()); y += 16;
+        }
+        return y + 6;
+    }
+
+    private static Cosmetics3D.Shape capeShape(String key, int[] thumb) {
+        int[] px = key.startsWith("file:") ? Cosmetics.picPixels(key.substring(5)) : null;
+        if (px == null) px = CAPE_PX.computeIfAbsent(key, k -> { int[] a = new int[162]; a[0] = 10; a[1] = 16; System.arraycopy(thumb, 0, a, 2, 160); return a; });
+        return CosmeticIcons.cape(key, px);
+    }
+
     /** The small name box next to the mouse (drawn last, on top). */
     private static void cosTooltip() {
         if (cosTip == null) return;
@@ -2807,26 +2910,11 @@ private int featuresOn() {
         int row = 0, col = 0;
 
         if (cosCat.equals("capes")) {
-            if (Ui.button("No cape", x, y, 80, 16, c.cape == null || c.cape.isEmpty())) { c.cape = ""; Config.save(); }
-            String[] hn = {null};
-            int cols = Math.max(1, (w + 6) / 38);
-            int gy = y + 24;
-            for (Cosmetics.Cape cp : Cosmetics.CAPES) {
-                String key = "gen:" + cp.key;
-                if (capeTile(cp.thumb(), null, cp.name, key.equals(c.cape), x + 2 + col * 38, gy + row * 50, hn)) { c.cape = key; Config.save(); }
-                if (++col >= cols) { col = 0; row++; }
-            }
-            for (Cosmetics.Pic p : Cosmetics.pics()) {   // your pictures as capes, right after the built-in ones
-                String key = "file:" + p.file;
-                if (capeTile(p.thumb, p.file, p.file, key.equals(c.cape), x + 2 + col * 38, gy + row * 50, hn)) { c.cape = key; Config.save(); }
-                if (++col >= cols) { col = 0; row++; }
-            }
-            y = gy + (row + (col > 0 ? 1 : 0)) * 50;
-            String selName = "none";
-            if (c.cape != null && c.cape.startsWith("gen:")) { Cosmetics.Cape cp = Cosmetics.cape(c.cape.substring(4)); if (cp != null) selName = cp.name; }
-            else if (c.cape != null && c.cape.startsWith("file:")) selName = c.cape.substring(5);
-            Ui.text(Ui.fit(hn[0] != null ? hn[0] : "Selected: " + selName, w - 90), x + 90, gy - 20, hn[0] != null ? 0xFFFFFFFF : Ui.accent());
-            y += 6;
+            y = cosBar(x, y, w);
+            List<Card> cl = new ArrayList<>();
+            for (Cosmetics.Cape cp : Cosmetics.CAPES) cl.add(new Card("cape", "gen:" + cp.key, cp.name, capeShape("gen:" + cp.key, cp.thumb())));
+            for (Cosmetics.Pic p : Cosmetics.pics()) cl.add(new Card("cape", "file:" + p.file, p.file, capeShape("file:" + p.file, p.thumb)));   // your pictures as capes, right after the built-in ones
+            y = cosCards(cl, "cape", x, y, w);
             Ui.text(Ui.fit("Your own pictures are here too - put them into \"My Files\".", w), x, y, Ui.muted()); y += 14;
         } else if (cosCat.equals("files")) {
             Ui.text(Ui.fit("Put pictures (PNG / JPG) into the folder \"XLetxzX Cosmetics\" - the mod makes a cape, hat, wings ... out of them.", w), x, y, Ui.muted()); y += 12;
@@ -2960,32 +3048,13 @@ private int featuresOn() {
             }
             if (cosCat.equals("shoulder")) {
                 c.shoulderMove = togD("Alive", "They breathe, look around, blink, wag and hop when you walk.", x, y, w, c.shoulderMove); y += 30;
+                c.shoulderGlow = togD("Glow", "A soft light around them. It costs no FPS.", x, y, w, c.shoulderGlow); y += 30;
             }
             String cur = c.slot.getOrDefault(slot, "");
-            int ts = 48, tg = 6, tcols = Math.max(1, (w + tg) / (ts + tg));
-            String lookPic = c.slotPic.getOrDefault(slot, "");
-            List<Object[]> opts = new ArrayList<>();
-            opts.add(new Object[]{"", "None", null});
-            for (Cosmetics3D.Shape s : Cosmetics3D.BUILTIN) if (s.slot.equals(Cosmetics3D.kind(slot))) opts.add(new Object[]{"gen:" + s.key, s.name, s});
-            for (Cosmetics3D.Shape m : Cosmetics3D.models()) if (m.error == null) opts.add(new Object[]{"model:" + m.key, m.name + " (3D model)", m});
-            for (Object[] o : opts) {
-                int bx = x + col * (ts + tg), by = y + row * (ts + tg);
-                String key = (String) o[0];
-                boolean on = key.equals(cur);
-                boolean hv = Ui.hover(bx, by, ts, ts) && Ui.hover(bx, viewTop, ts, viewBot - viewTop);
-                if (cosTile(bx, by, ts, on, (String) o[1])) {
-                    if (key.isEmpty()) c.slot.remove(slot); else c.slot.put(slot, key);
-                    Config.save();
-                }
-                if (by + ts >= viewTop && by <= viewBot) {
-                    if (o[2] == null) Ui.textC("✕", bx + ts / 2, by + ts / 2 - 4, 0xFFFF6A6A);
-                    else cosIcon((Cosmetics3D.Shape) o[2], on ? lookPic : "", hv, bx + 4, by + 4, ts - 8);
-                }
-                if (++col >= tcols) { col = 0; row++; }
-            }
-            y += (row + (col > 0 ? 1 : 0)) * (ts + tg) + 6;
-
-            if (!cur.isEmpty()) {
+            y = cosBar(x, y, w);
+            if (!cur.isEmpty() && !cosGear) { Ui.text(Ui.fit("Size, height and look: click the small sliders on the chosen card.", w), x, y - 2, Ui.muted()); y += 12; }
+            if (!cur.isEmpty() && cosGear) {   // sliders on the chosen card
+                y = section("Size, height and look", x, y, w);
                 // the look: own colours or one of your pictures
                 Ui.text("Look:", x, y + 8, Ui.text());
                 String pic = c.slotPic.getOrDefault(slot, "");
@@ -3014,6 +3083,14 @@ private int featuresOn() {
                 if (Ui.button("Reset size / height / turn", x, y, 170, 16, false)) { c.slotScale.remove(slot); c.slotY.remove(slot); c.slotTurn.remove(slot); Config.save(); }
                 y += 22;
             }
+            List<Card> cl = new ArrayList<>();
+            boolean every = !cosQ.trim().isEmpty();   // searching looks through all places
+            for (Cosmetics3D.Shape s : Cosmetics3D.BUILTIN) {
+                if (!every && !s.slot.equals(Cosmetics3D.kind(slot))) continue;
+                cl.add(new Card(s.slot.equals("shoulder") ? cosShoulder : s.slot, "gen:" + s.key, s.name, s));
+            }
+            for (Cosmetics3D.Shape m : Cosmetics3D.models()) if (m.error == null) cl.add(new Card(slot, "model:" + m.key, m.name + " (3D model)", m));
+            y = cosCards(cl, slot, x, y, w);
         }
         cosTooltip();
         return y + 24;

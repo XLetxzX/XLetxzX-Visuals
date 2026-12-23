@@ -440,7 +440,12 @@ public class Config {
         public boolean bodyAuraRainbow = false;
         /** Shoulder buddies move (breathe, look around, hop when you walk). */
         public boolean shoulderMove = true;
+        /** Soft light around the shoulder buddies. */
+        public boolean shoulderGlow = true;
+        /** Favourites (star on the card): "<place>|<key>". */
+        public java.util.Set<String> fav = new java.util.LinkedHashSet<>();
         void fix() {
+            if (fav == null) fav = new java.util.LinkedHashSet<>();
             if (bodyAura == null) bodyAura = "";
             if (pets == null) pets = new ArrayList<>();
             if (slot == null) slot = new java.util.HashMap<>(); else slot = new java.util.HashMap<>(slot);

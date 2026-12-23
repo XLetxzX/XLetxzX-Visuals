@@ -56,7 +56,8 @@ public final class Cosmetics3D {
 
     // ================================================================ geometry
     static final int A_NONE = 0, A_FLAP_L = 1, A_FLAP_R = 2, A_SPIN = 3, A_BOB = 4, A_WAG = 5, A_FLICKER = 6, A_SPIN_REV = 7, A_FALL = 8, A_SPIN_FAST = 9, A_RISE = 10,
-        A_TAIL = 11, A_EAR_L = 12, A_EAR_R = 13, A_BLINK = 14, A_WING_L = 15, A_WING_R = 16, A_FLOAT = 17, A_PULSE = 18;
+        A_TAIL = 11, A_EAR_L = 12, A_EAR_R = 13, A_BLINK = 14, A_WING_L = 15, A_WING_R = 16, A_FLOAT = 17, A_PULSE = 18,
+        A_BEAT_L = 19, A_BEAT_R = 20, A_FLUT_L = 21, A_FLUT_R = 22, A_ARM_L = 23, A_ARM_R = 24, A_SWING = 25, A_SNAKE = 26, A_HAND_L = 27, A_HAND_R = 28, A_NODDY = 29, A_SWAY = 30, A_BEAT2_L = 31, A_BEAT2_R = 32, A_LEG_L = 33, A_LEG_R = 34;
 
     static final class Box {
         float x0, y0, z0, x1, y1, z1;
@@ -67,10 +68,13 @@ public final class Cosmetics3D {
         float[][] uv;                    // per face north,south,west,east,up,down: u0,v0,u1,v1 (0..1); null = whole picture
         boolean glow;                    // always fully bright (neon lines, flames, eyes)
         boolean head;                    // part of an animal's head: turns with it (looks around)
+        int hide;                        // faces that are never seen (bit = face number), saves work
+        float s0, s1;                    // the x0 / x1 edge sits this much further back (bent wings without steps)
+        float[] pu;                      // place in the whole picture (own picture on pixel wings): u at x0, v at y0, u at x1, v at y1
         Box copy() {
             Box b = new Box();
             b.x0 = x0; b.y0 = y0; b.z0 = z0; b.x1 = x1; b.y1 = y1; b.z1 = z1; b.col = col;
-            b.px = px; b.py = py; b.pz = pz; b.rx = rx; b.ry = ry; b.rz = rz; b.anim = anim; b.tex = tex; b.uv = uv; b.glow = glow; b.head = head;
+            b.px = px; b.py = py; b.pz = pz; b.rx = rx; b.ry = ry; b.rz = rz; b.anim = anim; b.tex = tex; b.uv = uv; b.glow = glow; b.head = head; b.hide = hide; b.pu = pu; b.s0 = s0; b.s1 = s1;
             return b;
         }
     }
@@ -83,7 +87,12 @@ public final class Cosmetics3D {
         final List<int[]> texPix = new ArrayList<>();   // the pixels of those textures (for the menu pictures), null = white
         boolean imported;
         float hx, hy, hz;   // neck point the head turns around (animals)
+        boolean glass;      // has see-through parts
         boolean floaty;     // shoulder animal that floats above the shoulder (ghost, drone)
+        int wing, fx;       // how it moves and shines, see CosmeticsAnim (0 = not)
+        boolean sway;       // swings a little on the back (swords)
+        boolean mini;       // little figure: boxes with tex = 1 wear your own skin
+        int halo;           // colour of the soft light around it (0 = none)
         float minX, minY, minZ, maxX, maxY, maxZ;
         String error;
         Shape(String key, String name, String slot) { this.key = key; this.name = name; this.slot = slot; }
@@ -98,7 +107,7 @@ public final class Cosmetics3D {
     }
 
     /** Small helper to write the built-in shapes. */
-    private static final class D {
+    static final class D {
         final Shape s;
         int mark;
         boolean inHead, glowing;
@@ -115,6 +124,10 @@ public final class Cosmetics3D {
         D head(float px, float py, float pz) { inHead = true; s.hx = px; s.hy = py; s.hz = pz; return this; }
         D headEnd() { inHead = false; return this; }
         D floaty() { s.floaty = true; return this; }
+        D halo(int col) { s.halo = col; return this; }
+        Box last() { return s.boxes.get(s.boxes.size() - 1); }
+        /** The group is only the last n boxes. */
+        D g0(int n) { mark = s.boxes.size() - n; return this; }
         /** Everything added until glowEnd() is always fully bright. */
         D glow() { glowing = true; return this; }
         D glowEnd() { glowing = false; return this; }
@@ -156,9 +169,17 @@ public final class Cosmetics3D {
                 Box b = s.boxes.get(i).copy();
                 float x0 = -b.x1, x1 = -b.x0; b.x0 = x0; b.x1 = x1;
                 b.px = -b.px; b.ry = -b.ry; b.rz = -b.rz;
+                float s0 = b.s0; b.s0 = b.s1; b.s1 = s0;
+                b.hide = (b.hide & 0x33) | ((b.hide & 4) << 1) | ((b.hide & 8) >> 1);
+                if (b.pu != null) b.pu = new float[]{b.pu[2], b.pu[1], b.pu[0], b.pu[3]};
                 if (b.anim == A_FLAP_L) b.anim = A_FLAP_R; else if (b.anim == A_FLAP_R) b.anim = A_FLAP_L;
                 else if (b.anim == A_EAR_L) b.anim = A_EAR_R; else if (b.anim == A_EAR_R) b.anim = A_EAR_L;
                 else if (b.anim == A_WING_L) b.anim = A_WING_R; else if (b.anim == A_WING_R) b.anim = A_WING_L;
+                else switch (b.anim) {   // the newer left / right pairs
+                    case A_BEAT_L: case A_FLUT_L: case A_ARM_L: case A_HAND_L: case A_BEAT2_L: case A_LEG_L: b.anim++; break;
+                    case A_BEAT_R: case A_FLUT_R: case A_ARM_R: case A_HAND_R: case A_BEAT2_R: case A_LEG_R: b.anim--; break;
+                    default: break;
+                }
                 s.boxes.add(b);
             }
             return this;
@@ -754,10 +775,10 @@ public final class Cosmetics3D {
     }
 
     // ================================================================ BANDANAS (around the forehead, knot at the back)
-    private static final float BR = 4.45f;
+    static final float BR = 4.45f;
 
     /** A small flat piece on the outside of the bandana. side 0 front, 1 back, 2 left, 3 right; a0..a1 along the side. */
-    private static void patch(D d, int side, float a0, float a1, float yA, float yB, int col) {
+    static void patch(D d, int side, float a0, float a1, float yA, float yB, int col) {
         float p0 = BR + 0.02f, p1 = BR + 0.1f;
         switch (side) {
             case 0: d.b(a0, yA, -p1, a1, yB, -p0, col); break;
@@ -993,6 +1014,11 @@ public final class Cosmetics3D {
     /** Two black eyes on the front of a shoulder animal (y = eye height, z = front face). */
     private static D eyes(D d, float y, float z) {
         return d.g().b(-1.1f, y - 0.5f, z - 0.05f, -0.4f, y + 0.3f, z + 0.05f, 0x111111).mirror();
+    }
+
+    static {
+        CosmeticsMore.addAll();
+        try { CosmeticsAnim.setup(BUILTIN); } catch (Throwable t) { System.err.println("[XLetxzX] cosmetics animation: " + t); }
     }
 
     static Shape builtin(String key) { for (Shape s : BUILTIN) if (s.key.equals(key)) return s; return null; }
@@ -1242,10 +1268,20 @@ public final class Cosmetics3D {
     /** Puts the pose into place for this slot (after the head / body part transform). */
     static void place(PoseStack ps, String slot, Shape s) {
         Config.Cosmetics c = Config.get().cos;
-        float[] a = anchor(slot);
+        float[] a = anchor(slot), ft = fit(slot, s);
         float scale = c.slotScale.getOrDefault(slot, 100) / 100f;
         float up = c.slotY.getOrDefault(slot, 0);
         int turn = c.slotTurn.getOrDefault(slot, 0);
+        float k = ft[3] * scale;
+        ps.translate(a[0] / 16f, (a[1] - up) / 16f, a[2] / 16f);
+        if (turn != 0) ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(turn));
+        ps.scale(k, k, k);
+        ps.translate(-ft[0] / 16f, -ft[1] / 16f, -ft[2] / 16f);
+    }
+
+    /** The point of the shape that sits on the anchor of the place, and the size that fits there: {x, y, z, scale}. */
+    static float[] fit(String slot, Shape s) {
+        float[] a = anchor(slot);
         float rx, ry, rz, fit = 1;
         if (s.imported) {
             float w = Math.max(0.1f, Math.max(s.maxX - s.minX, s.maxZ - s.minZ));
@@ -1263,14 +1299,8 @@ public final class Cosmetics3D {
             // shoulder animals and "above head" things are built around their own (0,0,0): move that point to the place
             rx = 0; ry = 0; rz = 0;
         } else { rx = a[0]; ry = a[1]; rz = a[2]; }
-        float k = fit * scale;
-        ps.translate(a[0] / 16f, (a[1] - up) / 16f, a[2] / 16f);
-        if (turn != 0) ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(turn));
-        ps.scale(k, k, k);
-        ps.translate(-rx / 16f, -ry / 16f, -rz / 16f);
+        return new float[]{rx, ry, rz, fit};
     }
-
-    private static final float[][] FACE_N = {{0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}};
 
     /** Draws all boxes of the shape that use texture index tex. pic = whole-picture look for every face. */
     static void draw(PoseStack.Pose pose, VertexConsumer vc, Shape s, int texIdx, boolean pic, int light) { draw(pose, vc, s, texIdx, pic, light, 0, 0); }
@@ -1282,18 +1312,32 @@ public final class Cosmetics3D {
     static void draw(PoseStack.Pose pose, VertexConsumer vc, Shape s, int texIdx, boolean pic, int light, int tint, float phase) {
         float t = (System.currentTimeMillis() % 1_000_000L) / 1000f + phase;
         boolean anim = Config.get().cos.animate;
-        float[] p = new float[3], n = new float[3];
+        if (anim) CosmeticsAnim.tick();
+        boolean wing = anim && s.wing != 0;
+        int fx = anim && !pic && !s.imported && tint == 0 ? s.fx : 0;
+        float sway = anim && s.sway ? CosmeticsAnim.sway() : 0;
+        int[] tone = Tone.of(ExtrasPanel.COS);
         // the head of an animal looks around slowly and nods a little
         float look = anim ? (float) (Math.sin(t * 0.55) * 24 + Math.sin(t * 1.9) * 5) : 0;
         float nod = anim ? (float) (Math.sin(t * 0.8 + 1) * 6) : 0;
         float twitch = anim ? (float) Math.pow(Math.max(0, Math.sin(t * 1.3)), 14) : 0;
         boolean blink = anim && (t % 3.7f) < 0.14f;
         int bi = 0;
+        // each corner is worked out once and used by three faces - no new arrays per box, that saves FPS
+        var pm = pose.pose(); var nm = pose.normal();
+        float p00 = pm.m00(), p01 = pm.m01(), p02 = pm.m02(), p10 = pm.m10(), p11 = pm.m11(), p12 = pm.m12(), p20 = pm.m20(), p21 = pm.m21(), p22 = pm.m22(), p30 = pm.m30(), p31 = pm.m31(), p32 = pm.m32();
+        float n00 = nm.m00(), n01 = nm.m01(), n02 = nm.m02(), n10 = nm.m10(), n11 = nm.m11(), n12 = nm.m12(), n20 = nm.m20(), n21 = nm.m21(), n22 = nm.m22();
+        float[] v = new float[24], ax = new float[9], mm = new float[9], ma = new float[9], mb = new float[9];
+        float[] m = null, hm = nod == 0 && look == 0 ? null : matrix(nod, look, 0), lastM = null;
+        float mrx = 0, mry = 0, mrz = 0, ea = Float.NaN, eb = Float.NaN;
+        int side = 0;
+        boolean axes = false, lastHead = false;   // axes = the three face directions in ax are up to date
         for (Box b : s.boxes) {
             bi++;
-            if (!pic && s.imported && b.tex != texIdx) continue;
-            float rx = b.rx, ry = b.ry, rz = b.rz, dy = 0, sy = 1, pulse = 1;
-            if (anim) {
+            if (!pic && (s.imported || s.mini) && b.tex != texIdx) continue;
+            float rx = b.rx, ry = b.ry, rz = b.rz + sway, dx = 0, dy = 0, sy = 1, pulse = 1;
+            boolean flap = wing && (b.anim == A_FLAP_L || b.anim == A_FLAP_R);
+            if (anim && !flap) {
                 switch (b.anim) {
                     case A_TAIL: ry += (float) Math.sin(t * 3.2) * 22; break;
                     case A_EAR_L: rz += twitch * 22; break;
@@ -1308,6 +1352,24 @@ public final class Cosmetics3D {
                     case A_SPIN: ry += (t * 90) % 360; break;
                     case A_BOB: dy = (float) Math.sin(t * 2) * 0.5f; break;
                     case A_WAG: ry += (float) Math.sin(t * 2.5) * 15; break;
+                    case A_BEAT_L: rz += (float) Math.sin(t * 5.2) * 30 - 8; break;
+                    case A_BEAT_R: rz -= (float) Math.sin(t * 5.2) * 30 - 8; break;
+                    case A_BEAT2_L: rz += (float) Math.sin(t * 8) * 38; break;
+                    case A_BEAT2_R: rz -= (float) Math.sin(t * 8) * 38; break;
+                    case A_FLUT_L: rz += (float) Math.sin(t * 34) * 26; break;
+                    case A_FLUT_R: rz -= (float) Math.sin(t * 34) * 26; break;
+                    case A_ARM_L: rx += (float) Math.sin(t * 2.4) * 16; break;
+                    case A_ARM_R: rx -= (float) Math.sin(t * 2.4) * 16; break;
+                    case A_LEG_L: rx += (float) Math.sin(t * 9) * 34 * CosmeticsAnim.move(); break;
+                    case A_LEG_R: rx -= (float) Math.sin(t * 9) * 34 * CosmeticsAnim.move(); break;
+                    case A_HAND_L: case A_HAND_R: {   // waves at you now and then
+                        float w = (float) Math.max(0, Math.min(1, Math.sin(t * 0.9) * 3 - 0.6)), s1 = b.anim == A_HAND_L ? -1 : 1;
+                        rz += s1 * w * (138 + (float) Math.sin(t * 11) * 16); rx += (1 - w) * (float) Math.sin(t * 2.4) * 14; break;
+                    }
+                    case A_SWING: rz += (float) Math.sin(t * 2.4) * 17; rx += (float) Math.sin(t * 1.7) * 5; break;
+                    case A_SWAY: rz += (float) Math.sin(t * 1.9) * 5; break;
+                    case A_NODDY: rx += (float) Math.sin(t * 2.2) * 7; break;
+                    case A_SNAKE: dx = (float) Math.sin(t * 2.6 - b.z0 * 0.5) * 0.9f; dy = (float) Math.cos(t * 2.6 - b.z0 * 0.5) * 0.7f; break;
                     case A_FLICKER: sy = 0.7f + 0.3f * (float) Math.abs(Math.sin(t * 17 + b.x0 * 3)); break;
                     case A_SPIN_REV: ry -= (t * 60) % 360; break;
                     case A_SPIN_FAST: ry += (t * 200) % 360; break;
@@ -1321,40 +1383,90 @@ public final class Cosmetics3D {
                 int rgb = tint == 1 ? Ui.hsv((t * 0.15f + bi * 0.013f) % 1f, 0.8f, 1f) : tint;
                 int mx = Math.max((b.col >> 16) & 255, Math.max((b.col >> 8) & 255, b.col & 255));
                 col = (b.col & 0xFF000000) | (Ui.mix(0xFF000000, rgb | 0xFF000000, 0.45f + 0.55f * mx / 255f) & 0xFFFFFF);
-            }
+            } else if (fx != 0) col = CosmeticsAnim.light(fx, col, b);
+            if (tone != null) col = Tone.c(ExtrasPanel.COS, col);
             int li = b.glow ? 15728880 : light;
             float x0 = b.x0, x1 = b.x1, z0 = b.z0, z1 = b.z1, y0 = b.y0, y1 = b.y0 + (b.y1 - b.y0) * sy;
             if (pulse != 1) {   // grows and shrinks around its middle
                 float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
                 x0 = cx + (x0 - cx) * pulse; x1 = cx + (x1 - cx) * pulse; y0 = cy + (y0 - cy) * pulse; y1 = cy + (y1 - cy) * pulse; z0 = cz + (z0 - cz) * pulse; z1 = cz + (z1 - cz) * pulse;
             }
-            float[][] c = {
-                {x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0},   // north
-                {x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1},   // south
-                {x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0},   // west
-                {x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1},   // east
-                {x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1},   // up
-                {x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0}    // down
-            };
+            float[] l, r;   // rotation of the left and the right edge
+            if (flap) {
+                // both edges of a column turn on their own: the wing bends like a cloth, without gaps between the columns
+                if (side != b.anim) { side = b.anim; ea = eb = Float.NaN; }
+                if (!near(x0, ea) || !near(x1, eb)) {
+                    if (near(x0, eb) || near(x1, ea)) { float[] q = ma; ma = mb; mb = q; float e = ea; ea = eb; eb = e; }
+                    if (!near(x0, ea)) { CosmeticsAnim.wing(s.wing, side == A_FLAP_L, Math.abs(x0 - b.px), b, ma); ea = x0; }
+                    if (!near(x1, eb)) { CosmeticsAnim.wing(s.wing, side == A_FLAP_L, Math.abs(x1 - b.px), b, mb); eb = x1; }
+                    axes = false;
+                }
+                l = ma; r = mb;
+            } else {
+                if (rx != mrx || ry != mry || rz != mrz) {
+                    mrx = rx; mry = ry; mrz = rz; axes = false;
+                    if (rx == 0 && ry == 0 && rz == 0) m = null; else { matrix(rx, ry, rz, mm); m = mm; }
+                }
+                l = r = m;
+            }
+            for (int i = 0; i < 8; i++) {
+                float x = ((i & 1) == 0 ? x0 : x1) + dx, y = ((i & 2) == 0 ? y0 : y1) + dy, z = ((i & 4) == 0 ? z0 : z1) + ((i & 1) == 0 ? b.s0 : b.s1);
+                float[] q = (i & 1) == 0 ? l : r;
+                if (q != null) {
+                    float a = x - b.px, c = y - b.py, d = z - b.pz;
+                    x = q[0] * a + q[1] * c + q[2] * d + b.px; y = q[3] * a + q[4] * c + q[5] * d + b.py; z = q[6] * a + q[7] * c + q[8] * d + b.pz;
+                }
+                if (b.head && hm != null) {
+                    float a = x - s.hx, c = y - s.hy, d = z - s.hz;
+                    x = hm[0] * a + hm[1] * c + hm[2] * d + s.hx; y = hm[3] * a + hm[4] * c + hm[5] * d + s.hy; z = hm[6] * a + hm[7] * c + hm[8] * d + s.hz;
+                }
+                x /= 16f; y /= 16f; z /= 16f;
+                v[i * 3] = p00 * x + p10 * y + p20 * z + p30; v[i * 3 + 1] = p01 * x + p11 * y + p21 * z + p31; v[i * 3 + 2] = p02 * x + p12 * y + p22 * z + p32;
+            }
+            if (!axes || lastM != l || lastHead != b.head) {
+                axes = true; lastM = l; lastHead = b.head;
+                for (int i = 0; i < 3; i++) {
+                    float x = l == null ? (i == 0 ? 1 : 0) : l[i], y = l == null ? (i == 1 ? 1 : 0) : l[3 + i], z = l == null ? (i == 2 ? 1 : 0) : l[6 + i];
+                    if (b.head && hm != null) {
+                        float a = x, c = y, d = z;
+                        x = hm[0] * a + hm[1] * c + hm[2] * d; y = hm[3] * a + hm[4] * c + hm[5] * d; z = hm[6] * a + hm[7] * c + hm[8] * d;
+                    }
+                    float a = n00 * x + n10 * y + n20 * z, c = n01 * x + n11 * y + n21 * z, d = n02 * x + n12 * y + n22 * z;
+                    float k = (float) (1 / Math.sqrt(Math.max(1e-12f, a * a + c * c + d * d)));
+                    ax[i * 3] = a * k; ax[i * 3 + 1] = c * k; ax[i * 3 + 2] = d * k;
+                }
+            }
             for (int f = 0; f < 6; f++) {
+                if ((b.hide >> f & 1) != 0) continue;
                 float u0 = 0, v0 = 0, u1 = 1, v1 = 1;
-                if (!pic && b.uv != null && b.uv[f] != null) {
+                if (pic && b.pu != null) { u0 = b.pu[f == 0 ? 2 : 0]; u1 = b.pu[f == 0 ? 0 : 2]; v0 = b.pu[1]; v1 = b.pu[3]; }
+                else if (!pic && b.uv != null && b.uv[f] != null) {
                     if (b.uv[f][0] < 0) continue;
                     u0 = b.uv[f][0]; v0 = b.uv[f][1]; u1 = b.uv[f][2]; v1 = b.uv[f][3];
                 }
-                float[] uu = {u0, u1, u1, u0}, vv = {v0, v0, v1, v1};
-                n[0] = FACE_N[f][0]; n[1] = FACE_N[f][1]; n[2] = FACE_N[f][2];
-                rotate(n, 0, 0, 0, rx, ry, rz);
-                if (b.head) rotate(n, 0, 0, 0, nod, look, 0);
+                int n = FACE_AXIS[f] * 3; float sg = (f & 1) == 0 ? -1 : 1, nx = ax[n] * sg, ny = ax[n + 1] * sg, nz = ax[n + 2] * sg;
                 for (int i = 0; i < 4; i++) {
-                    p[0] = c[f][i * 3]; p[1] = c[f][i * 3 + 1] + dy; p[2] = c[f][i * 3 + 2];
-                    rotate(p, b.px, b.py, b.pz, rx, ry, rz);
-                    if (b.head) rotate(p, s.hx, s.hy, s.hz, nod, look, 0);
-                    vc.addVertex(pose, p[0] / 16f, p[1] / 16f, p[2] / 16f).setColor(Tone.c(ExtrasPanel.COS, col)).setUv(uu[i], vv[i])
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(li).setNormal(pose, n[0], n[1], n[2]);
+                    int q = CORNER[f][i] * 3;
+                    vc.addVertex(v[q], v[q + 1], v[q + 2], col, i == 0 || i == 3 ? u0 : u1, i < 2 ? v0 : v1, OverlayTexture.NO_OVERLAY, li, nx, ny, nz);
                 }
             }
         }
+    }
+
+    private static boolean near(float a, float b) { return Math.abs(a - b) < 0.01f; }   // never true for "nothing yet" (NaN)
+    private static final int[] FACE_AXIS = {2, 2, 0, 0, 1, 1};
+    /** The four corners of each face: bit 1 = x1, bit 2 = y1, bit 4 = z1 (north, south, west, east, up, down). */
+    private static final int[][] CORNER = {{1, 0, 2, 3}, {4, 5, 7, 6}, {0, 4, 6, 2}, {5, 1, 3, 7}, {0, 1, 5, 4}, {6, 7, 3, 2}};
+
+    /** The rotation X, then Y, then Z (degrees) as 9 numbers - worked out once per box, not once per corner. */
+    static float[] matrix(float rx, float ry, float rz) { float[] m = new float[9]; matrix(rx, ry, rz, m); return m; }
+
+    static void matrix(float rx, float ry, float rz, float[] m) {
+        double a = Math.toRadians(rx), b = Math.toRadians(ry), c = Math.toRadians(rz);
+        float sx = rx == 0 ? 0 : (float) Math.sin(a), cx = rx == 0 ? 1 : (float) Math.cos(a), sy = (float) Math.sin(b), cy = (float) Math.cos(b), sz = rz == 0 ? 0 : (float) Math.sin(c), cz = rz == 0 ? 1 : (float) Math.cos(c);
+        m[0] = cz * cy; m[1] = cz * sy * sx - sz * cx; m[2] = cz * sy * cx + sz * sx;
+        m[3] = sz * cy; m[4] = sz * sy * sx + cz * cx; m[5] = sz * sy * cx - cz * sx;
+        m[6] = -sy; m[7] = cy * sx; m[8] = cy * cx;
     }
 
     /** Rotates p around the pivot: X, then Y, then Z (degrees). */

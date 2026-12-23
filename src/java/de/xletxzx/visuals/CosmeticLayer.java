@@ -121,8 +121,16 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
                 Cosmetics3D.place(ps, slot, s);
                 final float phase = slot.equals("shoulderR") ? 1.7f : 0;
                 if (slot.startsWith("shoulder") && c.shoulderMove && c.animate) shoulderMotion(ps, st, s, phase);
+                if (s.halo != 0 && c.shoulderGlow && slot.startsWith("shoulder")) {
+                    final int hc = s.halo;
+                    col.geo(ps, RenderTypes.eyes(CosmeticsAnim.glow()), (pose, vc) -> CosmeticsAnim.halo(pose, vc, hc, -0.24f, 0.5f));
+                }
+                if (s.mini && pic == null) {   // the figure wears your own skin
+                    Identifier skin = skin();
+                    if (skin != null) col.geo(ps, RenderTypes.entityCutoutNoCull(skin), (pose, vc) -> Cosmetics3D.draw(pose, vc, s, 1, false, light, 0, phase));
+                }
                 if (!s.imported && pic == null) {
-                    col.geo(ps, RenderTypes.entityCutoutNoCull(Cosmetics3D.white()), (pose, vc) -> Cosmetics3D.draw(pose, vc, s, 0, false, light, 0, phase));
+                    col.geo(ps, s.glass ? RenderTypes.entityTranslucent(Cosmetics3D.white()) : RenderTypes.entityCutoutNoCull(Cosmetics3D.white()), (pose, vc) -> Cosmetics3D.draw(pose, vc, s, 0, false, light, 0, phase));
                 } else if (pic != null) {
                     col.geo(ps, RenderTypes.entityCutoutNoCull(pic), (pose, vc) -> Cosmetics3D.draw(pose, vc, s, 0, true, light));
                 } else if (s.imported) {
@@ -138,6 +146,13 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         } catch (Throwable ignored) {}
     }
 
+    private static String skinInfo; private static Identifier skinId;
+    private static Identifier skin() {
+        String i = Bridge.skinInfo();
+        if (i != null && !i.equals(skinInfo)) { skinInfo = i; skinId = Identifier.parse(i.substring(0, i.lastIndexOf('|'))); CosmeticsBuddies.slim(i.endsWith("|slim")); }
+        return skinId;
+    }
+
     /**
      * Shoulder buddies are alive: they breathe, sway a little, hop with your steps
      * and floating ones (ghost, drone) hover above the shoulder. The origin is the buddy's feet.
@@ -150,7 +165,15 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         ps.translate(0, -up / 16f, 0);
         ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) Math.sin(t * 0.6) * 8));
         ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) Math.sin(t * 1.1) * 3 + (s.floaty ? (float) Math.sin(t * 1.6) * 6 : 0)));
-        float br = 1f + 0.03f * (float) Math.sin(t * 2.6);   // breathing
+        // every few seconds a happy little jump, every third time with a turn
+        float every = 7.5f, u = (t + (s.key.hashCode() & 31) * 0.37f) % every, squash = 0;
+        if (u < 0.9f) {
+            float q = u / 0.9f;
+            ps.translate(0, -(float) Math.sin(Math.PI * q) * 2.4f / 16f, 0);
+            if ((int) ((t + (s.key.hashCode() & 31) * 0.37f) / every) % 3 == 0) ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(360 * q * q * (3 - 2 * q)));
+            squash = 0.09f * (float) Math.sin(Math.PI * 2 * q);
+        }
+        float br = 1f + 0.03f * (float) Math.sin(t * 2.6) + squash;   // breathing
         ps.scale(1f / (float) Math.sqrt(br), br, 1f / (float) Math.sqrt(br));
     }
 
