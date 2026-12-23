@@ -213,6 +213,15 @@ subprojects { p ->
     tasks.named('processResources') {
         dependsOn pp
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        // Custom Sky: the big pictures (0d.jpg, 0n.jpg ...) stay on GitHub, the game loads them (SkyFiles). Only their SHA-256 goes into the jar.
+        exclude { it.path ==~ /assets\/xletxzx\/skies\/\d+[dn]\.jpg/ }
+        def skyDir = rootProject.file('src/res/assets/xletxzx/skies')
+        inputs.dir(skyDir)
+        doLast {
+            new File(destinationDir, 'assets/xletxzx/skies/files.txt').setText(skyDir.listFiles().findAll { it.name ==~ /\d+[dn]\.jpg/ }.sort { it.name }.collect {
+                it.name + ' ' + java.security.MessageDigest.getInstance('SHA-256').digest(it.bytes).encodeHex().toString()
+            }.join('\n') + '\n', 'UTF-8')
+        }
         // Fabric loads the highest version when two files are in the mods folder: 1.5.<yyMMdd>.<HHmm>, so the newest build wins
         String bn = rootProject.file('src/res/xletxzx_build.txt').text.trim()
         String modV = rootProject.mod_version + '.' + bn.substring(2, 8) + '.' + (bn.substring(8) as int)
