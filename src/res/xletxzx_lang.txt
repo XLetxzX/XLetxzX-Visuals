@@ -706,7 +706,7 @@ Motion|Bewegung|||||
 Names|Namen|||||
 Chat|Chat|||||
 Click a title to see its extras.|Klick auf eine Überschrift, um ihre Extras zu sehen.|||||
-Small displays on your screen: FPS, CPS, ping, coordinates and more. Switch one on, or click its card to change colour, size and place.|Kleine Anzeigen auf deinem Bildschirm: FPS, CPS, Ping, Koordinaten und mehr. Schalte eine ein oder klick ihre Karte an, um Farbe, Größe und Platz zu ändern.|||||
+Small displays on your screen: FPS, CPS, ping, coordinates and more. Switch one on, or click its card to change colour, size and place. In the open chat you can move them and change their size with the mouse wheel.|Kleine Anzeigen auf deinem Bildschirm: FPS, CPS, Ping, Koordinaten und mehr. Schalte eine ein oder klick ihre Karte an, um Farbe, Größe und Platz zu ändern. Im offenen Chat kannst du sie verschieben und mit dem Mausrad größer und kleiner machen.|||||
 Up / down|Hoch / runter|||||
 Left / right|Links / rechts|||||
 Extras cards|Extras-Karten|||||
@@ -730,7 +730,9 @@ The land far away melts softly into the sky.|Das Land in der Ferne geht weich in
 Only you see this sky. With shaders the shader draws the sky.|Nur du siehst diesen Himmel. Mit Shadern malt der Shader den Himmel.|||||
 Ten beautiful skies for day and night. Click one and it is in your world - you need no pack for it.|Zehn schöne Himmel für Tag und Nacht. Klick einen an und er ist in deiner Welt - du brauchst kein Pack dafür.|||||
 Sky packs from the page Skys are drawn on top - use only one of both.|Himmel-Packs von der Seite Skys liegen darüber - nimm nur eins von beiden.|||||
-Click a sky - it is there at once.|Klick einen Himmel an - er ist sofort da.|||||
+Click a sky. The first time it is loaded from the internet for a moment, after that it is there at once.|Klick einen Himmel an. Beim ersten Mal wird er kurz aus dem Internet geladen, danach ist er sofort da.|||||
+No internet|Kein Internet|||||
+Loading ...|Lädt ...|||||
 Beautiful skies for day and night. Click one and it is in your world - you need no pack for it.|Schöne Himmel für Tag und Nacht. Klick einen an und er ist in deiner Welt - du brauchst kein Pack dafür.|||||
 Custom Swingspeed|Schlag-Tempo|||||
 How fast your hand swings, and your own field of view|Wie schnell deine Hand schlägt, und dein eigenes Sichtfeld|||||
@@ -749,3 +751,5 @@ Playing right now|Spielen gerade|||||
 Invisibility|Unsichtbarkeit|||||
 Only you see it, all others see you as always.|Nur du siehst es, alle anderen sehen dich wie immer.|||||
 See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.|Mehr sehen in der Ego-Ansicht: Feuer, Schild und Totem tiefer, eigene Rüstung ausblenden oder dich unsichtbar machen - nur für dich.|||||
+Drag = move   Mouse wheel or corner = size|Ziehen = bewegen   Mausrad oder Ecke = Größe|||||
+Totems above the hotbar|Totems über der Hotbar|||||
