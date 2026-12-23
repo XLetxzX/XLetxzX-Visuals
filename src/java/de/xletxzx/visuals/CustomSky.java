@@ -14,7 +14,7 @@ import java.io.InputStream;
  * Extras > Custom Sky (user 2026-12-22, for everybody, every Minecraft version): own skies, each with a day and
  * a night picture that melt into each other with the time of the world. Only a switch and the skies, no settings.
  *
- * The pictures lie finished in the jar (SkyArt). The chosen one is read while the game starts, another one in a moment
+ * The pictures are finished (SkyArt), the big ones are loaded once from the internet (SkyFiles). The chosen one is read while the game starts, another one in a moment
  * in the background; until then the old sky stays. A frame only draws a ball with them (SkyDraw).
  */
 public final class CustomSky {
@@ -41,6 +41,13 @@ public final class CustomSky {
     /** The sky whose pictures are on the graphics card, -1 = none yet. */
     static int shown = -1;
     private static volatile int wanted = -1, failed = -1;
+    private static volatile long failedAt;
+
+    /** The chosen sky: 0 = there, 1 = is being loaded, 2 = could not be loaded (it tries again by itself). */
+    static int state() {
+        int id = chosen();
+        return !on() || shown == id ? 0 : failed == id ? 2 : 1;
+    }
     private static volatile Object[] ready;    // {id, day, night}
 
     private static Identifier id(String path) { return Identifier.fromNamespaceAndPath("xletxzx", path); }
@@ -64,6 +71,7 @@ public final class CustomSky {
     /** Render thread, every frame while the sky is on: true = there is a sky to draw. */
     static boolean prepare() {
         int id = chosen();
+        if (failed >= 0 && (id != failed || System.currentTimeMillis() - failedAt > 20000)) failed = -1;   // no internet a moment ago: try again
         if (id != shown && id != wanted && id != failed) ask(id);
         Object[] r = ready;
         if (r != null) {
@@ -97,6 +105,7 @@ public final class CustomSky {
             ready = new Object[]{id, day, night};
         } catch (Throwable t) {
             if (day != null) day.close();
+            failedAt = System.currentTimeMillis();
             failed = id;
             if (wanted == id) wanted = -1;
             System.err.println("[XLetxzX] Custom Sky failed: " + t);
@@ -105,7 +114,7 @@ public final class CustomSky {
 
     private static NativeImage image(String name) throws java.io.IOException {
         java.awt.image.BufferedImage b;
-        try (InputStream in = SkyArt.open(name)) {
+        try (InputStream in = name.endsWith("t.jpg") ? SkyArt.open(name) : SkyFiles.open(name)) {
             if (in == null) throw new java.io.FileNotFoundException(name);
             b = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(in.readAllBytes()));
         }

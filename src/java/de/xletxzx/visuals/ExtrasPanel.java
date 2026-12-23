@@ -1566,7 +1566,7 @@ private int featuresOn() {
     // ================================================================ CUSTOM SKY: one switch and all skies, nothing else (user 2026-12-22)
     private int customSkyTab(int x, int y, int w) {
         Config.SkyCfg c = Config.get().csky;
-        boolean on = togD("Custom Sky", "Click a sky - it is there at once.", x, y, w, c.on);
+        boolean on = togD("Custom Sky", "Click a sky. The first time it is loaded from the internet for a moment, after that it is there at once.", x, y, w, c.on);
         if (on != c.on) { c.on = on; Config.save(); }
         y += 36;
         int cols = Math.max(2, Math.min(4, w / 118)), gap = 8, cw = (w - gap * (cols - 1)) / cols, ch = cw * 9 / 16, row = ch + 20;
@@ -1576,6 +1576,11 @@ private int featuresOn() {
             if (sel || hv) Ui.rrect(cx - 2, cy - 2, cw + 4, ch + 4, 3, sel ? Ui.accent() : 0x80FFFFFF);
             Ui.fill(cx, cy, cw, ch, 0xFF141826);
             CustomSky.card(Ui.g, i, cx, cy, cw, ch);
+            int st = sel && minecraft.level != null ? CustomSky.state() : 0;
+            if (st != 0) {
+                Ui.fill(cx, cy + ch - 14, cw, 14, 0xB0000000);
+                Ui.textC(Ui.fit(st == 1 ? "Loading ..." : "No internet", cw - 4), cx + cw / 2, cy + ch - 11, st == 1 ? 0xFFFFFFFF : 0xFFFFC857);
+            }
             Ui.textC(Ui.fit(SkyArt.NAMES[i], cw), cx + cw / 2, cy + ch + 5, sel || hv ? Ui.text() : Ui.muted());
             if (hv && Ui.pressed) { Ui.pressed = false; c.id = i; c.on = true; Config.save(); }
         }

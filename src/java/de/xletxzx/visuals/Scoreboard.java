@@ -217,6 +217,31 @@ public final class Scoreboard {
         return "";
     }
 
+    private static boolean shown(Minecraft mc) {
+        return Config.get().sb.replace && mc.player != null && mc.level != null && !de.xletxzx.visuals.V.hideGui(mc) && !mc.getDebugOverlay().showDebugScreen();
+    }
+
+    /** Where the box is on the screen {x, y, w, h}, null = not there (ChatMove). */
+    static int[] rect(int gw, int gh) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!shown(mc)) return null;
+        Config.Sb s = Config.get().sb;
+        float sc = s.scale / 100f;
+        int[] size = size(mc.font, lines(mc), ip(mc));
+        int x = (int) (gw / sc) - 1 + s.offX - size[0] - 2, y = (int) (gh / sc) / 2 - size[1] / 2 + s.offY;
+        return new int[]{Math.round(x * sc), Math.round(y * sc), Math.round((size[0] + 2) * sc), Math.round(size[1] * sc)};
+    }
+
+    /** Moves the box: its top left corner goes to x, y. */
+    static void place(int x, int y, int gw, int gh) {
+        Minecraft mc = Minecraft.getInstance();
+        Config.Sb s = Config.get().sb;
+        float sc = s.scale / 100f;
+        int[] size = size(mc.font, lines(mc), ip(mc));
+        s.offX = Math.round(x / sc) + size[0] + 2 - (int) (gw / sc) + 1;
+        s.offY = Math.round(y / sc) - (int) (gh / sc) / 2 + size[1] / 2;
+    }
+
     static void render(GuiGraphics g) {
         Config.Sb s = Config.get().sb;
         if (!s.replace) return;

@@ -116,7 +116,29 @@ final class PopCounter {
      * With the pop counter on: a totem with the number of totems you still have, in the middle above the hotbar
      * (between hearts and hunger). Green, orange from 5 or less, red from 2 or less.
      */
-    static void renderHotbar(GuiGraphics g) {
+    static void renderHotbar(GuiGraphics g) { hotbar(g); }
+
+    private static float hbSize() { return Math.max(0.5f, Math.min(3f, Config.get().cpvp.popHbSize / 100f)); }
+    private static int hbY(int gh) { return gh - 42 + (Minecraft.getInstance().player.isCreative() ? 14 : 0); }   // the middle of the totem
+
+    /** Where the totem is on the screen {x, y, w, h}, null = not there (ChatMove). */
+    static int[] hotbarRect(int gw, int gh) {
+        Minecraft mc = Minecraft.getInstance();
+        Config.Cpvp c = Config.get().cpvp;
+        if (!c.popCounter || !c.popHotbar || mc.player == null || de.xletxzx.visuals.V.hideGui(mc) || mc.player.isSpectator()) return null;
+        float hs = hbSize();
+        return new int[]{Math.round(gw / 2 + c.popHbX - 8 * hs), Math.round(hbY(gh) - c.popHbY - 8 * hs), Math.round(16 * hs), Math.round(19 * hs)};
+    }
+
+    /** Moves it: the top left corner goes to x, y. */
+    static void hotbarPlace(int x, int y, int gw, int gh) {
+        Config.Cpvp c = Config.get().cpvp;
+        float hs = hbSize();
+        c.popHbX = Math.round(x + 8 * hs) - gw / 2;
+        c.popHbY = hbY(gh) - Math.round(y + 8 * hs);
+    }
+
+    private static void hotbar(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         Config.Cpvp c = Config.get().cpvp;
         if (!c.popCounter || !c.popHotbar || mc.player == null || de.xletxzx.visuals.V.hideGui(mc) || mc.player.isSpectator()) return;

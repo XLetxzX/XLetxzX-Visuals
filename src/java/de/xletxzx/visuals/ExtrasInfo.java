@@ -11,7 +11,7 @@ final class ExtrasInfo {
 
     private static final Map<Integer, String> TEXT = new HashMap<>();
     static {
-        TEXT.put(ExtrasPanel.HUD, "Small displays on your screen: FPS, CPS, ping, coordinates and more. Switch one on, or click its card to change colour, size and place.");
+        TEXT.put(ExtrasPanel.HUD, "Small displays on your screen: FPS, CPS, ping, coordinates and more. Switch one on, or click its card to change colour, size and place. In the open chat you can move them and change their size with the mouse wheel.");
         TEXT.put(ExtrasPanel.ARMORT, "Shows your armour and how long it lasts, and warns you before a piece breaks.");
         TEXT.put(ExtrasPanel.WAYPOINTS, "Marks places in the world with a name and distance, so you find them again. Can also mark where you died.");
         TEXT.put(ExtrasPanel.SPOTIFY, "Shows the song you hear on Spotify, and the lyrics if you want.");
