@@ -670,19 +670,18 @@ public class MenuScreen extends Screen {
         int colW = 150, cols = Math.max(1, Math.min(Math.max(1, (W - 60) / colW), (n0 + maxRows - 1) / maxRows));
         int rows = Math.max(1, Math.min(maxRows, (n0 + cols - 1) / cols));
         int shownNames = Math.min(n0, rows * cols), hidden = n0 - shownNames;
-        String title = "Playing right now";   // no count here (user 2026-12-23): the "N active" button above already shows it
+        // no title and no count here (user 2026-12-23): the "N active" button above already says it
         String foot = allTime > 0 ? allTime + " players all time" : total >= 0 ? total + " players in the last 30 days" : "";
-        int bw = Math.max(Math.max(200, 14 + Math.max(tw(title), tw(foot)) + 14), cols * colW + 16);
-        int headH = foot.isEmpty() ? 32 : 42, bh = headH + 7 + rows * rowH + (hidden > 0 ? 14 : 0) + 6;
+        int bw = Math.max(Math.max(200, 14 + tw(foot) + 14), cols * colW + 16);
+        int headH = foot.isEmpty() ? 0 : 29, bh = headH + 7 + rows * rowH + (hidden > 0 ? 14 : 0) + 6;
         int bx = 28, by = 30;
         // 2026-12-23 (user, third time): a nicer background - violet at the top, night blue at the bottom, with a soft glow around it
         de.xletxzx.visuals.XTitleScreen.round(ctx, bx - 3, by - 3, bw + 6, bh + 6, 13, 0x1CB07CFF, false);
         de.xletxzx.visuals.XTitleScreen.round(ctx, bx - 1, by - 1, bw + 2, bh + 2, 11, 0x30B07CFF, false);
         de.xletxzx.visuals.XTitleScreen.roundGrad(ctx, bx, by, bw, bh, 10, 0xFF46267A, 0xFF152450);
         de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 10, 0x70C9A4FF, true);
-        ctx.drawString(font, lit(title), bx + 14, by + 12, tc(0xFFFFFFFF), false);
-        if (!foot.isEmpty()) ctx.drawString(font, lit(foot), bx + 14, by + 25, tc(0xFFC6B4EA), false);
-        ctx.fill(bx + 14, by + headH, bx + bw - 14, by + headH + 1, 0x38D9C2FF);
+        if (!foot.isEmpty()) ctx.drawString(font, lit(foot), bx + 14, by + 12, tc(0xFFC6B4EA), false);
+        if (headH > 0) ctx.fill(bx + 14, by + headH, bx + bw - 14, by + headH + 1, 0x38D9C2FF);
         int y0 = by + headH + 7, cw = (bw - 16) / cols;
         if (names.isEmpty()) ctx.drawString(font, lit("Nobody is online right now."), bx + 14, y0 + 5, tc(0xFFC8CAD8), false);
         int[] colors = {0xFFFF8FCB, 0xFF74BFFF, 0xFF66DDAA, 0xFFF5C76E, 0xFFBD93FF, 0xFFFF9E80, 0xFF6ADBDB, 0xFFFF8595};
@@ -4263,6 +4262,20 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "* Emotes: the page has a clean see-through background now - you see your game softly blurred behind it",
+                "! Emotes: cards at the edge of the list show your skin too, and no text lies over another one in a small window",
+                "- Owner: the title \"Playing right now\" above the list is gone",
+                "+ Extras > Cosmetics: 29 new shoulder buddies (Mini Me with your own skin, wyverns, Capybara, Black Hole, Snow Owl, Little Death ...), all of them move",
+                "+ Extras > Cosmetics > Shoulders: a soft clean glow around every buddy (switch: Glow)",
+                "+ Extras > Skys: \"Current sky\" always says which sky is really there - Custom Sky, your pack, the pack of the server, the End or the normal one",
+                "! Extras > Skys: after an error the sky comes back by itself, sky packs of another format are named",
+                "+ Extras > Cosmetics: wings are really alive - every kind has its own beat that runs to the tips, faster in the air, folded when you sneak",
+                "+ Extras > Cosmetics: shine on blades, shields, crystals and crowns, pulsing neon and fire, swords swing a little on your back",
+                "! Extras > Cosmetics: drawing them takes much less work now (more FPS)",
+                "+ Extras > Cosmetics: 72 new wings (dragons, angels, birds, butterflies, fairies, crystals, neon, fire, steampunk ...)",
+                "+ Extras > Cosmetics: new shields, swords, a hammer, hats, crystal crowns, glasses, bandanas and 23 shoulder buddies (Mini UFO, Easter Egg, Kitten, Puppy, Duck, Little Fox, Baby Elephant ...)",
+                "! Extras > Cosmetics: new look - big cards with your own figure wearing it, search, New, Favourites (star) and small sliders on the chosen card for size, height and look",
+                "+ Emotes: 12 new dances (Party queen, Rock star, Side slide, Arm pump, Banana dance ...)",
                 "- Extras > Simply No Shading: \"No corner shadows\" is gone - the mod never changes Smooth Lighting now (is it off? Turn it on in Minecraft's video settings)",
                 "- Settings > Performance: Smooth Lighting is never switched off any more - the switch is gone and Low leaves it alone, too",
                 "- Owner: the green number in the list \"Playing right now\" is gone",
