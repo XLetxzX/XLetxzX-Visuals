@@ -753,3 +753,4 @@ Only you see it, all others see you as always.|Nur du siehst es, alle anderen se
 See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.|Mehr sehen in der Ego-Ansicht: Feuer, Schild und Totem tiefer, eigene Rüstung ausblenden oder dich unsichtbar machen - nur für dich.|||||
 Drag = move   Mouse wheel or corner = size|Ziehen = bewegen   Mausrad oder Ecke = Größe|||||
 Totems above the hotbar|Totems über der Hotbar|||||
+You|Du|||||
