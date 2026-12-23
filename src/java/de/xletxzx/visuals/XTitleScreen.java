@@ -632,6 +632,19 @@ public class XTitleScreen extends TitleScreen {
         }
     }
 
+    /** Rounded card that goes softly from one colour (top) to another one (bottom). Both colours without transparency. */
+    public static void roundGrad(GuiGraphics g, int x, int y, int w, int h, int r, int top, int bottom) {
+        if (w <= 0 || h <= 2 * r) { round(g, x, y, w, h, r, top, false); return; }
+        round(g, x, y, w, 2 * r, r, top, false);
+        round(g, x, y + h - 2 * r, w, 2 * r, r, bottom, false);
+        float s = gs() * V.menuZoom;   // the same real pixels as round(), so the edges fit
+        int x0 = Math.round(x * s), y0 = Math.round(y * s), x1 = Math.round((x + w) * s), y1 = Math.round((y + h) * s), R = Math.round(r * s);
+        g.pose().pushMatrix();
+        g.pose().scale(1f / s, 1f / s);
+        g.fillGradient(x0, y0 + R, x1, y1 - R, top, bottom);
+        g.pose().popMatrix();
+    }
+
     public static void round(GuiGraphics g, int x, int y, int w, int h, int r, int col, boolean ring) {
         if (w <= 0 || h <= 0 || (col >>> 24) == 0) return;
         float s = gs() * V.menuZoom;   // real screen pixels, also when the menu is drawn smaller
