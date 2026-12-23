@@ -4267,6 +4267,9 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Open the chat: every module on your screen can be made bigger and smaller - mouse wheel over it or pull its corner",
+                "+ Open the chat: the scoreboard and the totems above the hotbar can be moved there, too",
+                "* The mod is only half as big: a custom sky is loaded from the internet when you choose it the first time",
                 "+ Extras > Tweaks > Invisibility: you see yourself invisible, like with the effect - all others see you as always",
                 "* Extras > Glow outline: the line is shown again, also together with Polydium",
                 "+ Extras > Armor HUD > Only this warning: no ugly breaking sounds of other armor mods any more, only our warning",
