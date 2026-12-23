@@ -4263,6 +4263,8 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "- Extras > Simply No Shading: \"No corner shadows\" is gone - the mod never changes Smooth Lighting now (is it off? Turn it on in Minecraft's video settings)",
+                "- Settings > Performance: Smooth Lighting is never switched off any more - the switch is gone and Low leaves it alone, too",
                 "- Owner: the green number in the list \"Playing right now\" is gone",
                 "* Owner: the list \"Playing right now\" has a nicer background - violet to night blue with a soft glow",
                 "* Owner: the list \"Playing right now\" is calm and clean now",
