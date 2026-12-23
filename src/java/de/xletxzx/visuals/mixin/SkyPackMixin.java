@@ -12,5 +12,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "btw.lowercase.skyboxify.skybox.SkyboxManager", remap = false)
 public abstract class SkyPackMixin {
     @Inject(method = "isEnabled", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private void xletxzx$customSkyFirst(CallbackInfoReturnable<Boolean> cir) { if (CustomSky.first()) cir.setReturnValue(false); }
+    private void xletxzx$customSkyFirst(CallbackInfoReturnable<Boolean> cir) { if (CustomSky.covers()) cir.setReturnValue(false); }
 }

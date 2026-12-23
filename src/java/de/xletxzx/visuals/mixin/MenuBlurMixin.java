@@ -14,6 +14,7 @@ public abstract class MenuBlurMixin {
     @Inject(method = "getMenuBackgroundBlurriness", at = @At("RETURN"), cancellable = true, require = 0)
     private void xletxzx$menuBlur(CallbackInfoReturnable<Integer> cir) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc != null && de.xletxzx.visuals.Emotes.menuOpen(de.xletxzx.visuals.V.screen(mc))) { cir.setReturnValue(4); return; }
         if (mc == null || !(de.xletxzx.visuals.V.screen(mc) instanceof MenuScreen)) return;
         int b = de.xletxzx.visuals.menu.Config.get().bgBlur;
         if (b > 0) cir.setReturnValue(b);
