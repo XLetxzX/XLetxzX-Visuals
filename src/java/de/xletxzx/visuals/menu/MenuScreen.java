@@ -477,6 +477,46 @@ public class MenuScreen extends Screen {
         }
     }
 
+    private static final int LANG_Y = 209;   // Settings: first row of the languages
+    private long resetAsk;                   // "Reset all" / "Reset back" was clicked once: until then the second click counts (0 = not asked)
+    private boolean askBack;                 // which of the two was clicked
+
+    /** The first click only asks, the second one on the same button (within 5 seconds) is a yes. */
+    private boolean sure(boolean back, String about) {
+        long now = System.currentTimeMillis();
+        if (resetAsk == 0 || now > resetAsk || askBack != back) {
+            resetAsk = now + 5000;
+            askBack = back;
+            showNote(about);
+            rebuildWidgets();
+            return false;
+        }
+        if (now < resetAsk - 4500) return false;   // a double click is no "yes"
+        resetAsk = 0;
+        return true;
+    }
+
+    /** Settings > "Reset all": the whole mod like on the first start. */
+    private void resetAll() {
+        if (!sure(false, "Resets everything: settings, HUD, keys, textures, waypoints and presets.")) return;
+        if (Boolean.TRUE.equals(Core.call("resetAll", XLetxzXVisualsMenu.keysText()))) {
+            for (net.minecraft.client.KeyMapping k : XLetxzXVisualsMenu.keys()) XLetxzXVisualsMenu.setKey(k, 0);
+            Config.resetAll();
+            showNote("Everything is reset. \"Reset back\" brings it back.");
+        } else showNote("Could not reset, nothing was changed.");
+        rebuildWidgets();
+    }
+
+    /** Settings > "Reset back": everything like it was before "Reset all". */
+    private void resetBack() {
+        if (!Core.bool("canResetBack")) { resetAsk = 0; showNote("Nothing to bring back - you did not reset yet."); rebuildWidgets(); return; }
+        if (!sure(true, "Brings back everything you had before the reset.")) return;
+        if (Core.call("resetBack", XLetxzXVisualsMenu.keysText()) instanceof String keys) {
+            XLetxzXVisualsMenu.useKeys(keys);
+            showNote("Everything is back like before.");
+        } else showNote("Could not bring it back, please try again.");
+        rebuildWidgets();
+    }
     private Btn add(int kind, int x, int y, int w, int h, String label, boolean sel, Runnable r) {
         Btn b = new Btn();
         b.kind = kind; b.x = x; b.y = y; b.w = w; b.h = h; b.label = label; b.selected = sel;
@@ -541,15 +581,23 @@ public class MenuScreen extends Screen {
         ctx.drawString(font, lit("Esc = keep the old key, Delete = no key"), 20, y + 2, tc(0xFF6F7290), false);
     }
 
+    private static final String PRIV_COUNT = "Counts how many people play with the mod and for how long. Sends your Minecraft name and the mod version when Minecraft starts and then every 3 minutes while the game is open. Nothing else - no IP addresses are stored, no chat, no worlds. Turning it off removes your name and your playtime; names not seen for 30 days are deleted. Only one number is kept: how many players there ever were.";
+    private static final String PRIV_LIST = "Switching it on puts you in the Playtime list on Home: everyone with the mod can see your name and your playtime there. Players on the same server see the mod icon next to your name. Who is online right now is only shown to the creator of the mod.";
+
+    /** Protection page: the mod icon switch sits right below the texts of the online counter. */
+    private int privIconsY() {
+        int w = Math.min(420, W - 40);
+        return 164 + (font.split(lit(PRIV_COUNT), w).size() + font.split(lit(PRIV_LIST), w).size()) * 10 + 8;
+    }
+
     private void drawPrivacyPage(GuiGraphics ctx, int acc) {
         int w = Math.min(420, W - 40);
         ctx.drawString(font, lit("Protection"), 90, 40, tc(0xFFFFFFFF), false);
         para(ctx, "Shows your Discord friends that you play Minecraft with XLetxzX Visual´s (with a DOWNLOAD button to the XLetxzX Discord). Only works with the Discord app on this PC.", 20, 62, w, 0xFF9EA0B8);
-        int y = para(ctx, "Counts how many people play with the mod. Sends your Minecraft name and the mod version when Minecraft starts and then every 3 minutes while the game is open (a few minutes after closing it you are shown as offline). Nothing else - no IP addresses are stored, no chat, no worlds. Turning it off removes your name at once; names not seen for 30 days are deleted. Only one number is kept: how many players there ever were.", 20, 118 - 2 + 46, w, 0xFF9EA0B8);
-        y = para(ctx, "Only the creator of the mod can see the list. Other XLetxzX Visual´s players on the same server see the mod icon next to your name while this is on.", 20, y + 2, w, 0xFF6F7290);
-        y = para(ctx, "Shows the XLetxzX Visual´s icon next to the names of players who use the mod (above their head, in the tab list and in the chat). To find them, the names in your tab list are sent to the counter - they are only compared, not saved.", 20, y + 40, w, 0xFF9EA0B8);
-        // who you can see
-        para(ctx, "Note: you only see the icon at players who also switched on the online counter. Players who switched it off use the mod too, but stay hidden.", 20, Math.max(y, 246) + 26, w, 0xFFFFC857);
+        int y = para(ctx, PRIV_COUNT, 20, 164, w, 0xFF9EA0B8);
+        para(ctx, PRIV_LIST, 20, y + 2, w, 0xFFC8CAD8);
+        y = para(ctx, "Shows the XLetxzX Visual´s icon next to the names of players who use the mod (above their head, in the tab list and in the chat). To find them, the names in your tab list are sent to the counter - they are only compared, not saved.", 20, privIconsY() + 26, w, 0xFF9EA0B8);        // who you can see
+        para(ctx, "Note: you only see the icon at players who also switched on the online counter. Players who switched it off use the mod too, but stay hidden.", 20, y + 6, w, 0xFFFFC857);
     }
 
     private boolean ownerListOpen, modListOpen;
@@ -946,6 +994,60 @@ public class MenuScreen extends Screen {
         return new int[]{L[0] - w / 2, L[5], w, 14};
     }
 
+    // ---------------------------------------------------------------- "Playtime": who plays the most with the mod
+    private static final int PLAY_ROW = 12;
+
+    /** The list below "N modules" (only while the online counter is on), null = not shown. */
+    private String[] playBoard() { return !Config.get().oldGui && Core.call("playtime") instanceof String[] a ? a : null; }
+
+    /** {x, y, width, height, rows, footer height}. As many rows as fit above your player. */
+    private int[] playL(String[] b) {
+        boolean foot = !Core.bool("playtimeListed") || playOwn(b) < 0;
+        int f = foot ? 16 : 0, room = H - 28 - 44 - (int) ((H - 90) * 0.62f) - 22 - f - 5;
+        int rows = Math.min(b.length, Math.max(3, Math.min(10, room / PLAY_ROW)));
+        return new int[]{10, 28, Math.min(180, (W - 176) / 3 + 10), 22 + Math.max(1, rows) * PLAY_ROW + f + 5, rows, f};
+    }
+
+    /** Your place in the list, -1 = not in it. */
+    private int playOwn(String[] b) {
+        String me = Minecraft.getInstance().getUser().getName();
+        for (int i = 0; i < b.length; i++) if (b[i].startsWith(me + "\t")) return i;
+        return -1;
+    }
+
+    private static String playTime(long min) { return min < 60 ? min + "m" : min < 6000 ? min / 60 + "h " + min % 60 + "m" : min / 60 + "h"; }
+
+    private void drawPlaytime(GuiGraphics ctx, String[] b, int[] P, int mx, int my, boolean click, int acc) {
+        int x = P[0], y = P[1], w = P[2], own = playOwn(b);
+        glass(ctx, x, y, w, P[3], 8, gFill(false), gLine());
+        ctx.drawString(font, lit("Playtime"), x + 10, y + 7, tc(0xFFFFFFFF), false);
+        int ry = y + 21;
+        if (P[4] == 0) ctx.drawString(font, Component.literal(fitText("Nobody is in here yet.", w - 20)), x + 10, ry, tc(0xFF8F91A8), false);
+        int[] medal = {0xFFFFD27A, 0xFFD5DAE6, 0xFFE0A477};
+        for (int i = 0; i < P[4]; i++, ry += PLAY_ROW) {
+            String[] r = b[i].split("\t");
+            String rank = (i + 1) + ":", nm = r[0], time = playTime(Long.parseLong(r[1]) / 60000);
+            if (i == own) de.xletxzx.visuals.XTitleScreen.round(ctx, x + 5, ry - 2, w - 10, PLAY_ROW, 4, 0x24FFFFFF, false);
+            int nx = x + 10 + font.width(P[4] > 9 ? "10: " : "1: "), tx = x + w - 10 - font.width(time);
+            while (nm.length() > 2 && nx + font.width(nm) > tx - 6) nm = nm.substring(0, nm.length() - 1);
+            ctx.drawString(font, rank, x + 10, ry, tc(i < 3 ? medal[i] : 0xFF8F91A8), false);
+            ctx.drawString(font, nm, nx, ry, tc(i == own ? 0xFFFFFFFF : 0xFFDDDFE9), false);
+            ctx.drawString(font, time, tx, ry, tc(0xFF9EA0B8), false);
+        }
+        if (P[5] == 0) return;
+        int fy = y + P[3] - 16;
+        if (Core.bool("playtimeListed")) {   // not under the first 10: your own time below the list
+            String time = playTime(Core.num("playtimeOwn"));
+            ctx.drawString(font, lit("You"), x + 10, fy + 1, tc(0xFFFFFFFF), false);
+            ctx.drawString(font, time, x + w - 10 - font.width(time), fy + 1, tc(0xFF9EA0B8), false);
+        } else {   // the counter was switched on before this list existed: nobody is shown without knowing it
+            boolean h = inRect(mx, my, x + 5, fy - 3, w - 10, 14);
+            de.xletxzx.visuals.XTitleScreen.round(ctx, x + 5, fy - 3, w - 10, 14, 4, h ? 0x3CFFFFFF : 0x1CFFFFFF, false);
+            drawCentered(ctx, fitText("Show me in this list", w - 20), x + w / 2, fy, h ? 0xFFFFFFFF : 0xFFD6D8E4);
+            if (h && click) Core.call("joinPlaytime");
+        }
+    }
+
     /** Middle of the start page: the head and the name in one line, for the owner also how many play right now. */
     private void drawHomeHead(GuiGraphics ctx, boolean owner, int onl, boolean hovA, int acc, long t, int mx, int my) {
         int[] L = homeL();
@@ -1097,11 +1199,11 @@ public class MenuScreen extends Screen {
         String intro = de ? "Diese 3 Sachen sind jetzt an:" : "These 3 things are now on:";
         String[][] items = de ? new String[][]{
             {"Discord-Status", "Deine Discord-Freunde sehen, dass du mit XLetxzX Visual´s spielst."},
-            {"Online-Zähler", "Dein Minecraft-Name und die Mod-Version werden direkt beim Start von Minecraft und dann alle paar Sekunden gesendet, solange das Spiel offen ist. Sonst nichts."},
+            {"Online-Zähler", "Dein Minecraft-Name und die Mod-Version werden beim Start von Minecraft und dann alle 3 Minuten gesendet, solange das Spiel offen ist. Dein Name und deine Spielzeit stehen in der Playtime-Liste auf Home, die alle mit der Mod sehen."},
             {"Mod-Icons", "Du siehst das XLetxzX-Icon neben Spielern, die die Mod auch haben - und sie deins."}}
             : new String[][]{
             {"Discord status", "Your Discord friends see that you play with XLetxzX Visual´s."},
-            {"Online counter", "Your Minecraft name and the mod version are sent right when Minecraft starts and then every few seconds while the game is open. Nothing else."},
+            {"Online counter", "Your Minecraft name and the mod version are sent when Minecraft starts and then every 3 minutes while the game is open. Your name and playtime are in the Playtime list on Home, which everyone with the mod can see."},
             {"Mod icons", "You see the XLetxzX icon next to players who also use the mod - and they see yours."}};
         String where = de ? "Du findest sie in Settings > Protection." : "You find them in Settings > Protection.";
         String ok = "Confirm";
@@ -1492,25 +1594,28 @@ public class MenuScreen extends Screen {
             // menu width (60 - 130 %), right next to the title
             // menu width (60 - 130 %): drag bar right next to the title, drawn in render (winBar)
             int hb = (bw - 4) / 2;
-            add(0, 20, 76, hb, 18, "Keybinds", false, () -> { page = KEYS; rebuildWidgets(); });
-            add(0, 20 + hb + 4, 76, bw - hb - 4, 18, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); });
-            add(2, 20, 97, hb, 18, "Tuto: " + (c.tourAuto ? "ON" : "OFF"), c.tourAuto, () -> {
+            add(0, 20, 75, hb, 14, "Keybinds", false, () -> { page = KEYS; rebuildWidgets(); });
+            add(0, 20 + hb + 4, 75, bw - hb - 4, 14, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); });
+            add(2, 20, 92, hb, 14, "Tuto: " + (c.tourAuto ? "ON" : "OFF"), c.tourAuto, () -> {
                 c.tourAuto = !c.tourAuto;
                 if (c.tourAuto) c.tutoDone = false;   // switched on: shown the next time the menu opens
                 Config.save(); rebuildWidgets();
             });
-            add(2, 20 + hb + 4, 97, bw - hb - 4, 18, "3D: " + (c.mode3d ? "ON" : "OFF"), c.mode3d, () -> {
+            add(2, 20 + hb + 4, 92, bw - hb - 4, 14, "3D: " + (c.mode3d ? "ON" : "OFF"), c.mode3d, () -> {
                 c.mode3d = !c.mode3d;
                 Config.save(); rebuildWidgets();
             });
             // (Full screen, Title screen and Old GUI are in "Customize this menu" now)
-            add(0, 20, 118, bw, 18, "Protection  >", false, () -> { page = PRIVACY; rebuildWidgets(); });
-            add(0, 20, 139, bw, 18, "Restore video settings", false, () -> applyFps(-1));
-            add(2, 20, 160, bw, 18, listenKey ? "Press a key..." : "Menu key: " + XLetxzXVisualsMenu.keyName(), listenKey, () -> { listenKey = !listenKey; rebuildWidgets(); });
+            add(0, 20, 109, bw, 14, "Protection  >", false, () -> { page = PRIVACY; rebuildWidgets(); });
+            add(0, 20, 126, bw, 14, "Restore video settings", false, () -> applyFps(-1));
+            add(2, 20, 143, bw, 14, listenKey ? "Press a key..." : "Menu key: " + XLetxzXVisualsMenu.keyName(), listenKey, () -> { listenKey = !listenKey; rebuildWidgets(); });
+            boolean askA = resetAsk > 0 && !askBack, askB = resetAsk > 0 && askBack;
+            add(0, 20, 160, bw, 14, askA ? "Sure? Click again" : "Reset all", false, this::resetAll).color = askA ? UPD_RED : 0;
+            add(0, 20, 177, bw, 14, askB ? "Sure? Click again" : "Reset back", false, this::resetBack).color = askB ? UPD_RED : 0;
             Object cur = Core.call("language");
             for (int i = 0; i < LANG_CODES.length; i++) {
                 final String code = LANG_CODES[i];
-                add(2, 20 + (i % 3) * 57, 198 + (i / 3) * 22, 56, 20, "    " + LANG_NAMES[i], code.equals(cur), () -> {
+                add(2, 20 + (i % 3) * 57, LANG_Y + (i / 3) * 22, 56, 20, "    " + LANG_NAMES[i], code.equals(cur), () -> {
                     Core.call("setLanguage", code); rebuildWidgets();
                 });
             }
@@ -1537,7 +1642,7 @@ public class MenuScreen extends Screen {
                 Core.call("setOnlineCounter", !onOn); rebuildWidgets();
             });
             boolean icOn = Core.bool("modIcons");
-            add(2, 20, 246, bw, 20, "Mod icons next to names: " + (icOn ? "ON" : "OFF"), icOn, () -> {
+            add(2, 20, privIconsY(), bw, 20, "Mod icons next to names: " + (icOn ? "ON" : "OFF"), icOn, () -> {
                 Core.call("setModIcons", !icOn); rebuildWidgets();
             });
         } else if (page == PRESETS) {
@@ -4121,6 +4226,14 @@ public class MenuScreen extends Screen {
             int img = (W - 176) / 3;
             int boxH = (int) ((H - 90) * 0.8f), top = 28 + (H - 52 - boxH - 16) / 2;   // your player: a bit smaller, in the middle of the height
             if (oldGui) { boxH = H - 90; top = 40; }
+            String[] pb = playBoard();
+            if (pb != null) {   // the Playtime list is above your player: it moves down and never lies under the list
+                int[] P = playL(pb);
+                drawPlaytime(ctx, pb, P, mouseX, mouseY, designClick && tourStep < 0, acc);
+                int from = P[1] + P[3] + 8, room = H - 42 - from;
+                boxH = Math.max(40, Math.min(boxH, room));
+                top = from + Math.max(0, (room - boxH) / 2);
+            }
             Minecraft mc = Minecraft.getInstance();
             String who = "XLetxzX";
             if (mc.player != null) {
@@ -4215,10 +4328,11 @@ public class MenuScreen extends Screen {
         } else if (page == SETTINGS) {
             ctx.drawString(font, lit("Settings"), 20, 40, tc(0xFFFFFFFF), false);
             winBar(ctx, mouseX, mouseY, acc);
+            if (resetAsk > 0 && System.currentTimeMillis() > resetAsk) { resetAsk = 0; rebuildWidgets(); }   // not confirmed: normal button again
             drawSection(ctx, "GENERAL", 62, 190);
-            drawSection(ctx, "LANGUAGES", 184, 190);
+            drawSection(ctx, "LANGUAGES", LANG_Y - 14, 190);
             // version and the Christmas countdown (was at the bottom of the start page)
-            int iy = 198 + ((LANG_CODES.length + 2) / 3) * 22 + 6;
+            int iy = LANG_Y + ((LANG_CODES.length + 2) / 3) * 22 + 6;
             if (iy + 10 < H - 26) {
                 LocalDateTime now = LocalDateTime.now();
                 LocalDateTime xmas = LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
@@ -4262,6 +4376,10 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Home: Playtime list below \"modules\" - who plays the most with the mod (only while the online counter is on, counts from this update on)",
+                "! Protection: the texts say that your name and playtime are in the Playtime list; whoever had the counter on before is only shown after a click on \"Show me in this list\"",
+                "+ Settings > Reset back: brings back everything you had before \"Reset all\", exactly like it was",
+                "+ Settings > Reset all: puts the whole mod back to the start (settings, HUD, keys, textures, waypoints, presets) - asks first and keeps a backup",
                 "* Emotes: the page has a clean see-through background now - you see your game softly blurred behind it",
                 "! Emotes: cards at the edge of the list show your skin too, and no text lies over another one in a small window",
                 "- Owner: the title \"Playing right now\" above the list is gone",
@@ -4893,7 +5011,7 @@ public class MenuScreen extends Screen {
         if (page == KEYS) drawKeysPage(ctx);
         if (tipOpen) drawProtectTip(ctx, tipMx, tipMy, tipClick, acc);
         if (page == SETTINGS && !setLook) {
-            for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, 205 + (i / 3) * 22);
+            for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, LANG_Y + 7 + (i / 3) * 22);
         }
         ctx.pose().popMatrix();
         if (page == SETTINGS && setLook) {

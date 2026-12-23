@@ -72,6 +72,27 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         }
     }
 
+    /** All keys of the mod as text, one line each: name=key (for "Reset back"). */
+    static String keysText() {
+        StringBuilder s = new StringBuilder();
+        for (KeyMapping k : keys()) s.append(k.getName()).append('=').append(k.saveString()).append('\n');
+        return s.toString();
+    }
+
+    /** Sets the keys from keysText() again. */
+    static void useKeys(String text) {
+        try {
+            for (String l : text.split("\n")) {
+                int i = l.indexOf('=');
+                if (i > 0) for (KeyMapping k : keys()) if (k.getName().equals(l.substring(0, i))) k.setKey(InputConstants.getKey(l.substring(i + 1).trim()));
+            }
+            KeyMapping.resetMapping();
+            net.minecraft.client.Minecraft.getInstance().options.save();
+        } catch (Throwable t) {
+            System.err.println("[XLetxzX] keys could not be brought back: " + t);
+        }
+    }
+
     /** Mods that open their own menu with Right Shift ("" = none of them is there). */
     private static final String SHIFT_MODS = shiftMods();
 

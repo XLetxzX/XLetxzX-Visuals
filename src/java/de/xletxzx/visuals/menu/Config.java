@@ -61,6 +61,24 @@ public class Config {
 
     public static Config get() { return instance; }
 
+    public static Path file() { return FILE; }
+
+    /** Settings > "Reset back": the look from the backup (null = not readable), and using it. */
+    public static Config read(String json) { return GSON.fromJson(json, Config.class); }
+    public static void use(Config c) { instance = c; save(); }
+
+    /** Settings > "Reset all": the look of a new player. The tour does not open again by itself. */
+    static void resetAll() {
+        Config n = new Config();
+        n.startBackground();
+        n.newLook();
+        n.defVer = de.xletxzx.visuals.OwnerDefaults.DEF_VER;
+        n.tutoDone = instance.tutoDone;
+        n.menuKeyCheckedFor = instance.menuKeyCheckedFor;
+        instance = n;
+        save();
+    }
+
     public static void load() {
         try {
             if (Files.exists(FILE)) instance = GSON.fromJson(Files.readString(FILE), Config.class);
