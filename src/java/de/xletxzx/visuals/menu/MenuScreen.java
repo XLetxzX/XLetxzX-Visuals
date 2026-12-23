@@ -665,39 +665,49 @@ public class MenuScreen extends Screen {
         for (String s : all.split(",\\s*")) if (!s.isBlank()) names.add(s.trim());
         int total = Core.num("onlineTotal");
         int allTime = Core.num("onlineAllTime");
-        // 2026-12-22 (user): clean - no hard black shadow at the right / bottom, no thick bar; same look as the "modules on" list
-        int cols = names.size() > 12 ? 2 : 1, colW = 116, rowH = 13;
-        int rows = Math.min(16, Math.max(1, (names.size() + cols - 1) / cols));
-        boolean more = names.size() > cols * 16;
-        String title = "Playing right now: " + names.size();
+        // 2026-12-23 (user): bigger, cleaner, more colour - big number, every player has an own colour with the first letter
+        int rowH = 22, n0 = names.size(), maxRows = Math.max(3, Math.min(12, (H - 30 - 30 - 72) / rowH));
+        int colW = 150, cols = Math.max(1, Math.min(Math.max(1, (W - 60) / colW), (n0 + maxRows - 1) / maxRows));
+        int rows = Math.max(1, Math.min(maxRows, (n0 + cols - 1) / cols));
+        int shownNames = Math.min(n0, rows * cols), hidden = n0 - shownNames;
+        String num = String.valueOf(n0), title = "Playing right now";
         String foot = allTime > 0 ? allTime + " players all time" : total >= 0 ? total + " players in the last 30 days" : "";
-        int liveW = tw("LIVE") + 18;
-        int bw = Math.max(Math.max(180, tw(title) + liveW + 36), Math.max(cols * colW + 24, tw(foot) + 24));
-        int bh = 34 + rows * rowH + (more ? 12 : 0) + (foot.isEmpty() ? 4 : 24);
-        int bx = 28, by = 30;
-        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 8, 0xF80B0D14, false);
-        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 8, 0x40FFFFFF, true);
-        ctx.drawString(font, lit(title), bx + 12, by + 11, tc(0xFFFFFFFF), false);
-        int lx = bx + bw - 10 - liveW;
-        de.xletxzx.visuals.XTitleScreen.round(ctx, lx, by + 8, liveW, 13, 6, 0x263DDC84, false);
-        de.xletxzx.visuals.XTitleScreen.round(ctx, lx + 6, by + 12, 4, 4, 2, 0xFF3DDC84, false);
-        ctx.drawString(font, lit("LIVE"), lx + 13, by + 11, 0xFF3DDC84, false);
-        ctx.fill(bx + 12, by + 26, bx + bw - 12, by + 27, 0x1EFFFFFF);
-        int y0 = by + 33;
-        if (names.isEmpty()) ctx.drawString(font, lit("Nobody is online right now."), bx + 12, y0, tc(0xFFC8CAD8), false);
-        for (int i = 0; i < names.size() && i / cols < 16; i++) {
-            int cx = bx + 12 + (i % cols) * colW, cy = y0 + (i / cols) * rowH;
-            de.xletxzx.visuals.XTitleScreen.round(ctx, cx, cy + 2, 4, 4, 2, 0xFFFF7EC8, false);
-            String nm = names.get(i);
-            while (nm.length() > 2 && font.width(nm) > colW - 16) nm = nm.substring(0, nm.length() - 1);
-            ctx.drawString(font, Component.literal(nm), cx + 10, cy, tc(0xFFE6E6F2), false);
+        int numW = Math.round(font.width(num) * 2.5f), liveW = tw("LIVE") + 22, textX = 16 + numW + 10;
+        int bw = Math.max(Math.max(236, textX + Math.max(tw(title), tw(foot)) + 14 + liveW + 14), cols * colW + 20);
+        int bh = 54 + rows * rowH + (hidden > 0 ? 14 : 0) + 8;
+        int bx = 28, by = 30, pink = 0xFFFF7EC8, purple = 0xFFB47CFF, green = 0xFF3DDC84;
+        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 11, 0xFA0D0F18, false);
+        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 11, 0x70B47CFF, true);
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(bx + 16, by + 13);
+        ctx.pose().scale(2.5f, 2.5f);
+        ctx.drawString(font, num, 0, 0, pink, false);
+        ctx.pose().popMatrix();
+        ctx.drawString(font, lit(title), bx + textX, by + (foot.isEmpty() ? 19 : 13), tc(0xFFFFFFFF), false);
+        if (!foot.isEmpty()) ctx.drawString(font, lit(foot), bx + textX, by + 26, tc(0xFF9C9FB8), false);
+        int lx = bx + bw - 14 - liveW;
+        de.xletxzx.visuals.XTitleScreen.round(ctx, lx, by + 15, liveW, 16, 8, 0x303DDC84, false);
+        float pulse = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() % 2000 / 2000.0 * Math.PI * 2);   // the dot breathes slowly
+        de.xletxzx.visuals.XTitleScreen.round(ctx, lx + 7, by + 21, 4, 4, 2, lerpCol(0xFF1C6B42, green, pulse), false);
+        ctx.drawString(font, lit("LIVE"), lx + 15, by + 19, green, false);
+        for (int i = 0, all0 = bw - 28; i < 40; i++)   // line from pink to purple
+            ctx.fill(bx + 14 + all0 * i / 40, by + 43, bx + 14 + all0 * (i + 1) / 40, by + 44, lerpCol(pink, purple, i / 39.0));
+        int y0 = by + 51, cw = (bw - 20) / cols;
+        if (names.isEmpty()) ctx.drawString(font, lit("Nobody is online right now."), bx + 16, y0 + 6, tc(0xFFC8CAD8), false);
+        int[] colors = {0xFFFF7EC8, 0xFF5CB8FF, 0xFF4FE3A1, 0xFFFFC85C, 0xFFB47CFF, 0xFFFF8A65, 0xFF4DE0E0, 0xFFFF6B81};
+        for (int i = 0; i < shownNames; i++) {
+            int cx = bx + 10 + (i % cols) * cw, cy = y0 + (i / cols) * rowH, rw = cw - (cols > 1 ? 4 : 0), c = colors[i % colors.length] & 0xFFFFFF;
+            boolean hov = inRect(mx, my, cx, cy, rw, rowH - 3);
+            de.xletxzx.visuals.XTitleScreen.round(ctx, cx, cy, rw, rowH - 3, 6, (hov ? 0x38000000 : 0x1C000000) | c, false);
+            de.xletxzx.visuals.XTitleScreen.round(ctx, cx + 3, cy + 3, 13, 13, 4, 0xFF000000 | c, false);
+            String nm = names.get(i), first = "?";
+            for (int k = 0; k < nm.length(); k++) if (Character.isLetterOrDigit(nm.charAt(k))) { first = nm.substring(k, k + 1).toUpperCase(java.util.Locale.ROOT); break; }
+            ctx.drawString(font, first, cx + 10 - font.width(first) / 2, cy + 6, 0xFF12141C, false);
+            while (nm.length() > 2 && font.width(nm) > rw - 40) nm = nm.substring(0, nm.length() - 1);
+            ctx.drawString(font, Component.literal(nm), cx + 22, cy + 6, tc(0xFFFFFFFF), false);
+            de.xletxzx.visuals.XTitleScreen.round(ctx, cx + rw - 11, cy + 8, 4, 4, 2, green, false);
         }
-        int fy = y0 + rows * rowH;
-        if (more) { ctx.drawString(font, lit("+ " + (names.size() - cols * 16) + " more"), bx + 12, fy, tc(0xFF8F91A8), false); fy += 12; }
-        if (!foot.isEmpty()) {
-            ctx.fill(bx + 12, fy + 2, bx + bw - 12, fy + 3, 0x1EFFFFFF);
-            ctx.drawString(font, lit(foot), bx + 12, fy + 9, tc(0xFF8F91A8), false);
-        }
+        if (hidden > 0) ctx.drawString(font, lit("+ " + hidden + " more"), bx + 16, y0 + rows * rowH + 3, tc(0xFF9C9FB8), false);
         // a click outside the list closes it
         if (click && !inRect(mx, my, bx, by, bw, bh)) ownerListOpen = false;
     }
@@ -4257,6 +4267,12 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Extras > Tweaks > Invisibility: you see yourself invisible, like with the effect - all others see you as always",
+                "+ Extras > Armor HUD > Only this warning: no ugly breaking sounds of other armor mods any more, only our warning",
+                "* The star with the Christmas hat is the mod icon for everybody now - Extras > Icon changes it back",
+                "* Owner: the list \"Playing right now\" is bigger, cleaner and has more colour",
+                "+ Extras > Custom Sky: 5 new skies - Vaporwave, Blue Hour, Heaven, Sakura Galaxy and Aurora Ocean",
+                "! Extras > Custom Sky: all skies are painted new and much sharper - the clouds have clear edges, nothing is blurry any more",
                 "+ Extras > Skys: sky packs work by themselves now, this mod draws them - you need no Skyboxify any more (all Minecraft versions)",
                 "+ Extras > Custom Sky is there for everybody now: 20 skies for day and night, in every Minecraft version - no pack needed",
                 "! Spotify HUD: the cover sits exactly on the screen pixels and is sharper, most of all when the HUD is big",
