@@ -441,8 +441,6 @@
                   },
     "light":  {
                   "noShade":  true,
-                  "noAo":  true,
-                  "aoBefore":  false,
                   "fullbright":  true,
                   "brightness":  100,
                   "brightMenus":  true,
@@ -1358,7 +1356,6 @@
                  "entityDistance":  75,
                  "particlesMin":  true,
                  "cloudsOff":  true,
-                 "aoOff":  false,
                  "fastLeaves":  true,
                  "noImprovedTrans":  true,
                  "noFade":  true,
