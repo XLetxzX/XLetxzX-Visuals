@@ -55,12 +55,45 @@ public final class OnlineCounter {
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
             String name = mc.getUser().getName();
-            if (!async(() -> { if (post("/ping", "{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\"}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
+            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"list\":" + p.list + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
         }
     }
 
     // 2026-12-21 (user): leaving a world or closing the game sends NOTHING (no /bye) - the server shows you offline
     // by itself a few minutes after the last 3-minute report (Cloudflare request limit).
+
+    // ---- Home > Playtime: who plays the most with the mod. Comes with the answer to the 3-minute report, no extra request.
+    private static volatile String[] board;
+    private static volatile long ownMs;
+    static String[] board() { return board; }
+    static long ownMs() { return ownMs; }
+
+    /** The report. False = the server was not reached at all. */
+    private static boolean ping(String json) {
+        try {
+            HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/ping"))
+                .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json")
+                .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
+                .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8)).build();
+            HttpResponse<String> r = CLIENT.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (r.statusCode() == 200) readBoard(r.body());
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    static void readBoard(String body) {
+        try {
+            if (body == null || !body.startsWith("{")) return;   // an older server only says "ok"
+            JsonObject o = JsonParser.parseString(body).getAsJsonObject();
+            List<String> l = new ArrayList<>();
+            for (JsonElement e : o.getAsJsonArray("top")) {
+                String n = clean(e.getAsJsonObject().get("name").getAsString());
+                if (!n.isEmpty() && l.size() < 10) l.add(n + "\t" + Math.max(0, e.getAsJsonObject().get("ms").getAsLong()));
+            }
+            ownMs = o.has("ms") ? Math.max(0, o.get("ms").getAsLong()) : 0;
+            board = l.toArray(new String[0]);
+        } catch (Exception ignored) {}   // the last list stays
+    }
 
     private static int retries;
     /**
@@ -74,6 +107,8 @@ public final class OnlineCounter {
 
     /** Called when the player switches the counter off: their name is removed right away. */
     static void forget() {
+        board = null;
+        ownMs = 0;
         try {
             String name = Minecraft.getInstance().getUser().getName();
             Thread t = new Thread(() -> post("/forget", "{\"name\":\"" + clean(name) + "\"}"), "XLetxzX-Online-Forget");

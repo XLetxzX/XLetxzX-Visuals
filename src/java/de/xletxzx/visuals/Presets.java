@@ -315,6 +315,12 @@ final class Presets {
         refresh();
     }
 
+    /** Settings > "Reset all" (a backup was made before, see ResetAll). */
+    static void deleteAll() {
+        refresh();
+        for (Entry e : new ArrayList<>(list())) delete(e.name);
+    }
+
     static boolean apply(String name) {
         try {
             JsonObject o = JsonParser.parseString(Files.readString(dir().resolve(name + ".json"))).getAsJsonObject();

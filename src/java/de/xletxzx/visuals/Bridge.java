@@ -324,10 +324,19 @@ public final class Bridge {
         p.asked = true;
         p.askedVer = 2;
         p.online = on;
+        p.list = on;   // the texts at every switch say that your name and playtime are in the Playtime list then
         Config.save();
         if (was && !on) OnlineCounter.forget();
         if (!was && on) OnlineCounter.pingSoon();
     }
+
+    /** Home > Playtime: {"name TAB ms", ...}, null = counter off or the server did not answer yet. */
+    public static String[] playtime() { return Config.get().privacy.online ? OnlineCounter.board() : null; }
+    /** Your own playtime in minutes. */
+    public static int playtimeOwn() { return (int) (OnlineCounter.ownMs() / 60000); }
+    public static boolean playtimeListed() { return Config.get().privacy.list; }
+    /** "Show me in this list" was clicked (players who switched the counter on before the list existed). */
+    public static void joinPlaytime() { Config.get().privacy.list = true; Config.save(); OnlineCounter.pingSoon(); }
 
     public static boolean isOwner() { return OnlineCounter.isOwner(); }
     /** True in the Owner jar (marker file), also without an owner key. */
@@ -377,6 +386,23 @@ public final class Bridge {
         Config.get().fx.forceEnglish = "en_us".equals(code);
         Config.save();
         XLetxzXVisuals.setLang(Minecraft.getInstance(), code);
+    }
+
+    /** Settings > "Reset all": false = nothing was reset (no backup possible). */
+    public static boolean resetAll(String keys) {
+        if (!ResetAll.run(keys)) return false;
+        extras = null;   // the pages start fresh, too
+        packs = null;
+        return true;
+    }
+
+    /** Settings > "Reset back": is there something to bring back? */
+    public static boolean canResetBack() { return ResetAll.latest() != null; }
+    /** Everything like before "Reset all". Returns the keys from then, null = did not work. */
+    public static String resetBack(String keysNow) {
+        String keys = ResetAll.back(keysNow);
+        if (keys != null) { extras = null; packs = null; }
+        return keys;
     }
 
     public static int perfLevel() { return Config.get().perf.level; }

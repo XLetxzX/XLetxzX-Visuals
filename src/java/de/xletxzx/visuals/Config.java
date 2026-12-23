@@ -936,6 +936,7 @@ public class Config {
         public boolean asked = false;     // the first-start question was answered
         public boolean online = false;    // send "I am playing" (your Minecraft name) to the counter
         public int askedVer = 0;          // 2 = the "show your icon?" question (v1.5) was answered
+        public boolean list = false;      // in the public Playtime list on Home (only set where the text says so)
         public int tipVer = 0;            // 3 = the "Protection is on" tip was confirmed
     }
     public Privacy privacy = new Privacy();
@@ -972,7 +973,7 @@ public class Config {
 
     private static final Path FILE = OldName.settings(FabricLoader.getInstance().getConfigDir(), false);
 
-    private static Path file() {
+    static Path file() {
         return FILE;
     }
 
@@ -1046,6 +1047,35 @@ public class Config {
         n.presetStart = o.presetStart; n.presetLast = o.presetLast; n.presetDefault = o.presetDefault;
         if (n.fx == null) n.fx = new Fx();
         n.fx.menuKey = o.fx.menuKey; n.fx.forceEnglish = o.fx.forceEnglish; n.fx.discord = o.fx.discord;
+        n.fix();
+        inst = n;
+        save();
+    }
+
+    /**
+     * Settings > "Reset all": standard settings like for a new player (also in the Owner jar). Only the language and what
+     * the player chose in Protection stay, so nothing is ever sent that was switched off before.
+     */
+    static void resetAll() {
+        Config o = get(), n = new Config();
+        n.privacy = o.privacy;
+        n.fx.discord = o.fx.discord; n.fx.forceEnglish = o.fx.forceEnglish; n.fx.englishSet = o.fx.englishSet;
+        n.packMerged = o.packMerged;
+        n.icon = 1; n.iconVer = 1;
+        n.defVer = OwnerDefaults.DEF_VER;
+        n.fix();
+        n.nea.on = false;
+        n.markAll = true;
+        inst = n;
+        save();
+    }
+
+    /** Settings > "Reset back": the settings of the backup. Language and Protection stay like they are right now. */
+    static void bringBack(Config n) {
+        Config o = get();
+        n.privacy = o.privacy;
+        if (n.fx == null) n.fx = new Fx();
+        n.fx.discord = o.fx.discord; n.fx.forceEnglish = o.fx.forceEnglish; n.fx.englishSet = o.fx.englishSet;
         n.fix();
         inst = n;
         save();

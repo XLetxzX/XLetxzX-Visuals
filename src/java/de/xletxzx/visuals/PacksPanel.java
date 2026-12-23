@@ -286,6 +286,9 @@ final class PacksPanel {
     /** How many choices are only previewed (the menu shows "Apply" at the bottom right then). */
     static int pending() { return PENDING.size(); }
 
+    /** Forgets every choice that is only previewed. */
+    static void discard() { PENDING.clear(); dirty = false; }
+
     /** "Apply": the previewed choices are used from now on. */
     void commit() {
         for (Map.Entry<String, String> e : PENDING.entrySet()) {

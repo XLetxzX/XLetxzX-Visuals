@@ -31,7 +31,7 @@ final class SearchPanel {
         {"Keybinds", "Settings", "#keycap", "keys"}, {"Zoom key", "Keybinds", "#keycap", "keys"}, {"Freelook key", "Keybinds", "#keycap", "keys"}, {"Emote key", "Keybinds", "#keycap", "keys"}, {"Menu key", "Settings", "#keycap", "perf"}, {"Languages", "Settings", "#globe", "perf"},
         {"Full screen", "Customize this menu", "#image", "look"}, {"3D buttons", "Settings", "#box", "perf"}, {"Title screen", "Customize this menu", "#monitor", "look"},
         {"Old GUI", "Customize this menu", "#image", "look"}, {"Extras cards (left / right, up / down)", "Customize this menu", "#star", "look"},
-        {"Restore video settings", "Settings", "#reset", "perf"}, {"Window size", "Settings", "#image", "perf"},
+        {"Restore video settings", "Settings", "#reset", "perf"}, {"Reset all", "Settings", "#reset", "perf"}, {"Reset back", "Settings", "#reset", "perf"}, {"Window size", "Settings", "#image", "perf"},
         {"Protection", "Settings", "#lock", "10"}, {"Discord status", "Protection", "#lock", "10"}, {"Online counter", "Protection", "#lock", "10"},
         {"Mod icons next to names", "Protection", "#tag", "10"},
         {"Colours & background", "Settings", "#palette", "look"}, {"Button colour", "Colours & background", "#palette", "look"},

@@ -54,7 +54,23 @@ public final class Waypoints {
     private static Data data;
     private static String lastSaved = "";
 
-    private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("xletxzx_waypoints.json"); }
+    static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("xletxzx_waypoints.json"); }
+
+    /** Settings > "Reset back": reads the file again and adds the waypoints that were made after the reset. */
+    static void reload(List<Wp> later) {
+        data = null;
+        cfg().list.addAll(later);
+        save();
+    }
+
+    /** Settings > "Reset all": no waypoints any more and switched off, like on the first start. */
+    static void resetAll() {
+        Data d = new Data();
+        d.v = 2;
+        d.on = false;
+        data = d;
+        save();
+    }
 
     public static Data cfg() {
         if (data == null) load();
