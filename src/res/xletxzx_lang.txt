@@ -743,3 +743,9 @@ The picture of the song on the left.|Das Bild vom Lied links.|||||
 How far the song is, with the times.|Wie weit das Lied ist, mit den Zeiten.|||||
 Your hand swings as fast as you want|Deine Hand schlägt so schnell du willst|||||
 Make your hand swing slower or faster and see more with a bigger FOV. Only the look changes, not your damage.|Lass deine Hand langsamer oder schneller schlagen und sieh mehr mit größerem FOV. Nur das Aussehen ändert sich, nicht dein Schaden.|||||
+Only this warning|Nur diese Warnung|||||
+Other armor mods play no breaking sound any more.|Andere Rüstungs-Mods machen kein Kaputt-Geräusch mehr.|||||
+Playing right now|Spielen gerade|||||
+Invisibility|Unsichtbarkeit|||||
+Only you see it, all others see you as always.|Nur du siehst es, alle anderen sehen dich wie immer.|||||
+See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.|Mehr sehen in der Ego-Ansicht: Feuer, Schild und Totem tiefer, eigene Rüstung ausblenden oder dich unsichtbar machen - nur für dich.|||||
