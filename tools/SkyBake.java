@@ -48,6 +48,12 @@ public class SkyBake {
         add("Galaxy", 0f, 1, L().sky(0x1C1470, 0x3C2CA4, 0x7850CC, 0xB888E4).ne(1f, 0x8070FF, 0xFFB0F0, 0x40B0FF).st(.6f), L().sky(0x03020C, 0x07061C, 0x0E0B30, 0x1C1644).ne(1.45f, 0x5A4CF0, 0xFF8CD0, 0x2A8CE0).st(1f));
         add("Nebula", 0f, 1, L().sky(0x0C3C70, 0x1C6C9C, 0x50A4BC, 0xA8D4D0).ne(1f, 0x30E0D0, 0xFFC8A0, 0x4070FF).st(.6f), L().sky(0x01060C, 0x03101C, 0x072030, 0x103848).ne(1.45f, 0x18B0A8, 0xFFA060, 0x2C50D8).st(1f));
         add("Midnight", .26f, 1.2f, L().sky(0x0A1E54, 0x1A4088, 0x3C70B8, 0x84B4E0).cl(0xDCEAFC, 0x4870AC).st(.2f), L().sky(0x010208, 0x030714, 0x071228, 0x102444).cl(0x34507C, 0x081226).ne(.6f, 0x4A66B0, 0xB4C4EE, 0x263A7E).st(1f));
+        // 2026-12-23 (user): five more really beautiful ones (always add at the end, the number of a sky is saved in the settings)
+        add("Vaporwave", .40f, 1.35f, L().sky(0x24148C, 0x7A2CD0, 0xFF5CB0, 0xFFC06A).cl(0xFFD0E8, 0x7A3CC8).gl(.9f, 0xFFF0A0).st(.35f), L().sky(0x07031E, 0x1E0A52, 0x6A1C80, 0xD0407C).cl(0xF070C0, 0x2C1064).ne(.6f, 0x6A40F0, 0xFF70D0, 0x2080F0).gl(.5f, 0xFF9060).st(.9f));
+        add("Blue Hour", .44f, 1.3f, L().sky(0x123A9C, 0x2F66CC, 0x9A90DC, 0xFFB490).cl(0xFFD2C4, 0x4C5CB4).gl(.75f, 0xFFE0A8), L().sky(0x020718, 0x081640, 0x1E2E78, 0x6A4C90).cl(0x8C80C8, 0x101C50).ne(.5f, 0x4A6CE0, 0xC8B8FF, 0x2C48B0).gl(.35f, 0xE09090).st(1f));
+        add("Heaven", .60f, 1.6f, L().sky(0x4C9CF0, 0x8CC4F8, 0xFFE6C0, 0xFFF4DC).cl(0xFFFFFF, 0xF0C08C).gl(.9f, 0xFFFFF0), L().sky(0x0C1030, 0x222858, 0x6C5870, 0xC09478).cl(0xE8C8A0, 0x3A3460).ne(.5f, 0xB08CD0, 0xFFE0B0, 0x5868C0).gl(.5f, 0xFFD890).st(.95f));
+        add("Sakura Galaxy", .36f, 1.2f, L().sky(0x5C3CC0, 0xA468E0, 0xFF9CD4, 0xFFD6E4).cl(0xFFFFFF, 0xE888C8).ne(.8f, 0xFF90E0, 0xFFE8FF, 0x80A0FF).st(.5f), L().sky(0x08031C, 0x1C0A40, 0x4C1A68, 0x98407C).cl(0xF090C8, 0x301050).ne(1.3f, 0xD050D0, 0xFFB0E0, 0x5060F0).st(1f));
+        add("Aurora Ocean", .30f, 1.1f, L().sky(0x0468B0, 0x149CC8, 0x60DCD0, 0xC8FFE4).cl(0xFFFFFF, 0x68C4D0).au(.5f, 0xB0FFE0, 0xC0E0FF), L().sky(0x010818, 0x042038, 0x085068, 0x148C88).cl(0x48B0A8, 0x062C40).ne(.4f, 0x2090C0, 0x90F0E0, 0x3050C0).au(1.2f, 0x30FFC0, 0x4080FF).st(1f));
     }
 
     // ------------------------------------------------------------ noise
@@ -103,32 +109,38 @@ public class SkyBake {
         return lerp(lerp(lerp(v[k + j + i], v[k + j + i1], fx), lerp(v[k + j1 + i], v[k + j1 + i1], fx), fy), lerp(lerp(v[k1 + j + i], v[k1 + j + i1], fx), lerp(v[k1 + j1 + i], v[k1 + j1 + i1], fx), fy), fz);
     }
     static final float R = 70, T = .75f;
-    static float dens(Sky s, float x, float alt, float z, boolean fine) {
+    /** detail: 0 = only the rough shape, 1 = with small heaps, more = also very fine edges (1 + how strong). */
+    static float dens(Sky s, float x, float alt, float z, float detail) {
         float hf = (alt - 1) / (T * s.scale); if (hf <= 0 || hf >= 1) return 0;
         float f = .30f / s.scale, ox = s.seed * .137f, oz = s.seed * .071f;
         float big = tex(VA, x * f * .23f + oz, .31f + s.seed * .01f, z * f * .23f + ox);                 // where there are clouds at all
-        float cov = s.cover + (big - .52f) * 1.5f - .9f * smooth(1.5f, .75f, (float) Math.sqrt(x * x + z * z));   // free sky right above you if (cov <= 0.02f) return 0; if (cov > .85f) cov = .85f;
+        float cov = s.cover + (big - .52f) * 1.5f - .9f * smooth(1.5f, .75f, (float) Math.sqrt(x * x + z * z));   // free sky right above you
+        if (cov < -.45f) return 0;                                                                        // can never become a cloud
         float prof = smooth(0, .10f, hf) * (1 - smooth(.25f, 1f, hf) * .75f);                              // flat below, round above
-        float d = (tex(VA, x * f + ox, alt * f, z * f + oz) * prof - (.86f - cov * .62f)) / .20f; if (d <= 0) return 0;
-        if (d > 1) d = 1;
-        if (fine) { float e = tex(VB, x * f * 2.7f, alt * f * 2.7f, z * f * 2.7f); d -= (1 - e) * .70f * (1 - d * .75f); }
+        float d = tex(VA, x * f + ox, alt * f, z * f + oz) * prof - (.86f - cov * .62f);
+        if (detail <= 0) { d /= .16f; return d < 0 ? 0 : d > 1 ? 1 : d; }
+        if (d < -.12f) return 0;
+        // small heaps on the big ones: they move the edge itself, so it stays clear and does not get foggy
+        d += (tex(VB, x * f * 2.3f, alt * f * 2.3f, z * f * 2.3f) - .56f) * .30f;
+        if (detail > 1 && d > -.06f && d < .20f) d += ((tex(VB, x * f * 6.1f + .3f, alt * f * 6.1f, z * f * 6.1f) - .56f) * .15f + (tex(VB, x * f * 15.7f + .7f, alt * f * 15.7f, z * f * 15.7f) - .56f) * .06f) * (detail - 1);
+        d /= .075f; if (d > 1) d = 1;
         return d < 0 ? 0 : d;
     }
     /** out[0] = how much cloud, out[1] = how bright it is. */
     static void cloud(Sky s, float dx, float dy, float dz, float jit, float[] out) {
         out[0] = out[1] = 0; if (dy < .012f || s.cover <= 0) return;
         float top = 1 + T * s.scale, b = R * dy, t0 = -b + (float) Math.sqrt(b * b + 2 * R + 1), t1 = -b + (float) Math.sqrt(b * b + 2 * R * top + top * top);
-        int n = 60; float st = (t1 - t0) / n, tr = 1, li = 0, sig = 9f / s.scale;
+        int n = 100; float st = (t1 - t0) / n, tr = 1, li = 0, sig = 9f / s.scale;
         for (int i = 0; i < n && tr > .015f; i++) {
             float t = t0 + (i + jit) * st, x = dx * t, z = dz * t, alt = (float) Math.sqrt((R + dy * t) * (R + dy * t) + x * x + z * z) - R;
-            float d = dens(s, x, alt, z, true); if (d <= 0) continue;
+            float d = dens(s, x, alt, z, 1 + smooth(9, 3, t)); if (d <= 0) continue;
             float od = 0, q = .035f * s.scale, at = 0;
-            for (int k = 0; k < 6; k++) { at += q; od += dens(s, x + .50f * at, alt + .76f * at, z + .41f * at, k < 3) * q; q *= 1.5f; }
+            for (int k = 0; k < 6; k++) { at += q; od += dens(s, x + .50f * at, alt + .76f * at, z + .41f * at, k < 3 ? 1 : 0) * q; q *= 1.5f; }
             float hf = (alt - 1) / (T * s.scale), sun = (float) (Math.exp(-od * sig * .85f) * .72 + Math.exp(-od * sig * .2f) * .28);
             float a = 1 - (float) Math.exp(-d * sig * Math.min(st, .16f * s.scale) * 1.25f), lum = sun * .80f + (.06f + .22f * hf);
             li += tr * a * lum; tr *= 1 - a;
         }
-        float a = 1 - tr; if (a > .001f) { out[1] = clamp(li / a); out[0] = clamp(a * 1.02f) * smooth(.012f, .085f, dy); }
+        float a = 1 - tr; if (a > .001f) { out[1] = clamp(li / a); out[0] = smooth(.05f, .82f, a) * smooth(.012f, .085f, dy); }   // clear edges
     }
 
     // ------------------------------------------------------------ one point
@@ -165,17 +177,20 @@ public class SkyBake {
     static int b(float v) { return v < 0 ? 0 : v > 255 ? 255 : (int) v; }
     static int pack(float[] c, int i, int j) { float g = (hash(i, j, 1, 5) + hash(i, j, 2, 9) - 1) * .8f + .5f; return b(c[0] + g) << 16 | b(c[1] + g) << 8 | b(c[2] + g); }
 
+    /** The upper half of the sky gets 4/5 of the rows (it is what you look at), the lower half the rest. SkyDraw.ballPoint does the same. */
+    static double lat(int j, int h) { double v = (j + .5) / h; return v < .8 ? Math.PI / 2 * (1 - v / .8) : -Math.PI / 2 * (v - .8) / .2; }
+
     /** Clouds of the upper half as a map: {amount, light} per pixel; the lower half shows them turned (like looking down on clouds). */
     static float[] clouds(Sky s, int w, int h) {
-        float[] o = new float[w * (h / 2) * 2]; if (s.cover <= 0) return o;
-        IntStream.range(0, h / 2).parallel().forEach(j -> { float[] q = new float[2]; double lat = Math.PI / 2 - (j + .5) / h * Math.PI; float y = (float) Math.sin(lat), r = (float) Math.cos(lat);
+        int up = h * 4 / 5; float[] o = new float[w * up * 2]; if (s.cover <= 0) return o;
+        IntStream.range(0, up).parallel().forEach(j -> { float[] q = new float[2]; double lat = lat(j, h); float y = (float) Math.sin(lat), r = (float) Math.cos(lat);
             for (int i = 0; i < w; i++) { double a = (i + .5) / w * Math.PI * 2; cloud(s, r * (float) Math.sin(a), y, r * (float) Math.cos(a), .35f + .3f * hash(i, j, 8, 3), q); o[(j * w + i) * 2] = q[0]; o[(j * w + i) * 2 + 1] = q[1]; } });
         return o;
     }
     static BufferedImage map(Sky s, Look l, float[] cl, int w, int h) {
         int[] px = new int[w * h];
-        IntStream.range(0, h).parallel().forEach(j -> { float[] c = new float[3], q = new float[2]; double lat = Math.PI / 2 - (j + .5) / h * Math.PI; float y = (float) Math.sin(lat), r = (float) Math.cos(lat);
-            int cj = j < h / 2 ? j : h - 1 - j, off = j < h / 2 ? 0 : w * 3 / 8;
+        int up = h * 4 / 5; IntStream.range(0, h).parallel().forEach(j -> { float[] c = new float[3], q = new float[2]; double lat = lat(j, h); float y = (float) Math.sin(lat), r = (float) Math.cos(lat);
+            int cj = j < up ? j : Math.max(0, up - 1 - (j - up) * 4), off = j < up ? 0 : w * 3 / 8;
             for (int i = 0; i < w; i++) { double a = (i + .5) / w * Math.PI * 2; int k = (cj * w + (i + off) % w) * 2; q[0] = cl[k]; q[1] = cl[k + 1]; point(s, l, r * (float) Math.sin(a), y, r * (float) Math.cos(a), q, c); px[j * w + i] = pack(c, i, j); } });
         BufferedImage o = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB); o.setRGB(0, 0, w, h, px, 0, w); return o;
     }
@@ -213,12 +228,12 @@ public class SkyBake {
                 ImageIO.write(o, "png", new File(out, "sheet" + part + ".png")); }
             System.out.println("sheets " + (System.nanoTime() - t0) / 1000000 + " ms"); return;
         }
-        StringBuilder txt = new StringBuilder(); int W = 2048, H = 1024;
-        for (int i = 0; i < S.size(); i++) { Sky s = S.get(i); float[] cl = clouds(s, W, H);
+        StringBuilder txt = new StringBuilder(); int W = 4096, H = 1280; Set<String> only = new HashSet<>(Arrays.asList(System.getProperty("only", "").split(",")));
+        for (int i = 0; i < S.size(); i++) { Sky s = S.get(i); txt.append(s.name).append('|').append(String.format("%06X|%06X", mix(s.d.h, s.d.l, .15f), mix(s.n.h, s.n.l, .15f))).append('|').append(s.d.stars).append('|').append(s.n.stars).append('\n');
+            if (!only.contains("") && !only.contains("" + i)) continue; float[] cl = clouds(s, W, H);
             jpg(map(s, s.d, cl, W, H), new File(out, i + "d.jpg"), .93f); jpg(map(s, s.n, cl, W, H), new File(out, i + "n.jpg"), .94f); jpg(view(s, s.d, 320, 180, yaw(s), .36f, 90), new File(out, i + "t.jpg"), .93f);
             byte[] st = new byte[STARS]; float[] q = new float[2]; for (int k = 0; k < STARS; k++) { float[] v = star(k); cloud(s, v[0], v[1], v[2], .5f, q); st[k] = (byte) (int) (255 * smooth(.03f, .3f, v[1]) * clamp(1 - q[0] * 1.6f)); }
             try (var o = new FileOutputStream(new File(out, i + "s.bin"))) { o.write(st); }
-            txt.append(s.name).append('|').append(String.format("%06X|%06X", mix(s.d.h, s.d.l, .15f), mix(s.n.h, s.n.l, .15f))).append('|').append(s.d.stars).append('|').append(s.n.stars).append('\n');
             System.out.println(i + " " + s.name + " " + (System.nanoTime() - t0) / 1000000 + " ms"); }
         try (var o = new FileOutputStream(new File(out, "skies.txt"))) { o.write(txt.toString().getBytes("UTF-8")); }
     }
