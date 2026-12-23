@@ -105,7 +105,10 @@ public final class SkyDraw {
 
     private static void ballPoint(VertexConsumer b, int i, int j) {
         double a = i / (double) SLICES * Math.PI * 2, lat = Math.PI / 2 - j / (double) STACKS * Math.PI, r = Math.cos(lat) * 100;
-        b.addVertex((float) (Math.sin(a) * r), (float) (Math.sin(lat) * 100), (float) (Math.cos(a) * r)).setUv(i / (float) SLICES, j / (float) STACKS).setColor(0xFFFFFFFF);
+        // the sky above you has 4/5 of the rows of the picture, so it is sharp there (same as SkyBake.lat)
+        float v = j * 2 <= STACKS ? j * 2 / (float) STACKS * 0.8f : 0.8f + (j * 2 - STACKS) / (float) STACKS * 0.2f;
+        v = Math.max(0.0005f, Math.min(0.9995f, v));
+        b.addVertex((float) (Math.sin(a) * r), (float) (Math.sin(lat) * 100), (float) (Math.cos(a) * r)).setUv(i / (float) SLICES, v).setColor(0xFFFFFFFF);
     }
 
     /** A flat picture in the direction d, size = degrees from its middle to its edge, pic = 0 sun, 1 moon, 2 star. */

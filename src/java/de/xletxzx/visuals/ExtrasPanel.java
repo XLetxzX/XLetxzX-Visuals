@@ -223,7 +223,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "new1", CSKY, "new1", SWINGSP, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "new1", CSKY, "new1", SWINGSP, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "new1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -590,7 +590,7 @@ private int featuresOn() {
 
     private int tweaksOn() {
         Config.Tweaks t = Config.get().tweaks;
-        boolean[] b = {t.lowFire || t.noFireEgo, t.lowShield, t.lowTotem, t.noVignette, Config.get().fx.hideMyArmor};
+        boolean[] b = {t.lowFire || t.noFireEgo, t.lowShield, t.lowTotem, t.noVignette, Config.get().fx.hideMyArmor, t.selfInvisible};
         int n = 0;
         for (boolean v : b) if (v) n++;
         return n;
@@ -1986,7 +1986,7 @@ private int featuresOn() {
     static final String[][] ITEMS = {
         {"Zoom", "50", "Zoom"}, {"Kill animation", "21", "Kill Animation"}, {"Shockwave", "38", "Effects"}, {"Effect saturation", "38", "Effects"}, {"Effect glow", "38", "Effects"}, {"Effect colour", "38", "Effects"}, {"Kill sound", "21", "Kill Animation"}, {"Spotify", "20", "Spotify HUD + Lyrics"}, {"Lyrics", "20", "Spotify HUD + Lyrics"},
         {"Opacity Editor", "18", "Extras"}, {"View Model", "19", "Extras"}, {"Hand position", "19", "View Model"}, {"Low Fire", "3", "Tweaks"}, {"Low Shield", "3", "Tweaks"}, {"Low Totem", "3", "Tweaks"}, {"Low Totem Pop", "17", "CPvP"}, {"Totem Pop Chams", "17", "CPvP"}, {"Pop Counter", "22", "Pop Counter"}, {"Shield Fixes", "26", "Shield Fixes"}, {"Simply No Shading", "27", "Simply No Shading"}, {"No shading", "27", "Simply No Shading"}, {"Fullbright", "28", "Fullbright"}, {"Brightness", "28", "Fullbright"}, {"Stuck shield", "26", "Shield Fixes"},
-        {"No Pumpkin overlay", "3", "Tweaks"}, {"No fire in Ego", "3", "Tweaks"}, {"No fire", "17", "CPvP"}, {"Fire", "17", "CPvP"}, {"No Vignette", "3", "Tweaks"}, {"Hide my armor", "3", "Tweaks"},
+        {"No Pumpkin overlay", "3", "Tweaks"}, {"No fire in Ego", "3", "Tweaks"}, {"No fire", "17", "CPvP"}, {"Fire", "17", "CPvP"}, {"No Vignette", "3", "Tweaks"}, {"Hide my armor", "3", "Tweaks"}, {"Invisibility", "3", "Tweaks"}, {"Invisible", "3", "Tweaks"},
         {"Render distance", "4", "Performance"}, {"Simulation distance", "4", "Performance"}, {"VSync", "4", "Performance"}, {"Unlimited FPS", "4", "Performance"},
         {"Shadows", "4", "Performance"}, {"Particles", "4", "Performance"}, {"Clouds", "4", "Performance"}, {"Cull entities", "4", "Performance"}, {"Engine boost", "4", "Performance"},
         {"Background FPS", "4", "Performance"}, {"Particle limit", "4", "Performance"}, {"Far particles", "4", "Performance"}, {"Hide far chests", "4", "Performance"}, {"Far players simple", "4", "Performance"}, {"Dropped items", "4", "Performance"},
@@ -2331,6 +2331,7 @@ private int featuresOn() {
             a.warnSecs = sl("awsec", "Show the warning for", a.warnSecs == 0 ? "the whole time" : a.warnSecs + (a.warnSecs == 1 ? " second" : " seconds"), x, y, w, a.warnSecs, 0, 30); y += 28;
             a.warnSound = togD("Warning sound", "A quiet bell - again when it gets even lower.", x, y, w, a.warnSound); y += 30;
             if (a.warnSound) { a.warnVolume = sl("awvol", "Sound volume", a.warnVolume + " %", x, y, w, a.warnVolume, 5, 100); y += 28; }
+            a.muteOthers = togD("Only this warning", "Other armor mods play no breaking sound any more.", x, y, w, a.muteOthers); y += 30;
             if (Ui.button("Test warning", x, y, 110, 16, false)) ArmorWarn.test();
             Ui.text(Ui.fit("Works even when the Armor HUD itself is off.", w - 120), x + 118, y + 4, Ui.muted());
             y += 24;
@@ -4809,6 +4810,8 @@ private int featuresOn() {
         Config.Tweaks t = Config.get().tweaks;
         Ui.text("Tweaks", x, y, Ui.text());
         y += 18;
+
+        t.selfInvisible = togD("Invisibility", "Only you see it, all others see you as always.", x, y, w, t.selfInvisible); y += 34;
 
         t.noFireEgo = tog("No fire in Ego", x, y, w, t.noFireEgo); y += 20;
         if (!t.noFireEgo) {

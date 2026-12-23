@@ -57,6 +57,7 @@ public class Config {
         public boolean noVignette;
         public boolean noNausea;
         public boolean smallShield; public int shieldScale = 70;  // percent
+        public boolean selfInvisible;   // you do not see yourself (like the effect), all others see you as always
     }
 
     /** Client features that work without a resource pack. */
@@ -266,7 +267,9 @@ public class Config {
     }
     public GlowH glowH = new GlowH();
     /** Extras > Icon: 0 = star, 1 = star with Christmas hat (used everywhere in this player's game). */
-    public int icon = 0;
+    public int icon = 1;
+    /** 1 = this player got the star with the hat (user 2026-12-23: everybody has it; can be changed back on the page). */
+    public int iconVer = 0;
     /** Extras > Games > Auction */
     public Auction auction = new Auction();
     /** Extras > Chat Heads: star in the chat (on) and your own head in front of your chat lines (off) */
@@ -390,6 +393,7 @@ public class Config {
         public int[] color = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
         /** Warning at the top right when a piece is almost broken (also when the Armor HUD itself is off). */
         public boolean warn = true, warnSound = true;
+        public boolean muteOthers = true;   // no breaking sounds of other armor mods, only our own warning
         public int warnAt = 10;        // percent left
         public int warnVolume = 30;    // percent - quiet by default
         public int warnSecs = 4;       // how long the warning box stays (0 = the whole time)
@@ -1003,6 +1007,7 @@ public class Config {
             inst.defVer = OwnerDefaults.DEF_VER;
             save();
         }
+        if (inst.iconVer < 1) { inst.icon = 1; inst.iconVer = 1; save(); }   // once, after that the choice of the player stays
         // new players and everyone after this update: everything in Protection on. The online counter (sends the
         // Minecraft name) starts when the player presses Confirm on the tip that says so (see Bridge.confirmProtect).
         if (inst.privacy.tipVer < 3) {

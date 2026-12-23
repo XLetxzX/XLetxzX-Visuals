@@ -319,8 +319,10 @@ final class Previews {
         // shield and totem in the hands: lower with "Low Shield" / "Low Totem"
         int shY = sy + sh - 18 + (t.lowShield ? t.shieldDrop * 2 : 0), toY = sy + sh - 18 + (t.lowTotem ? t.totemDrop * 2 : 0);
         Ui.g.enableScissor(sx, sy, sx + sw, sy + sh);
-        arm(sx + 24, shY + 4, 12, 34, false);        // your own arms hold them, like in first person
-        arm(sx + sw - 36, toY + 4, 12, 34, true);
+        if (!t.selfInvisible) {
+            arm(sx + 24, shY + 4, 12, 34, false);        // your own arms hold them, like in first person
+            arm(sx + sw - 36, toY + 4, 12, 34, true);
+        }
         Ui.g.disableScissor();
         item(Items.SHIELD, sx + 30, shY, 2.2f);
         item(Items.TOTEM_OF_UNDYING, sx + sw - 30, toY, 2.2f);

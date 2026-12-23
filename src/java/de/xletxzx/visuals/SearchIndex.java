@@ -62,7 +62,7 @@ final class SearchIndex {
         o(ITEMHL, "Item Highlighter", "Opacity", "Frame width", "Pulse", "Rainbow", "Own colour for the frame");
         o(HIT, "Hit Color", "Rainbow", "Rainbow speed", "Opacity");
         o(CROSS, "Own crosshair", "Also in F5", "Other colour when you aim at someone", "Rainbow speed", "Dot size", "Cooldown bar under the crosshair", "Custom crosshair (draw your own)", "Pixel size", "Rainbow", "Opacity", "Size", "Gap", "Thickness", "Center dot", "Outline", "T shape (no top line)");
-        o(TWEAKS, "No fire in Ego", "Low Fire (first person only)", "Fire drop", "Low Shield", "Shield drop", "Low Totem (offhand)", "Totem drop", "Hide armor (only mine)", "No vignette");
+        o(TWEAKS, "Invisibility", "No fire in Ego", "Low Fire (first person only)", "Fire drop", "Low Shield", "Shield drop", "Low Totem (offhand)", "Totem drop", "Hide armor (only mine)", "No vignette");
         o(PERF, "Keep my render and simulation distance", "Render distance", "Simulation distance", "Entity distance", "Biome blend", "Mipmap levels", "Weather radius", "Turn VSync off", "Unlimited FPS", "Turn entity shadows off", "Minimal particles", "Clouds off", "Smooth lighting off", "Fast leaves", "Improved transparency off", "No chunk fade-in", "No menu background blur", "Lower FPS in the background", "Background FPS", "Particle limit", "Max particles (each kind)", "No far particles", "Particle distance", "Hide far chests, signs, banners", "Block entity distance", "Simple far players and mobs", "Detail distance", "Hide far dropped items", "Dropped item distance", "HUD updates", "Freeze animated textures", "Hide far entities", "Entity cull distance");
     }
 }

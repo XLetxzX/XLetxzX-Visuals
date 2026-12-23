@@ -77,6 +77,10 @@ public final class CustomSky {
                 tm.register(NIGHT, tn);
                 SkyGl.smooth(td, true);
                 SkyGl.smooth(tn, true);
+                //#if MC < 26.1
+                day.close();     // they are on the graphics card now, the copies in the memory are not needed (40 MB)
+                night.close();
+                //#endif
                 shown = id;
                 wanted = -1;
             }

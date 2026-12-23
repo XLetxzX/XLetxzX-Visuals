@@ -62,7 +62,7 @@ final class ExtrasInfo {
         TEXT.put(ExtrasPanel.FREELOOK, "Hold the Freelook key to look around while you keep walking straight on.");
         TEXT.put(ExtrasPanel.GAMES, "Auctions, giveaways and small games in the chat for you and other players.");
         TEXT.put(ExtrasPanel.FEATURES, "Small switches: no view bobbing, no speed effect while sprinting, sliding buttons.");
-        TEXT.put(ExtrasPanel.TWEAKS, "See more in first person: lower fire, shield and totem, and hide your own armour.");
+        TEXT.put(ExtrasPanel.TWEAKS, "See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.");
         TEXT.put(ExtrasPanel.DROPT, "Locks items you pick, so you cannot throw them away by accident.");
         TEXT.put(ExtrasPanel.CLEANF3, "Makes the F3 screen tidy and easier to read.");
     }

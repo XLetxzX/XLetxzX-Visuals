@@ -55,6 +55,19 @@ public final class ArmorWarn {
         } catch (Throwable ignored) {}
     }
 
+    /**
+     * User 2026-12-23: only our warning and our bell, not the ugly sounds that other armor mods play when something is
+     * nearly broken (own sound of uku's Armor HUD; Detail Armor Bar plays anvil and note block sounds of Minecraft).
+     */
+    public static boolean otherWarning(net.minecraft.resources.Identifier id) {
+        Config.ArmorHud a = Config.get().armorHud;
+        if (a == null || !a.warn || !a.muteOthers) return false;
+        String path = id.getPath();
+        if (id.getNamespace().equals("ukus-armor-hud")) return path.equals("armor_breaking");
+        if (!path.startsWith("block.anvil.") && !path.startsWith("block.note_block.")) return false;
+        return StackWalker.getInstance().walk(s -> s.limit(40).anyMatch(f -> f.getClassName().startsWith("com.redlimerl.detailab.")));
+    }
+
     /** The warning box at the top right (below the potion effect icons). */
     static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
