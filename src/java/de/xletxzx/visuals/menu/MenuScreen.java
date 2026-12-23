@@ -4268,6 +4268,7 @@ public class MenuScreen extends Screen {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
                 "+ Extras > Tweaks > Invisibility: you see yourself invisible, like with the effect - all others see you as always",
+                "* Extras > Glow outline: the line is shown again, also together with Polydium",
                 "+ Extras > Armor HUD > Only this warning: no ugly breaking sounds of other armor mods any more, only our warning",
                 "* The star with the Christmas hat is the mod icon for everybody now - Extras > Icon changes it back",
                 "* Owner: the list \"Playing right now\" is bigger, cleaner and has more colour",
