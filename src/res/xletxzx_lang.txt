@@ -123,7 +123,6 @@ Particles|Partikel|Partículas|Cząsteczki|Particules|Particelle|Частицы
 Minimal particles|Minimale Partikel|Partículas mínimas|Minimalne cząsteczki|Particules minimales|Particelle minime|Минимум частиц
 Clouds|Wolken|Nubes|Chmury|Nuages|Nuvole|Облака
 Clouds off|Wolken aus|Sin nubes|Bez chmur|Sans nuages|Senza nuvole|Без облаков
-Smooth lighting off|Weiches Licht aus|Sin iluminación suave|Bez płynnego oświetlenia|Sans éclairage doux|Senza luce soffusa|Без плавного освещения
 Fast leaves|Schnelle Blätter|Hojas rápidas|Szybkie liście|Feuilles rapides|Foglie veloci|Быстрая листва
 Improved transparency off|Verbesserte Transparenz aus|Sin transparencia mejorada|Bez ulepszonej przezroczystości|Sans transparence améliorée|Senza trasparenza migliorata|Без улучшенной прозрачности
 No chunk fade-in|Kein Chunk-Einblenden|Sin aparición gradual de chunks|Bez zanikania chunków|Sans fondu des chunks|Senza dissolvenza chunk|Без появления чанков
