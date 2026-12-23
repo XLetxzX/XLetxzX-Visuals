@@ -665,49 +665,45 @@ public class MenuScreen extends Screen {
         for (String s : all.split(",\\s*")) if (!s.isBlank()) names.add(s.trim());
         int total = Core.num("onlineTotal");
         int allTime = Core.num("onlineAllTime");
-        // 2026-12-23 (user): bigger, cleaner, more colour - big number, every player has an own colour with the first letter
-        int rowH = 22, n0 = names.size(), maxRows = Math.max(3, Math.min(12, (H - 30 - 30 - 72) / rowH));
+        // 2026-12-23 (user, second time): clean - calm dark card, one count, colour only in the small letter tiles
+        int rowH = 21, n0 = names.size(), maxRows = Math.max(3, Math.min(12, (H - 30 - 30 - 60) / rowH));
         int colW = 150, cols = Math.max(1, Math.min(Math.max(1, (W - 60) / colW), (n0 + maxRows - 1) / maxRows));
         int rows = Math.max(1, Math.min(maxRows, (n0 + cols - 1) / cols));
         int shownNames = Math.min(n0, rows * cols), hidden = n0 - shownNames;
-        String num = String.valueOf(n0), title = "Playing right now";
+        String title = "Playing right now";   // no count here (user 2026-12-23): the "N active" button above already shows it
         String foot = allTime > 0 ? allTime + " players all time" : total >= 0 ? total + " players in the last 30 days" : "";
-        int numW = Math.round(font.width(num) * 2.5f), liveW = tw("LIVE") + 22, textX = 16 + numW + 10;
-        int bw = Math.max(Math.max(236, textX + Math.max(tw(title), tw(foot)) + 14 + liveW + 14), cols * colW + 20);
-        int bh = 54 + rows * rowH + (hidden > 0 ? 14 : 0) + 8;
-        int bx = 28, by = 30, pink = 0xFFFF7EC8, purple = 0xFFB47CFF, green = 0xFF3DDC84;
-        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 11, 0xFA0D0F18, false);
-        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 11, 0x70B47CFF, true);
-        ctx.pose().pushMatrix();
-        ctx.pose().translate(bx + 16, by + 13);
-        ctx.pose().scale(2.5f, 2.5f);
-        ctx.drawString(font, num, 0, 0, pink, false);
-        ctx.pose().popMatrix();
-        ctx.drawString(font, lit(title), bx + textX, by + (foot.isEmpty() ? 19 : 13), tc(0xFFFFFFFF), false);
-        if (!foot.isEmpty()) ctx.drawString(font, lit(foot), bx + textX, by + 26, tc(0xFF9C9FB8), false);
-        int lx = bx + bw - 14 - liveW;
-        de.xletxzx.visuals.XTitleScreen.round(ctx, lx, by + 15, liveW, 16, 8, 0x303DDC84, false);
-        float pulse = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() % 2000 / 2000.0 * Math.PI * 2);   // the dot breathes slowly
-        de.xletxzx.visuals.XTitleScreen.round(ctx, lx + 7, by + 21, 4, 4, 2, lerpCol(0xFF1C6B42, green, pulse), false);
-        ctx.drawString(font, lit("LIVE"), lx + 15, by + 19, green, false);
-        for (int i = 0, all0 = bw - 28; i < 40; i++)   // line from pink to purple
-            ctx.fill(bx + 14 + all0 * i / 40, by + 43, bx + 14 + all0 * (i + 1) / 40, by + 44, lerpCol(pink, purple, i / 39.0));
-        int y0 = by + 51, cw = (bw - 20) / cols;
-        if (names.isEmpty()) ctx.drawString(font, lit("Nobody is online right now."), bx + 16, y0 + 6, tc(0xFFC8CAD8), false);
-        int[] colors = {0xFFFF7EC8, 0xFF5CB8FF, 0xFF4FE3A1, 0xFFFFC85C, 0xFFB47CFF, 0xFFFF8A65, 0xFF4DE0E0, 0xFFFF6B81};
+        int bw = Math.max(Math.max(200, 14 + Math.max(tw(title), tw(foot)) + 14), cols * colW + 16);
+        int headH = foot.isEmpty() ? 32 : 42, bh = headH + 7 + rows * rowH + (hidden > 0 ? 14 : 0) + 6;
+        int bx = 28, by = 30;
+        // 2026-12-23 (user, third time): a nicer background - violet at the top, night blue at the bottom, with a soft glow around it
+        de.xletxzx.visuals.XTitleScreen.round(ctx, bx - 3, by - 3, bw + 6, bh + 6, 13, 0x1CB07CFF, false);
+        de.xletxzx.visuals.XTitleScreen.round(ctx, bx - 1, by - 1, bw + 2, bh + 2, 11, 0x30B07CFF, false);
+        de.xletxzx.visuals.XTitleScreen.roundGrad(ctx, bx, by, bw, bh, 10, 0xFF46267A, 0xFF152450);
+        de.xletxzx.visuals.XTitleScreen.round(ctx, bx, by, bw, bh, 10, 0x70C9A4FF, true);
+        ctx.drawString(font, lit(title), bx + 14, by + 12, tc(0xFFFFFFFF), false);
+        if (!foot.isEmpty()) ctx.drawString(font, lit(foot), bx + 14, by + 25, tc(0xFFC6B4EA), false);
+        ctx.fill(bx + 14, by + headH, bx + bw - 14, by + headH + 1, 0x38D9C2FF);
+        int y0 = by + headH + 7, cw = (bw - 16) / cols;
+        if (names.isEmpty()) ctx.drawString(font, lit("Nobody is online right now."), bx + 14, y0 + 5, tc(0xFFC8CAD8), false);
+        int[] colors = {0xFFFF8FCB, 0xFF74BFFF, 0xFF66DDAA, 0xFFF5C76E, 0xFFBD93FF, 0xFFFF9E80, 0xFF6ADBDB, 0xFFFF8595};
+        String me = Minecraft.getInstance().getUser().getName();
         for (int i = 0; i < shownNames; i++) {
-            int cx = bx + 10 + (i % cols) * cw, cy = y0 + (i / cols) * rowH, rw = cw - (cols > 1 ? 4 : 0), c = colors[i % colors.length] & 0xFFFFFF;
-            boolean hov = inRect(mx, my, cx, cy, rw, rowH - 3);
-            de.xletxzx.visuals.XTitleScreen.round(ctx, cx, cy, rw, rowH - 3, 6, (hov ? 0x38000000 : 0x1C000000) | c, false);
-            de.xletxzx.visuals.XTitleScreen.round(ctx, cx + 3, cy + 3, 13, 13, 4, 0xFF000000 | c, false);
+            int cx = bx + 8 + (i % cols) * cw, cy = y0 + (i / cols) * rowH, rw = cw - (cols > 1 ? 4 : 0);
             String nm = names.get(i), first = "?";
+            int c = colors[Math.floorMod(nm.toLowerCase(java.util.Locale.ROOT).hashCode(), colors.length)];   // everybody keeps the own colour
+            boolean self = nm.equalsIgnoreCase(me);
+            // every player on a soft light plate, your own one is pink
+            boolean over = inRect(mx, my, cx, cy, rw, rowH - 2);
+            de.xletxzx.visuals.XTitleScreen.round(ctx, cx, cy, rw, rowH - 2, 6, self ? (over ? 0x50FF8FCB : 0x34FF8FCB) : over ? 0x2CFFFFFF : 0x12FFFFFF, false);
+            de.xletxzx.visuals.XTitleScreen.round(ctx, cx + 6, cy + 3, 14, 14, 4, 0x90000000 | c & 0xFFFFFF, false);
             for (int k = 0; k < nm.length(); k++) if (Character.isLetterOrDigit(nm.charAt(k))) { first = nm.substring(k, k + 1).toUpperCase(java.util.Locale.ROOT); break; }
-            ctx.drawString(font, first, cx + 10 - font.width(first) / 2, cy + 6, 0xFF12141C, false);
-            while (nm.length() > 2 && font.width(nm) > rw - 40) nm = nm.substring(0, nm.length() - 1);
-            ctx.drawString(font, Component.literal(nm), cx + 22, cy + 6, tc(0xFFFFFFFF), false);
-            de.xletxzx.visuals.XTitleScreen.round(ctx, cx + rw - 11, cy + 8, 4, 4, 2, green, false);
+            ctx.drawString(font, first, cx + 13 - font.width(first) / 2, cy + 6, 0xFFFFFFFF, false);
+            int room = rw - 32 - (self ? tw("You") + 8 : 0);
+            while (nm.length() > 2 && font.width(nm) > room) nm = nm.substring(0, nm.length() - 1);
+            ctx.drawString(font, Component.literal(nm), cx + 27, cy + 6, tc(0xFFFFFFFF), false);
+            if (self) ctx.drawString(font, lit("You"), cx + rw - 6 - tw("You"), cy + 6, tc(0xFFFFB8DE), false);
         }
-        if (hidden > 0) ctx.drawString(font, lit("+ " + hidden + " more"), bx + 16, y0 + rows * rowH + 3, tc(0xFF9C9FB8), false);
+        if (hidden > 0) ctx.drawString(font, lit("+ " + hidden + " more"), bx + 14, y0 + rows * rowH + 3, tc(0xFFC6B4EA), false);
         // a click outside the list closes it
         if (click && !inRect(mx, my, bx, by, bw, bh)) ownerListOpen = false;
     }
@@ -4267,6 +4263,9 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "- Owner: the green number in the list \"Playing right now\" is gone",
+                "* Owner: the list \"Playing right now\" has a nicer background - violet to night blue with a soft glow",
+                "* Owner: the list \"Playing right now\" is calm and clean now",
                 "+ Open the chat: every module on your screen can be made bigger and smaller - mouse wheel over it or pull its corner",
                 "+ Open the chat: the scoreboard and the totems above the hotbar can be moved there, too",
                 "* The mod is only half as big: a custom sky is loaded from the internet when you choose it the first time",
