@@ -21,6 +21,10 @@ public abstract class SoundMixin {
         try {
             if (Cpvp.blockSound(s.getIdentifier().getPath(), s.getX(), s.getY(), s.getZ())) { stop(cir); return; }
         } catch (Throwable ignored) {}
+        // Extras > Armor HUD: no breaking sounds of other mods
+        try {
+            if (de.xletxzx.visuals.ArmorWarn.otherWarning(s.getIdentifier())) { stop(cir); return; }
+        } catch (Throwable ignored) {}
         // Extras > Sounds: your own hit sounds and action sounds
         try {
             if (de.xletxzx.visuals.Sounds.replace(s)) stop(cir);

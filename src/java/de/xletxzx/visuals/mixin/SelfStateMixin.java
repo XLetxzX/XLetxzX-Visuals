@@ -54,7 +54,7 @@ public abstract class SelfStateMixin {
         }
         if (self) {
             Config.Nick n = Config.get().nick;
-            if (n.on && n.name != null && !n.name.isBlank() && !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            if (n.on && n.name != null && !n.name.isBlank() && !entity.isInvisible() && !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
                 state.nameTag = Component.literal(n.name);
                 state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partial));
             }
