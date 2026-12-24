@@ -74,6 +74,7 @@ final class Presets {
             case ExtrasPanel.DROPT: return new String[]{"dropT"};
             case ExtrasPanel.ZOOM: return new String[]{"zm"};
             case ExtrasPanel.CSKY: return new String[]{"csky"};
+            case ExtrasPanel.ISCALE: return new String[]{"iscale"};
             case ExtrasPanel.SWINGSP: return new String[]{"swing"};
             case ExtrasPanel.CLEANF3: return new String[]{"f3"};
             case ExtrasPanel.BLUR: case ExtrasPanel.SATU: return new String[]{"post"};

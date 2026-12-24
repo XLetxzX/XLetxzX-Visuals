@@ -24,6 +24,8 @@ final class SearchIndex {
         o(FULLB, "Fullbright", "Strength", "Bright menus", "Darkness behind menus");
         o(SFIX, "Shield Fixes", "Fix stuck shields", "Shown down for", "Show missed blocks", "Shown up for");
         o(SKY, "Only one sky");
+        o(LINK, "Link", "Discord", "Linked");
+        o(ISCALE, "Item Scale", "On the ground", "Hotbar", "Inventory", "All items", "Single items");
         o(SWINGSP, "Swing speed", "Speed", "Custom FOV", "FOV");
         o(CSKY, "Custom Sky", "Clear Blue", "Fluffy Clouds", "Anime Sky", "Tropical", "Pink Clouds", "Cotton Candy", "Peach", "Rose", "Sunset", "Golden Hour", "Crimson", "Purple Dream", "Lavender", "Ice Mint", "Emerald", "Northern Lights", "Pink Aurora", "Galaxy", "Nebula", "Midnight");
         o(SPOTIFY, "Spotify HUD", "Cover", "Progress bar", "Background opacity", "Position X", "Position Y", "Spotify Lyrics", "Lyrics size", "Position", "Distance", "How far to the side", "Height", "Rainbow", "Words still to come", "Word by word", "Word speed", "Timing (if they are early / late)", "Font", "Bold", "Italic", "Underlined", "ALL CAPS", "Text shadow", "Outline around the letters", "Box behind the text", "Box opacity", "Box padding", "Box border", "Show the next line", "Next line size", "Next line visible", "Effect speed", "Effect strength", "New line comes in", "Come-in time", "Old line goes away", "Go-away time", "Karaoke");

@@ -107,6 +107,7 @@ final class Previews {
                  ExtrasPanel.WAVY, ExtrasPanel.ANAMES -> { m = Items.AIR; o = null; }
             case ExtrasPanel.GLOWT -> { m = Items.TOTEM_OF_UNDYING; o = Items.END_CRYSTAL; }
             case ExtrasPanel.GLOWH -> { m = Items.END_CRYSTAL; o = Items.RESPAWN_ANCHOR; }
+            case ExtrasPanel.ISCALE -> { m = Items.DIAMOND_SWORD; o = Items.GOLDEN_APPLE; }
             case ExtrasPanel.EFFECTS, ExtrasPanel.CHIT, ExtrasPanel.SWINGSP -> { m = Items.NETHERITE_SWORD; o = null; }
             case ExtrasPanel.LOOT -> { m = Items.DIAMOND; o = Items.GOLDEN_APPLE; }
             case ExtrasPanel.DROPT, ExtrasPanel.INVSEE -> { m = Items.TOTEM_OF_UNDYING; o = null; }
@@ -143,6 +144,7 @@ final class Previews {
         java.util.Map.entry(ExtrasPanel.ICONT, "The XLetxzX Visual´s star in front of mod users' names"),
         java.util.Map.entry(ExtrasPanel.GAMES, "Small games and the auction from the chat"),
         java.util.Map.entry(ExtrasPanel.CHATH, "Player heads in front of chat messages"),
+        java.util.Map.entry(ExtrasPanel.ISCALE, "Every item as big as you want"),
         java.util.Map.entry(ExtrasPanel.SWINGSP, "Your hand swings as fast as you want"),
         java.util.Map.entry(ExtrasPanel.CHIT, "A cleaner swing for the items you pick"),
         java.util.Map.entry(ExtrasPanel.FREELOOK, "Hold Left Alt: the camera turns, your player does not"),

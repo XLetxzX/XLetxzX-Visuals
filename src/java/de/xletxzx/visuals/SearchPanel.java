@@ -27,7 +27,7 @@ final class SearchPanel {
 
     /** Pages and settings of the menu itself: name, where it is, item, code for the menu. */
     private static final String[][] MENU = {
-        {"Settings", "Menu", "#gear", "5"}, {"FPS boost", "Settings", "#rocket", "perf"}, {"Low (weak PC)", "Performance", "#rocket", "perf"}, {"Middle", "Performance", "#sliders", "perf"}, {"Hard (strong PC)", "Performance", "#gem", "perf"}, {"Performance", "Settings", "#rocket", "perf"},
+        {"Settings", "Menu", "#gear", "5"}, {"FPS boost", "Performance", "#rocket", "ex|4||"}, {"Low (weak PC)", "Performance", "#rocket", "ex|4||"}, {"Middle", "Performance", "#sliders", "ex|4||"}, {"Hard (strong PC)", "Performance", "#gem", "ex|4||"},
         {"Keybinds", "Settings", "#keycap", "keys"}, {"Zoom key", "Keybinds", "#keycap", "keys"}, {"Freelook key", "Keybinds", "#keycap", "keys"}, {"Emote key", "Keybinds", "#keycap", "keys"}, {"Menu key", "Settings", "#keycap", "perf"}, {"Languages", "Settings", "#globe", "perf"},
         {"Full screen", "Customize this menu", "#image", "look"}, {"3D buttons", "Settings", "#box", "perf"}, {"Title screen", "Customize this menu", "#monitor", "look"},
         {"Old GUI", "Customize this menu", "#image", "look"}, {"Extras cards (left / right, up / down)", "Customize this menu", "#star", "look"},
@@ -196,11 +196,10 @@ final class SearchPanel {
 
     private static String go(Hit t) {
         String[] p = t.go.split("\\|", -1);
-        if (p[0].equals("ex") && Integer.parseInt(p[1]) == ExtrasPanel.PERF) return "perf";   // only in the Settings now
         if (p[0].equals("ex")) {
             Bridge.extras().open(Integer.parseInt(p[1]), p[2]);
             Bridge.extras().find(p[3]);
-            return "1";
+            return "1|" + p[1];   // with the page: the menu does not go back to the cards
         }
         if (p[0].equals("tex")) {
             Bridge.packs().open(p[1]);

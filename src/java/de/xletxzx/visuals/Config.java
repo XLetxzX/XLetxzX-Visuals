@@ -755,6 +755,21 @@ public class Config {
     }
     public Swing swing = new Swing();
 
+    /** Extras > Item Scale: size of items on the ground, in the hotbar and in the inventory (percent). */
+    public static class ItemScaleCfg {
+        public boolean on = false;
+        public int[] all = {100, 100, 100};   // every item: ground, hotbar, inventory
+        public Map<String, Integer> ground = new LinkedHashMap<>(), hotbar = new LinkedHashMap<>(), inv = new LinkedHashMap<>();   // item id -> own size
+        public Map<String, Integer> items(int place) { return place == 0 ? ground : place == 1 ? hotbar : inv; }
+        void fix() {
+            if (all == null || all.length != 3) all = new int[]{100, 100, 100};
+            ground = ground == null ? new LinkedHashMap<>() : new LinkedHashMap<>(ground);
+            hotbar = hotbar == null ? new LinkedHashMap<>() : new LinkedHashMap<>(hotbar);
+            inv = inv == null ? new LinkedHashMap<>() : new LinkedHashMap<>(inv);
+        }
+    }
+    public ItemScaleCfg iscale = new ItemScaleCfg();
+
     /** Extras > Custom Sky (Owner jar): own skies without a resource pack. On / off and which one, nothing else (user 2026-12-22). */
     public static class SkyCfg {
         public boolean on = false;
@@ -1224,6 +1239,8 @@ public class Config {
         if (sb.sbIp == null) sb.sbIp = "";
         if (sb.playtime == null) sb.playtime = new LinkedHashMap<>();
         if (sb.scale < 50 || sb.scale > 200) sb.scale = 100;
+        if (iscale == null) iscale = new ItemScaleCfg();
+        iscale.fix();
         if (ihl == null) ihl = new ItemHl();
         if (shield == null) shield = new Shield();
         if (phys == null) phys = new Phys();

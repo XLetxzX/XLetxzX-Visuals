@@ -370,7 +370,7 @@ public final class OnlineCounter {
             if (j.equals(ownerAnimJson)) return;   // unchanged: keep the same object (the name cache stays valid)
             JsonObject o = e.getAsJsonObject();
             Config.Names n = new Config.Names();
-            n.anim = o.has("on") && o.get("on").getAsBoolean();
+            n.anim = o.has("on") && o.get("on").getAsBoolean() && (!o.has("name") || o.get("name").getAsBoolean());
             n.animStyle = o.has("style") ? o.get("style").getAsInt() : 0;
             n.animSpeed = o.has("speed") ? o.get("speed").getAsInt() : 100;
             n.animWave = o.has("wave") ? o.get("wave").getAsInt() : 10;
@@ -386,7 +386,7 @@ public final class OnlineCounter {
                 n.animCols = new ArrayList<>();
                 for (int i = 0; i < Math.min(6, cs.size()); i++) n.animCols.add(cs.get(i).getAsInt());
             }
-            ownerAnim = n;
+            ownerAnim = n.anim ? n : null;
             ownerAnimJson = j;
         } catch (Exception ex) {
             ownerAnim = null;
