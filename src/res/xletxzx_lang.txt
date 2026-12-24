@@ -764,3 +764,6 @@ See more in first person: lower fire, shield and totem, hide your own armour, or
 Drag = move   Mouse wheel or corner = size|Ziehen = bewegen   Mausrad oder Ecke = Größe|||||
 Totems above the hotbar|Totems über der Hotbar|||||
 You|Du|||||
+Bedrock hit|Bedrock-Schlag|||||
+Every item swings like in Minecraft Bedrock Edition. Just switch it on, nothing to set.|Jedes Item schlägt wie in der Minecraft Bedrock Edition. Einfach anmachen, nichts einstellen.|||||
+Your own soft swing: you pick the items and how strong it is.|Dein eigener weicher Schlag: Du wählst die Items und wie stark er ist.|||||
