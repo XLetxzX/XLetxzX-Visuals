@@ -142,7 +142,7 @@ final class Previews {
         java.util.Map.entry(ExtrasPanel.DROPT, "Chosen items cannot be dropped by mistake"),
         java.util.Map.entry(ExtrasPanel.INVSEE, "Counts the totems and items of other players"),
         java.util.Map.entry(ExtrasPanel.ICONT, "The XLetxzX Visual´s star in front of mod users' names"),
-        java.util.Map.entry(ExtrasPanel.GAMES, "Auction and giveaway with /pay"),
+        java.util.Map.entry(ExtrasPanel.GAMES, "Small games and the auction from the chat"),
         java.util.Map.entry(ExtrasPanel.CHATH, "Player heads in front of chat messages"),
         java.util.Map.entry(ExtrasPanel.ISCALE, "Every item as big as you want"),
         java.util.Map.entry(ExtrasPanel.SWINGSP, "Your hand swings as fast as you want"),

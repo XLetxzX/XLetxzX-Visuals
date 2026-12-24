@@ -43,8 +43,19 @@ public final class NameAnim {
 
     public static Config.Names cfg() { return Config.get().names; }
 
-    /** Only the owner (Owner jar) can make an animated name - everyone else only sees the owner's one. */
-    public static boolean canUse() { return OnlineCounter.ownerBuild(); }
+    /** The owner (Owner jar) and players with the role "Premium" can make an animated name; everyone with the mod sees it. */
+    public static boolean canUse() { return OnlineCounter.ownerBuild() || premium(); }
+
+    /** This account is linked and has the Discord role "Premium" (user 2026-12-24): all animated names, all overlays, Premium textures. */
+    public static boolean premium() { return Config.get().dcPremium && Config.get().dcLinked; }
+
+    /** The answer of the online server. Whoever had the Member name on keeps it as the first animated name. */
+    static void setPremium(boolean on) {
+        Config c = Config.get();
+        if (on == c.dcPremium) return;
+        c.dcPremium = on;
+        if (on && !OnlineCounter.ownerBuild() && c.names.member && !c.names.anim) { setMember(c.names); c.names.anim = true; }
+    }
 
     /** The things for the role "Linked" (Member name, Linked textures) can be used: linked players and the owner. */
     public static boolean unlocked() { return canUse() || linked(); }
@@ -98,6 +109,8 @@ public final class NameAnim {
             Config.Names o = OnlineCounter.ownerAnim();
             return o != null && o.anim ? o : null;
         }
+        Config.Names look = OnlineCounter.look(name);   // Premium players: what they made themselves
+        if (look != null) return look;
         return OnlineCounter.isMember(name) ? MEMBER : null;
     }
 
@@ -239,12 +252,14 @@ public final class NameAnim {
         if (now - whoAt < 250) return who;
         whoAt = now;
         List<Who> l = new ArrayList<>();
-        Config.Names me = selfCfg(), owner = canUse() ? null : OnlineCounter.ownerAnim();
+        Config.Names me = selfCfg(), owner = OnlineCounter.ownerBuild() ? null : OnlineCounter.ownerAnim();
         String my = net.minecraft.client.Minecraft.getInstance().getUser().getName();
         if (me != null && my != null && !my.isEmpty()) l.add(new Who(my, me));
         if (owner != null && owner.anim) l.add(new Who(OnlineCounter.OWNER_NAME, owner));
+        for (Map.Entry<String, Config.Names> e : OnlineCounter.looks().entrySet())
+            if (l.size() < 60 && !e.getKey().equalsIgnoreCase(my) && !OnlineCounter.isOwnerName(e.getKey())) l.add(new Who(e.getKey(), e.getValue()));
         for (String m : OnlineCounter.members())
-            if (l.size() < 60 && !m.equalsIgnoreCase(my) && !OnlineCounter.isOwnerName(m)) l.add(new Who(m, MEMBER));
+            if (l.size() < 60 && !m.equalsIgnoreCase(my) && !OnlineCounter.isOwnerName(m) && OnlineCounter.look(m) == null) l.add(new Who(m, MEMBER));
         StringBuilder sb = new StringBuilder();
         for (Who w : l) sb.append(w.name).append('\n');
         if (!sb.toString().equals(chatNames)) { CHAT.clear(); chatNames = sb.toString(); }

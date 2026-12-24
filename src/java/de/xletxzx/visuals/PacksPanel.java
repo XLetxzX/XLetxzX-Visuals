@@ -797,8 +797,8 @@ final class PacksPanel {
             for (String f : off) if (q.isEmpty() || packName(f).toLowerCase(Locale.ROOT).contains(q)) l.add(f);
             // every pack has a fixed place in the mix (from its file name): mixed once, then nothing moves any more,
             // also not while packs are still being read or after a restart
-            // the ones for the role "Linked" come first
-            l.sort(Comparator.comparing((String f) -> !Preinstalled.linkedOnly(f)).thenComparingLong(f -> mixRank(f)).thenComparing(f -> f));
+            // the ones for the roles "Linked" and "Premium" are mixed in too (user 2026-12-24)
+            l.sort(Comparator.comparingLong((String f) -> mixRank(f)).thenComparing(f -> f));
             l.add(0, null);
             pickList = l;
             pickKey = key;
@@ -824,15 +824,15 @@ final class PacksPanel {
             int size = Math.max(24, Math.min(chh - 38, cw - 30));
             int cx = px + cw / 2, cy = py + 6 + (chh - 30) / 2;
             drawPreview(t, f, cx, cy, size);
-            if (f != null && Preinstalled.is(f)) preBadge(px + cw - 4, py + 4, Preinstalled.linkedOnly(f));
+            if (f != null && Preinstalled.is(f)) preBadge(px + cw - 4, py + 4, Preinstalled.kind(f));
             // only for the role "Linked": everybody sees them, dark and with a lock, until the account is linked (user 2026-12-24)
             if (!Preinstalled.allowed(f)) {
                 Ui.rrect(px + 1, py + 1, cw - 2, chh - 2, Ui.corner(4), hv ? 0x90080910 : 0xB0080910);
                 Emoji.draw(Ui.g, "lock", cx - 9, cy - 14, 18);
                 Ui.textC("Locked", cx, cy + 7, 0xFFFFFFFF);
                 Ui.text(Ui.fit(packName(f), cw - 12), px + 7, py + chh - 24, 0xFFB8BACB);
-                Ui.text(Ui.fit(Tr.t("Link to unlock"), cw - 12), px + 7, py + chh - 12, hv ? 0xFFFFFFFF : Ui.dim());
-                if (hv && Ui.pressed) { Ui.pressed = false; wantLink = true; }
+                Ui.text(Ui.fit(Tr.t(Preinstalled.premiumOnly(f) && NameAnim.linked() ? "Needs the role Premium" : "Link to unlock"), cw - 12), px + 7, py + chh - 12, hv ? 0xFFFFFFFF : Ui.dim());
+                if (hv && Ui.pressed) { Ui.pressed = false; if (!NameAnim.linked()) wantLink = true; }
                 continue;
             }
             Ui.text(Ui.fit(f == null ? "Vanilla" : packName(f), cw - 12), px + 7, py + chh - 24, 0xFFFFFFFF);
@@ -855,8 +855,8 @@ final class PacksPanel {
 
     /** Small gold "PREINSTALLED" badge; (right, y) = its top right corner. Drawn over the preview.
      *  The gold flows all the time (dark gold - light gold - dark gold) with a soft shine running over it. */
-    private static void preBadge(int right, int y, boolean linked) {
-        String s = linked ? "LINKED" : "PREINSTALLED";   // linked = silver like the Member name
+    static void preBadge(int right, int y, int kind) {
+        String s = kind == 2 ? "PREMIUM" : kind == 1 ? "LINKED" : "PREINSTALLED";   // linked = silver like the Member name, premium = violet
         float k = 0.6f;
         int tw = Math.round(Ui.w(s) * k), bw = tw + 8, bh = 9, bx = right - bw;
         long now = System.currentTimeMillis();
@@ -864,7 +864,7 @@ final class PacksPanel {
         for (int i = 0; i < bw; i++) {
             double ph = (i / (double) bw) * Math.PI * 2 - now / 650.0;
             float f = (float) (0.5 + 0.5 * Math.sin(ph));
-            int c = linked ? gold(0xFF85888F, 0xFFF2F3F5, f) : gold(0xFFB8860B, 0xFFFFE27A, f);
+            int c = kind == 2 ? gold(0xFF6A2BE8, 0xFFE46BFF, f) : kind == 1 ? gold(0xFF85888F, 0xFFF2F3F5, f) : gold(0xFFB8860B, 0xFFFFE27A, f);
             int top = (i == 0 || i == bw - 1) ? 1 : 0;   // tiny round corners
             Ui.g.fill(bx + i, y + top, bx + i + 1, y + bh - top, c);
         }
@@ -884,7 +884,7 @@ final class PacksPanel {
         Ui.g.pose().pushMatrix();
         Ui.g.pose().translate(bx + 4f, y + 2.1f);
         Ui.g.pose().scale(k, k);
-        Ui.g.drawString(Minecraft.getInstance().font, s, 0, 0, linked ? 0xFF17181B : 0xFF3A2600, false);
+        Ui.g.drawString(Minecraft.getInstance().font, s, 0, 0, kind == 2 ? 0xFFFFFFFF : kind == 1 ? 0xFF17181B : 0xFF3A2600, false);
         Ui.g.pose().popMatrix();
     }
 
@@ -1095,7 +1095,7 @@ final class PacksPanel {
 
     /** Linked or not linked any more: the pack is only made again when one of those textures is chosen. */
     static void linkChanged() {
-        for (String f : mix().values()) if (Preinstalled.linkedOnly(f)) { Tweaks.rebuild(true); return; }
+        for (String f : mix().values()) if (Preinstalled.kind(f) > 0) { Tweaks.rebuild(true); return; }
     }
 
     /** Copies the chosen textures into the generated pack folder. */

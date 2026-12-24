@@ -53,13 +53,14 @@ public final class OnlineCounter {
         lookAgain(mc.isWindowActive(), now);
         if (linkTries > 0 && now > linkAt) { linkTries--; linkAt = now + 35_000; checkLink(mc.getUser().getName()); }
         try { sendOwnerAnim(); } catch (Throwable ignored) {}
-        try { if (Config.get().privacy.icons) pollEmote(mc); } catch (Throwable ignored) {}
+        try { emoteTick(mc); } catch (Throwable ignored) {}
         // online from the moment Minecraft is started (also in the main menu) until the game is closed
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
             String name = mc.getUser().getName();
             String icon = ModLogo.key();   // which mod icon you picked: everybody with the mod sees it next to your name
-            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"icon\":\"" + icon + "\",\"all\":true,\"list\":" + p.list + (Config.get().dcLinked ? ",\"member\":" + Config.get().names.member : "") + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
+            String look = (Config.get().dcLinked ? ",\"member\":" + memberOn() : "") + (NameAnim.premium() && !ownerBuild() ? ",\"look\":" + lookJson() : "");
+            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"icon\":\"" + icon + "\",\"all\":true,\"list\":" + p.list + look + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
         }
     }
 
@@ -268,8 +269,9 @@ public final class OnlineCounter {
         if (!o.has("link")) return;
         boolean l = o.get("link").getAsBoolean();
         if (l) linkTries = 0;
-        if (l == Config.get().dcLinked) return;
-        Minecraft.getInstance().execute(() -> { Config.get().dcLinked = l; Config.save(); PacksPanel.linkChanged(); });
+        boolean pr = l && o.has("premium") && o.get("premium").getAsBoolean();
+        if (l == Config.get().dcLinked && pr == Config.get().dcPremium) return;
+        Minecraft.getInstance().execute(() -> { Config.get().dcLinked = l; NameAnim.setPremium(pr); Config.save(); PacksPanel.linkChanged(); });
     }
 
     private static void checkLink(String name) {
@@ -297,11 +299,11 @@ public final class OnlineCounter {
 
     /** Lower case name -> number of the mod icon this player picked (Extras > Icon). */
     private static volatile java.util.Map<String, Integer> icons = java.util.Map.of();
-    /** The mod icon of a player: yourself what you picked, others what they picked, older versions of the mod = star with hat. */
+    /** The mod icon of a player: yourself what you picked, others what they picked, nothing sent (older versions of the mod) = normal star without hat (user 2026-12-24). */
     static int iconOf(String name) {
         Minecraft mc = Minecraft.getInstance();
         if (name == null || name.equalsIgnoreCase(mc.getUser().getName()) || mc.player != null && name.equalsIgnoreCase(mc.player.getGameProfile().name())) return ModLogo.now();
-        return icons.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), 1);
+        return icons.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), 0);
     }
 
     public static boolean isModUser(String name) {
@@ -333,6 +335,7 @@ public final class OnlineCounter {
                 java.util.Set<String> s = new java.util.HashSet<>();
                 java.util.Map<String, String> mem = new java.util.HashMap<>();
                 java.util.Map<String, Integer> ics = new java.util.HashMap<>();
+                java.util.Map<String, JsonObject> lks = new java.util.HashMap<>();
                 boolean ok = true;
                 for (int from = 0; from < names.size(); from += 90) {
                     List<String> part = names.subList(from, Math.min(names.size(), from + 90));
@@ -351,6 +354,8 @@ public final class OnlineCounter {
                         readOwnerAnim(body.get("anim"));
                         readLink(body);
                         readIcons(body, ics);
+                        if (body.has("looks") && body.get("looks").isJsonObject()) for (java.util.Map.Entry<String, JsonElement> e : body.getAsJsonObject("looks").entrySet())
+                            if (e.getValue().isJsonObject()) lks.put(e.getKey().toLowerCase(java.util.Locale.ROOT), e.getValue().getAsJsonObject());
                         JsonArray ms = body.getAsJsonArray("members");
                         if (ms != null) for (JsonElement e : ms) { String m = clean(e.getAsString()); if (m.length() >= 3) mem.put(m.toLowerCase(java.util.Locale.ROOT), m); }
                     } else {
@@ -364,6 +369,7 @@ public final class OnlineCounter {
                     modUsers = s;
                     members = mem;
                     icons = ics;
+                    setLooks(lks);
                 }
             } catch (Exception e) {
                 System.out.println("[XLetxzX] mod icons: check failed - " + e);
@@ -382,57 +388,100 @@ public final class OnlineCounter {
             to.put(e.getKey().toLowerCase(java.util.Locale.ROOT), ModLogo.byKey(e.getValue().getAsString()));
     }
 
-    // ---------------------------------------------------------------- the owner's emotes for everyone with the mod
-    /** Owner jar: tell the server which emote plays now (or {"on":false}). One request per emote. */
+    // ---------------------------------------------------------------- emotes: everybody with the mod sees them (user 2026-12-24)
+    /** One after the other, so "over" never arrives before "starts". */
+    private static final java.util.concurrent.ExecutorService EMOTE_OUT = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "XLetxzX-Emote"); t.setDaemon(true); return t;
+    });
+
+    /** Tell the server which emote plays now (or {"on":false}). The owner with his key, everybody else only with the online counter on. */
     static void sendEmote(JsonObject o) {
-        if (!isOwner() || o == null) return;
-        String key = ownerKey(), j = o.toString();
-        Thread t = new Thread(() -> {
+        if (o == null) return;
+        boolean owner = isOwner();
+        if (!owner) {
+            if (!Config.get().privacy.online) return;
+            o.addProperty("name", clean(Minecraft.getInstance().getUser().getName()));
+        }
+        String key = owner ? ownerKey() : "", j = o.toString();
+        EMOTE_OUT.execute(() -> {
             try {
-                HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/emote"))
-                    .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json").header("X-Owner-Key", key)
-                    .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
-                    .POST(HttpRequest.BodyPublishers.ofString(j, StandardCharsets.UTF_8)).build();
-                CLIENT.send(req, HttpResponse.BodyHandlers.discarding());
+                HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(URL + "/emote"))
+                    .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json")
+                    .header("User-Agent", "XLetxzX-Visuals/" + VERSION);
+                if (owner) b.header("X-Owner-Key", key);
+                CLIENT.send(b.POST(HttpRequest.BodyPublishers.ofString(j, StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.discarding());
             } catch (Exception ignored) {}
-        }, "XLetxzX-Emote");
-        t.setDaemon(true);
-        t.start();
+        });
     }
 
-    private static long lastEmotePoll;
+    private static volatile long emoteNext;
+    private static volatile String emoteSig = "";
     private static final AtomicBoolean emoteBusy = new AtomicBoolean();
 
     /**
-     * Everyone else: only while the owner is near you (48 blocks) the server is asked every 2.5 s which emote he
-     * plays - so nobody far away sends requests (Cloudflare limit).
+     * Only while somebody with the mod is near you (64 blocks): your emote goes out, and the server is asked what the others
+     * play. The server answers when something changes or after 20 s, so this costs about 3 requests a minute (Cloudflare limit)
+     * and an emote is still seen after about a second.
      */
-    static void pollEmote(Minecraft mc) {
-        if (mc.level == null || mc.player == null) { Emotes.setRemote(null, 0); return; }
-        net.minecraft.world.entity.player.Player owner = null;
-        for (net.minecraft.world.entity.player.Player p : mc.level.players())
-            if (p != mc.player && isOwnerName(p.getGameProfile().name()) && p.distanceToSqr(mc.player) < 48 * 48) { owner = p; break; }
-        if (owner == null) { Emotes.setRemote(null, 0); return; }
+    static void emoteTick(Minecraft mc) {
+        Config.Privacy p = Config.get().privacy;
+        java.util.LinkedHashSet<String> ask = new java.util.LinkedHashSet<>();
+        if (mc.level != null && mc.player != null)
+            for (net.minecraft.world.entity.player.Player o : mc.level.players()) {
+                if (o == mc.player || o.distanceToSqr(mc.player) > 64 * 64) continue;
+                String n = o.getGameProfile().name();
+                if (!p.icons || isModUser(n) || isOwnerName(n)) ask.add(clean(n).toLowerCase(java.util.Locale.ROOT));
+            }
+        if (!ask.isEmpty() && !isOwner()) Emotes.sendOnce();
+        if (!p.icons || ask.isEmpty()) { Emotes.setRemotes(java.util.Map.of()); emoteSig = ""; return; }
         long now = System.currentTimeMillis();
-        if (now - lastEmotePoll < 2500 || !emoteBusy.compareAndSet(false, true)) return;
-        lastEmotePoll = now;
+        if (now < emoteNext || !emoteBusy.compareAndSet(false, true)) return;
+        // everybody with the mod on this server, so somebody who comes near in the next 20 s is already in the question
+        for (String n : modUsers) if (ask.size() < 60) ask.add(clean(n));
+        ask.remove(clean(mc.getUser().getName()).toLowerCase(java.util.Locale.ROOT));
+        JsonObject q = new JsonObject();
+        JsonArray a = new JsonArray();
+        for (String n : ask) if (n.length() >= 3 && a.size() < 60) a.add(n);
+        String known = emoteSig;
+        q.add("names", a); q.addProperty("sig", known);
+        String j = q.toString();
         Thread t = new Thread(() -> {
+            long wait = 60_000;   // an older server or an error: not again at once
             try {
-                HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/emote"))
-                    .timeout(Duration.ofSeconds(6)).header("User-Agent", "XLetxzX-Visuals/" + VERSION).GET().build();
+                HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/emotes"))
+                    .timeout(Duration.ofSeconds(35)).header("Content-Type", "application/json")
+                    .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
+                    .POST(HttpRequest.BodyPublishers.ofString(j, StandardCharsets.UTF_8)).build();
                 HttpResponse<String> r = CLIENT.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-                if (r.statusCode() != 200) return;
+                if (r.statusCode() != 200 || !r.body().startsWith("{")) return;
                 JsonObject o = JsonParser.parseString(r.body()).getAsJsonObject();
-                if (!o.has("on") || !o.get("on").getAsBoolean()) { Emotes.setRemote(null, 0); return; }
-                Config.EmoteDef d = Emotes.fromServer(o);
-                Emotes.setRemote(d, o.has("age") ? o.get("age").getAsLong() : 0);
-            } catch (Exception ignored) {
-            } finally { emoteBusy.set(false); }
+                String sig = o.get("sig").getAsString();
+                Emotes.setRemotes(readEmotes(o.getAsJsonObject("emotes")));
+                emoteSig = sig;
+                wait = sig.equals(known) && System.currentTimeMillis() - now < 10_000 ? 10_000 : 250;   // answered too early without news
+            } catch (Exception e) {
+                wait = 15_000;
+            } finally {
+                emoteNext = System.currentTimeMillis() + wait;
+                emoteBusy.set(false);
+            }
         }, "XLetxzX-EmotePoll");
         t.setDaemon(true);
         t.start();
     }
 
+    /** {"name": {id, ms, loop, age, frames?}} -> name -> emote. An emote this version does not know is left out. */
+    static java.util.Map<String, Emotes.Remote> readEmotes(JsonObject o) {
+        java.util.Map<String, Emotes.Remote> m = new java.util.HashMap<>();
+        for (java.util.Map.Entry<String, JsonElement> e : o.entrySet()) {
+            try {
+                JsonObject one = e.getValue().getAsJsonObject();
+                Config.EmoteDef d = Emotes.fromServer(one);
+                if (d != null) m.put(e.getKey().toLowerCase(java.util.Locale.ROOT), new Emotes.Remote(d, System.currentTimeMillis() - Math.max(0, one.get("age").getAsLong())));
+            } catch (Exception ignored) {}
+        }
+        return m;
+    }
     // ---------------------------------------------------------------- the owner's animated name
     /** The owner's animated name settings as everyone with the mod sees them (from /check), null = none. */
     private static volatile Config.Names ownerAnim;
@@ -448,6 +497,37 @@ public final class OnlineCounter {
             String j = e.toString();
             if (j.equals(ownerAnimJson)) return;   // unchanged: keep the same object (the name cache stays valid)
             JsonObject o = e.getAsJsonObject();
+            Config.Names n = namesOf(o);
+            ownerAnim = n.anim ? n : null;
+            ownerAnimJson = j;
+        } catch (Exception ex) {
+            ownerAnim = null;
+        }
+    }
+
+    // ---------------------------------------------------------------- what Premium players look like (user 2026-12-24)
+    /** Name in lower case -> the animated name this player made. */
+    private static volatile java.util.Map<String, Config.Names> looks = java.util.Map.of();
+    static java.util.Map<String, Config.Names> looks() { return Config.get().privacy.icons ? looks : java.util.Map.of(); }
+    /** The animated name of this Premium player, null = none. */
+    static Config.Names look(String name) { return name == null || looks.isEmpty() || !Config.get().privacy.icons ? null : looks.get(name.toLowerCase(java.util.Locale.ROOT)); }
+
+    static void setLooks(java.util.Map<String, JsonObject> lks) {
+        java.util.Map<String, Config.Names> m = new java.util.HashMap<>();
+        for (java.util.Map.Entry<String, JsonObject> e : lks.entrySet()) {
+            try { Config.Names n = namesOf(e.getValue()); if (n.anim) m.put(e.getKey(), n); } catch (Exception ignored) {}
+        }
+        looks = m;
+    }
+
+    /** Others with an older version only know the Member name: they see it when a Premium player picked exactly that one. */
+    private static boolean memberOn() {
+        Config.Names n = Config.get().names;
+        return NameAnim.premium() ? n.anim && NameAnim.isMember(n) : n.member;
+    }
+
+    /** The settings of an animated name as they come from the online server. */
+    static Config.Names namesOf(JsonObject o) {
             Config.Names n = new Config.Names();
             n.anim = o.has("on") && o.get("on").getAsBoolean() && (!o.has("name") || o.get("name").getAsBoolean());
             n.animStyle = o.has("style") ? o.get("style").getAsInt() : 0;
@@ -465,11 +545,7 @@ public final class OnlineCounter {
                 n.animCols = new ArrayList<>();
                 for (int i = 0; i < Math.min(6, cs.size()); i++) n.animCols.add(cs.get(i).getAsInt());
             }
-            ownerAnim = n.anim ? n : null;
-            ownerAnimJson = j;
-        } catch (Exception ex) {
-            ownerAnim = null;
-        }
+            return n;
     }
 
     /** Owner only: sends the animated name settings when they changed (so others with the mod see them). */
@@ -477,19 +553,7 @@ public final class OnlineCounter {
         if (!isOwner()) return;
         long now = System.currentTimeMillis();
         if (now - lastAnimSend < 3000) return;
-        Config.Names c = Config.get().names;
-        JsonObject o = new JsonObject();
-        o.addProperty("on", c.anim);
-        if (c.anim) {
-            o.addProperty("style", c.animStyle); o.addProperty("speed", c.animSpeed); o.addProperty("wave", c.animWave);
-            o.addProperty("dir", c.animDir); o.addProperty("height", c.animHeight); o.addProperty("colors", c.animColors);
-            o.addProperty("move", c.animMove); o.addProperty("bold", c.animBold); o.addProperty("italic", c.animItalic);
-            o.addProperty("tab", c.animTab);
-            JsonArray cs = new JsonArray();
-            for (int v : NameAnim.cols()) cs.add(v);
-            o.add("cols", cs);
-        }
-        String j = o.toString();
+        String j = lookJson();
         if (j.equals(sentAnim)) return;
         lastAnimSend = now;
         String key = ownerKey();
@@ -504,6 +568,23 @@ public final class OnlineCounter {
         }, "XLetxzX-Anim");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Your animated name (and overlay) for the others: the owner sends it at once, Premium players with the 3-minute report. */
+    static String lookJson() {
+        Config.Names c = Config.get().names;
+        JsonObject o = new JsonObject();
+        o.addProperty("on", c.anim);
+        if (c.anim) {
+            o.addProperty("style", c.animStyle); o.addProperty("speed", c.animSpeed); o.addProperty("wave", c.animWave);
+            o.addProperty("dir", c.animDir); o.addProperty("height", c.animHeight); o.addProperty("colors", c.animColors);
+            o.addProperty("move", c.animMove); o.addProperty("bold", c.animBold); o.addProperty("italic", c.animItalic);
+            o.addProperty("tab", c.animTab);
+            JsonArray cs = new JsonArray();
+            for (int v : NameAnim.cols()) cs.add(v);
+            o.add("cols", cs);
+        }
+        return o.toString();
     }
 
     /** The mod's owner (Minecraft name). Only this player gets the golden head - everyone with the mod sees it. */

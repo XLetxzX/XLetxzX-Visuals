@@ -60,10 +60,6 @@ public final class ChatMove {
         if (!Ego.hidden(ExtrasPanel.POP) && PopCounter.hotbarRect(sw, sh) != null)
             l.add(new Box("totems", "Totems above the hotbar", () -> PopCounter.hotbarRect(sw, sh), c.cpvp.popHbSize, 50, 300, v -> c.cpvp.popHbSize = v,
                 (x, y) -> PopCounter.hotbarPlace(x, y, sw, sh), null));
-        for (boolean ga : new boolean[]{false, true}) if (GameView.shown(ga)) {
-            Config.GameLook k = GameView.look(ga);
-            l.add(new Box(ga ? "giveaway" : "auction", ga ? "Giveaway" : "Auction", () -> GameView.rect(ga, sw, sh), k.size, 50, 200, v -> k.size = v, (x, y) -> { k.x = x; k.y = y; }, null));
-        }
         if (c.schat.on) for (int i = 0; i < c.schat.wins.size(); i++) {
             Config.SWin w = c.schat.wins.get(i);
             if (w.visible) l.add(new Box("schat" + i, "Second Chat", () -> SecondChat.rect(w, sw, sh), 0, 0, 0, v -> {}, (x, y) -> { w.x = x; w.y = y; }, w));

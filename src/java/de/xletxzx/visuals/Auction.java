@@ -254,7 +254,7 @@ public final class Auction {
             case "b": v *= 1_000_000_000; break;
             default: break;
         }
-        return (long) Math.floor(v + 1e-6);   // $0.50 is not a dollar
+        return Math.round(v);
     }
 
     /** $67,000 */

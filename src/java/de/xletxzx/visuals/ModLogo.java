@@ -34,10 +34,10 @@ public final class ModLogo {
     /** The font with the icon letter for names, tab list and chat. */
     public static String font() { return "modicon" + NAMES[now()]; }
 
-    /** The icon of a player by the name of the server (a newer icon this version does not know: star with hat). */
+    /** The icon of a player by the name of the server (a newer icon this version does not know: normal star). */
     static int byKey(String key) {
         for (int i = 0; i < KEYS.length; i++) if (KEYS[i].equals(key)) return i;
-        return 1;
+        return 0;
     }
     static String key() { return KEYS[now()]; }
     static String font(int i) { return "modicon" + NAMES[i]; }

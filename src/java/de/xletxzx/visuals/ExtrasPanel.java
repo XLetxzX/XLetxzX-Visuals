@@ -113,7 +113,7 @@ final class ExtrasPanel {
             // "how it looks" picture at the top of the page (HUD Modules has the HUD Editor instead)
             int py = cy - scroll;
             // the settings of this page as a code (pasted again on the Presets page)
-            boolean plain = tab == CSKY || tab == LINK || tab == CCODE || tab == GAMES || tab == ANAMES && !NameAnim.canUse();   // only the switch and the skies on this page; Link has nothing to share
+            boolean plain = tab == CSKY || tab == LINK || tab == CCODE || tab == ANAMES && !NameAnim.canUse();   // only the switch and the skies on this page; Link has nothing to share
             if (!plain) copyCode(cx + cw - 96, py, 96);
             int egoW = Ego.can(tab) ? egoRow(cx, py) + 10 : 0;
             if (!plain && cw - 96 - Ui.w("Share this page:") - 6 > egoW) Ui.text("Share this page:", cx + cw - 96 - Ui.w("Share this page:") - 6, py + 4, Ui.muted());
@@ -132,7 +132,7 @@ final class ExtrasPanel {
                 py += 22;
             }
             if (Tone.can(tab)) py = toneRow(cx, py, cw);
-            if (tab != GAMES) py = Previews.draw(tab, cx, py, cw);   // shows its own card
+            py = Previews.draw(tab, cx, py, cw);
             switch (tab) {
                 case FEATURES: end = features(cx, py, cw); break;
                 case TWEAKS: end = tweaks(cx, py, cw); break;
@@ -226,7 +226,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        COS, "art1", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", CCODE, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        COS, "art2", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", CCODE, "new1", ANAMES, "prem1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -524,7 +524,7 @@ final class ExtrasPanel {
     /** Text on the right of a page in the list: on / off or how many are on. */
     private String count(int i, int hudOn) {
         return i == ISCALE ? (Config.get().iscale.on ? "on" : "off") : i == SWINGSP ? (Config.get().swing.on || Config.get().swing.fovOn ? "on" : "off") : i == CSKY ? (Config.get().csky.on ? "on" : "off") : i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
-                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (!NameAnim.unlocked() ? "locked" : NameAnim.selfOn() ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == CCODE ? (CreatorCodes.active() == null ? "" : CreatorCodes.active().name()) : i == ICONT ? new String[]{"star", "hat", "Kai", "DX", "XLetxzX"}[ModLogo.now()] : i == GAMES ? (GameView.runs(false) || GameView.runs(true) ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on || Config.get().chit.bedrock ? "on" : "off") : "";
+                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (!NameAnim.unlocked() ? "locked" : NameAnim.selfOn() ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == CCODE ? (CreatorCodes.active() == null ? "" : CreatorCodes.active().name()) : i == ICONT ? new String[]{"star", "hat", "Kai", "DX", "XLetxzX"}[ModLogo.now()] : i == GAMES ? (Auction.state == Auction.State.RUNNING ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on || Config.get().chit.bedrock ? "on" : "off") : "";
     }
 
 /** Everything that is switched on right now: "name TAB page TAB HUD key" (for the modules list in the menu). */
@@ -1596,7 +1596,7 @@ private int featuresOn() {
             Icons.draw(Ui.g, "check", mid - 5, ty + 14, 0xFF10141C);
         }
         Ui.textC(ok ? "You are linked" : wait ? "Waiting for the bot ..." : "Not linked yet", mid, y + 57, ok || wait ? col : 0xFFFFFFFF);
-        Ui.textC(Ui.fit(Tr.t(ok ? "Member name and 5 Linked colours for crystals and more in TXT." : "Three steps: role \"Linked\", Member name, 5 extra colours in TXT."), w - 12), mid, y + 70, Ui.muted());
+        Ui.textC(Ui.fit(Tr.t(NameAnim.premium() ? "Premium is on: every animated name, all overlays and 30 extra colours in TXT." : ok ? "Member name and 5 Linked colours for crystals and more in TXT." : "Three steps: role \"Linked\", Member name, 5 extra colours in TXT."), w - 12), mid, y + 70, Ui.muted());
         y += h + 10;
 
         if (ok) {
@@ -2383,11 +2383,26 @@ private int featuresOn() {
             Ui.textR("Locked", x + w - 10, top + 16, 0xFFFFFFFF);
             y = para("This is the Member name. You can use it as soon as your Minecraft account is linked with our Discord.", x, y, w, Ui.text()) + 6;
             if (Ui.button("Link to unlock", x, y, w, 20, true)) after = () -> setTab(LINK);
-            return y + 32;
+            return premiumBox(x, y + 32, w);
         }
         n.member = togD("Member", "Your name in a clean gradient from grey to black that moves a little: above your head (F5), in the tab list and in the chat.", x, y, w, n.member); y += 32;
         y = namePreview(NameAnim.memberLook(), x, y, w);
         y = para("Others with the mod see it too, after a few minutes. For that the online counter must be on (Settings > Protection).", x, y, w, Config.get().privacy.online ? Ui.muted() : 0xFFFFC857);
+        return premiumBox(x, y + 12, w);
+    }
+
+    private static final Config.Names PREMIUM_DEMO = new Config.Names();
+    static { PREMIUM_DEMO.anim = true; PREMIUM_DEMO.animStyle = 1; }
+    /** What the role "Premium" adds (user 2026-12-24): everybody sees it, dark, with a lock and "PREMIUM" above it. */
+    private int premiumBox(int x, int y, int w) {
+        y = section("Premium", x, y, w);
+        int top = y;
+        y = namePreview(PREMIUM_DEMO, x, y, w);
+        Ui.fill(x, top, w, 40, 0x80080910);
+        Emoji.draw(Ui.g, "lock", x + 10, top + 12, 16);
+        PacksPanel.preBadge(x + w - 5, top + 5, 2);
+        y = para("With Premium you can make every animated name yourself, wear all overlays and use 30 extra colours for crystals, totems, swords and more in TXT.", x, y, w, Ui.text()) + 4;
+        y = para("Premium is a role on our Discord. Your Minecraft account must be linked too, then the mod sees it by itself.", x, y, w, Ui.muted());
         return y + 12;
     }
 
@@ -2396,6 +2411,7 @@ private int featuresOn() {
         if (!NameAnim.canUse()) return memberTab(x, y, w, n);
         java.util.List<Integer> cs = NameAnim.cols();
         Ui.text("Animated Names", x, y, Ui.text());
+        if (NameAnim.premium()) PacksPanel.preBadge(x + w, y, 2);
         y += 16;
         n.anim = togD("Enabled", "Your name in moving colours above your head (F5) and in the tab list.", x, y, w, n.anim); y += 30;
         y = namePreview(n, x, y, w);
@@ -2458,7 +2474,7 @@ private int featuresOn() {
         n.animTab = tog("Also in the tab list", x, y, w, n.animTab); y += 22;
         y += 6;
         Ui.text("Uses almost no FPS: the colours are made only 25 times a second.", x, y, Ui.muted()); y += 14;
-        Ui.text("Only you see it. Others see your normal name.", x, y, Ui.muted()); y += 14;
+        y = para("Others with the mod see it too, after a few minutes. For that the online counter must be on (Settings > Protection).", x, y, w, Config.get().privacy.online ? Ui.muted() : 0xFFFFC857);
         return y + 24;
     }
 
@@ -3439,112 +3455,36 @@ private int featuresOn() {
     private static int nearest(int[] a, int v) { int b = 0; for (int i = 0; i < a.length; i++) if (Math.abs(a[i] - v) < Math.abs(a[b] - v)) b = i; return b; }
     private static String auSecs(int s) { return s < 60 ? s + " s" : s % 60 == 0 ? (s / 60) + " min" : (s / 60) + " min " + (s % 60) + " s"; }
 
-    private static boolean gamesGa;       // the Giveaway tab is open
-    private static int gamesPart;         // 0 = settings, 1 = design
-
-    /** Extras > Games: auction and giveaway, everything on this page (user 2026-12-24: no extra window, no minigames). */
+    /** Extras > Games: things to do with other players. Auction: players pay you with /pay, the mod reads the chat. */
     private int gamesTab(int x, int y, int w) {
-        int hw = (w - 6) / 2;
-        if (gameTab("#hammer", "Auction", x, y, hw, !gamesGa, GameView.runs(false))) gamesGa = false;
-        if (gameTab("#gift", "Giveaway", x + hw + 6, y, w - hw - 6, gamesGa, GameView.runs(true))) gamesGa = true;
-        y += 34;
-        final boolean ga = gamesGa;
         Config.Auction a = Config.get().auction;
-        Config.GameLook l = GameView.look(ga);
-        Auction.State st = GameView.state(ga);
+        y = header("#hammer", "Games", "Auction: auction the item in your hand - players pay you with /pay", x, y, w);
+        boolean run = Auction.state == Auction.State.RUNNING;
+        if (Ui.button(run ? "Open auction" : "Start auction with the item in your hand", x, y, w, 18, true)) {
+            if (run || Auction.begin(minecraft)) after = () -> de.xletxzx.visuals.V.setScreen(minecraft, new AuctionScreen(0));
+            else { toast = "Hold the item you want to auction in your hand"; toastUntil = System.currentTimeMillis() + 2000; }
+        }
+        y += 24;
+        int hw = (w - 6) / 2;
+        if (Ui.button("Giveaway", x, y, hw, 18, false)) after = () -> de.xletxzx.visuals.V.setScreen(minecraft, new AuctionScreen(1));
+        if (Ui.button("Chat minigames", x + hw + 6, y, w - hw - 6, 18, false)) after = () -> de.xletxzx.visuals.V.setScreen(minecraft, new AuctionScreen(2));
+        y += 24;
+        if (Auction.state == Auction.State.ENDED) {
+            if (Ui.button("Show the last auction", x, y, w, 16, false)) after = () -> de.xletxzx.visuals.V.setScreen(minecraft, new AuctionScreen(0));
+            y += 22;
+        }
+        Ui.text(Ui.fit("Works on every server: the payment messages in the chat are read, whatever colours or letters they use.", w), x, y, Ui.muted()); y += 14;
 
-        // ---------------- the card, exactly like on the screen
-        int ph = Math.max(GameView.H + 24, Math.min(110, GameView.H * l.size / 100 + 24));
-        Ui.rrect(x, y, w, ph, 8, Ui.alpha(Ui.mix(0xFF2A2E44, GameView.colours(l.theme)[0], 0.3f), 160));
-        Ui.rrect(x + 1, y + 1, w - 2, ph - 2, 7, 0xFF10121C);
-        Ui.grad(x + 4, y + 2, w - 8, ph / 2, Ui.alpha(GameView.colours(l.theme)[0], 30), 0x00000000);
-        float s = Math.min(l.size / 100f, Math.min((w - 16) / (float) GameView.W, (ph - 12) / (float) GameView.H));
-        GameView.card(ga, x + Math.round((w - GameView.W * s) / 2), y + Math.round((ph - GameView.H * s) / 2), s, st == Auction.State.OFF);
-        y += ph + 8;
-
-        // ---------------- start / end, chat message
-        if (st == Auction.State.RUNNING) {
-            if (Ui.button(ga ? "Draw the winner now" : "End now", x, y, hw, 20, true)) { if (ga) Giveaway.end(); else Auction.end(); }
-        } else if (Ui.button(st == Auction.State.OFF ? "Start" : "Start again", x, y, st == Auction.State.OFF ? w : hw, 20, true)) {
-            if (GameView.runs(!ga)) toast(Tr.t(ga ? "End the auction first." : "End the giveaway first."));
-            else if (!(ga ? Giveaway.begin(minecraft) : Auction.begin(minecraft))) toast(Tr.t("Hold the item in your hand first."));
-        }
-        if (st != Auction.State.OFF && Ui.button("Write it in the chat", x + hw + 6, y, w - hw - 6, 20, false)) toast(GameView.advertise(ga));
-        y += 27;
-        y = para(ga ? "Hold the prize in your hand and click Start. Whoever pays you 1 dollar with /pay is in, everybody once. At the end one of them wins."
-            : "Hold the item in your hand and click Start. Players bid with /pay, the highest bid wins.", x, y, w, Ui.muted()) + 6;
-
-        // ---------------- who leads or won
-        String who = st == Auction.State.OFF ? null : GameView.first(ga);
-        if (who != null) {
-            Ui.card(x, y, w, 30, false, false);
-            GameView.head(who, x + 7, y + 6, 18);
-            int bx = x + w - 6 - 46 * 3 - 8;
-            Ui.text(st == Auction.State.RUNNING ? "Leads right now" : "Winner", x + 32, y + 5, Ui.muted());
-            Ui.text(Ui.fit(who, bx - x - 38), x + 32, y + 16, GameView.colours(l.theme)[1]);
-            if (Ui.button("TPA", bx, y + 7, 46, 16, false)) toast(GameView.command("tpa " + who));
-            if (Ui.button("HERE", bx + 50, y + 7, 46, 16, false)) toast(GameView.command("tpahere " + who));
-            if (Ui.button("Copy", bx + 100, y + 7, 46, 16, false)) { minecraft.keyboardHandler.setClipboard(who); toast(Tr.t("Copied:") + " " + who); }
-            y += 38;
-            if (ga && st == Auction.State.ENDED && Giveaway.PLAYERS.size() > 1) {
-                if (Ui.button("Draw somebody else", x, y, w, 16, false)) Giveaway.draw();
-                y += 24;
-            }
-        }
-        if (st != Auction.State.OFF) y = GameView.list(ga, x, y, w) + 6;
-
-        // ---------------- settings or design
-        gamesPart = modes(new String[]{"Settings", "Design"}, gamesPart, x, y, w); y += 28;
-        if (gamesPart == 0) {
-            if (ga) {
-                int ti = sl("gatime", "Time", auSecs(a.gaSeconds), x, y, w, nearest(TIMES, a.gaSeconds), 0, TIMES.length - 1); a.gaSeconds = TIMES[ti]; y += 30;
-            } else {
-                int si = sl("aust", "Start price", Auction.money(a.start), x, y, w, nearest(PRICES, a.start), 0, PRICES.length - 1); a.start = PRICES[si]; y += 30;
-                int ri = sl("aust2", "Raise at least", Auction.money(a.step), x, y, w, nearest(PRICES, a.step), 1, PRICES.length - 1); a.step = PRICES[Math.max(1, ri)]; y += 30;
-                int ti = sl("autime", "Time", auSecs(a.seconds), x, y, w, nearest(TIMES, a.seconds), 0, TIMES.length - 1); a.seconds = TIMES[ti]; y += 30;
-                a.snipe = sl("ausn", "Anti-Snipe", a.snipe == 0 ? "off" : "+" + a.snipe + " s", x, y, w, a.snipe, 0, 30); y += 32;
-                a.stack = togD("Stacking", "Several payments of one player are added up. Off: only the biggest payment counts.", x, y, w, a.stack); y += 34;
-            }
-            return y + 6;
-        }
-        int n = GameView.THEMES.length, ti = Math.max(0, Math.min(n - 1, l.theme)), sw = (w - (n - 1) * 5) / n;
-        Ui.text("Colour", x, y, Ui.text());
-        Ui.textR(GameView.THEME_NAMES[ti], x + w, y, Ui.muted());
-        y += 13;
-        for (int i = 0; i < n; i++) {
-            int sx = x + i * (sw + 5);
-            int[] c = GameView.colours(i);
-            Ui.rrect(sx, y, sw, 18, 6, c[0]);
-            Ui.rrect(sx + sw / 2, y + 5, sw / 2 - 5, 8, 4, c[1]);
-            boolean hv = Ui.hover(sx, y, sw, 18);
-            if (i == ti || hv) GameView.ring(sx - 1, y - 1, sw + 2, 20, 7, i == ti ? 0xFFFFFFFF : 0x80FFFFFF);
-            if (hv && Ui.pressed) { Ui.pressed = false; l.theme = i; }
-        }
-        y += 28;
-        l.opacity = 100 - sl("gmop" + ga, "See-through", (100 - l.opacity) + " %", x, y, w, 100 - l.opacity, 0, 85); y += 30;
-        l.round = sl("gmrd" + ga, "Round corners", String.valueOf(l.round), x, y, w, l.round, 0, 14); y += 30;
-        l.size = sl("gmsz" + ga, "Size", l.size + " %", x, y, w, l.size, 50, 200); y += 32;
-        l.heads = togD("Player heads", "The face of the player in front of the name.", x, y, w, l.heads); y += 34;
-        l.hud = togD("Show on screen", "The card while you play. Open the chat to move it with the mouse.", x, y, w, l.hud); y += 34;
-        if (Ui.button("Reset design", x, y, w, 16, false)) {
-            if (ga) a.gaLook = new Config.GameLook(); else a.look = new Config.GameLook();
-            toast(Tr.t("Design reset."));
-        }
-        return y + 26;
+        y = section("Auction", x, y, w);
+        int si = sl("aust", "Start price", Auction.money(a.start), x, y, w, nearest(PRICES, a.start), 0, PRICES.length - 1); a.start = PRICES[si]; y += 28;
+        int ri = sl("aust2", "Raise at least", Auction.money(a.step), x, y, w, nearest(PRICES, a.step), 1, PRICES.length - 1); a.step = PRICES[Math.max(1, ri)]; y += 28;
+        int ti = sl("autime", "Time", auSecs(a.seconds), x, y, w, nearest(TIMES, a.seconds), 0, TIMES.length - 1); a.seconds = TIMES[ti]; y += 28;
+        a.snipe = sl("ausn", "Anti-Snipe", a.snipe == 0 ? "off" : "+" + a.snipe + " s", x, y, w, a.snipe, 0, 30); y += 30;
+        a.stack = togD("Stacking", "Several payments of one player are added up. Off: only the biggest payment counts.", x, y, w, a.stack); y += 34;
+        a.hud = togD("Show on screen", "A small line at the top with the time and the highest bid while the window is closed.", x, y, w, a.hud); y += 34;
+        return y + 6;
     }
 
-    /** Big tab with a picture; a small dot when it runs right now. */
-    private boolean gameTab(String icon, String name, int x, int y, int w, boolean sel, boolean live) {
-        boolean hv = Ui.hover(x, y, w, 26);
-        Ui.card(x, y, w, 26, hv, sel);
-        if (sel) Ui.rrect(x + 1, y + 1, w - 2, 24, Ui.corner(4), Ui.alpha(Ui.accent(), 45));
-        int tw = Ui.w(name) + 22, tx = x + (w - tw) / 2;
-        pic(icon, tx, y + 5, 16);
-        Ui.text(name, tx + 22, y + 9, sel || hv ? 0xFFFFFFFF : 0xFFC9CBDA);
-        if (live) Ui.rrect(tx + tw + 6, y + 11, 5, 5, 2, 0xFF3DDC84);
-        if (hv && Ui.pressed) { Ui.pressed = false; return true; }
-        return false;
-    }
     /** Extras > Chat Heads: the mod icon in the chat on / off, your own Minecraft head in front of your chat lines. */
     private int chatHeadsTab(int x, int y, int w) {
         Config.ChatHeads c = Config.get().chatHeads;

@@ -6,11 +6,12 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
- * Extras > Games > Giveaway: you give away the item in your hand. Whoever pays you 1 dollar or more with /pay is in
- * (user 2026-12-24, before: a word in the chat), everybody once. At the end the mod draws a random winner.
+ * Extras > Games > Giveaway: you give away the item in your hand. Players join by writing the keyword in the chat,
+ * at the end the mod draws a random winner.
  */
 public final class Giveaway {
     private Giveaway() {}
@@ -21,6 +22,11 @@ public final class Giveaway {
     public static final Set<String> PLAYERS = new LinkedHashSet<>();
     public static String winner;
     public static long lastJoin;
+
+    public static String keyword() {
+        String k = Config.get().auction.keyword;
+        return k == null || k.isBlank() ? "join" : k.trim();
+    }
 
     public static boolean begin(Minecraft mc) {
         if (mc.player == null) return false;
@@ -58,16 +64,34 @@ public final class Giveaway {
 
     public static long left() { return state == Auction.State.RUNNING ? Math.max(0, endAt - System.currentTimeMillis()) : 0; }
 
-    /** Every chat line goes through here: a payment to you of at least 1 dollar = this player is in. */
+    /** A player wrote in the chat: "Name: join", "<Name> join", "[Rank] Name » join". */
     public static void onChat(String raw) {
         if (state != Auction.State.RUNNING || raw == null || raw.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-        Auction.Found f = Auction.parse(raw, Auction.onlineNames(mc), mc.player.getGameProfile().name());
-        if (f != null && f.amount >= 1) join(f.name);
+        String[] p = playerLine(raw);
+        if (p == null) return;
+        String msg = p[1].toLowerCase(Locale.ROOT);
+        String kw = keyword().toLowerCase(Locale.ROOT);
+        if (!(msg.equals(kw) || Auction.containsName(msg, kw))) return;
+        if (PLAYERS.add(p[0])) { lastJoin = System.currentTimeMillis(); Auction.ping(mc, false); }
     }
 
-    static void join(String name) {
-        if (PLAYERS.add(name)) { lastJoin = System.currentTimeMillis(); Auction.ping(Minecraft.getInstance(), false); }
+    /** A chat line written by another online player: {name, message}, else null. */
+    static String[] playerLine(String raw) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || raw == null) return null;
+        String t = Auction.clean(raw);
+        int sep = -1;
+        for (char c : new char[]{':', '»', '>'}) { int i = t.indexOf(c); if (i > 0 && (sep < 0 || i < sep)) sep = i; }
+        if (sep <= 0 || sep > 60) return null;
+        String head = t.substring(0, sep).replaceAll("\\[[^\\]]*\\]|\\([^)]*\\)", " ").replaceAll("[^\\w.]", " ").trim();
+        String last = head.contains(" ") ? head.substring(head.lastIndexOf(' ') + 1) : head;
+        String msg = t.substring(sep + 1).trim();
+        String me = mc.player.getGameProfile().name();
+        for (String n : Auction.onlineNames(mc)) {
+            if (n.isEmpty() || n.equalsIgnoreCase(me)) continue;
+            if (n.equalsIgnoreCase(last) || n.equalsIgnoreCase("." + last) || ("." + n).equalsIgnoreCase(last)) return new String[]{n, msg};
+        }
+        return null;
     }
 }

@@ -47,7 +47,7 @@ TEXT.put(ExtrasPanel.CCODE, "Type in the code of a creator and get their icon. W
         TEXT.put(ExtrasPanel.SATU, "Makes the colours of the game stronger or weaker.");
         TEXT.put(ExtrasPanel.FONTS, "Changes the writing in the game and in this menu.");
         TEXT.put(ExtrasPanel.COS, "Capes, wings, hats and pets for your player. Only you can see them.");
-        TEXT.put(ExtrasPanel.EMOTES, "Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it.");
+        TEXT.put(ExtrasPanel.EMOTES, "Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it. Players with the mod near you see it too, and you see theirs.");
         TEXT.put(ExtrasPanel.WAVY, "Capes move like real cloth when you walk, jump or turn.");
         TEXT.put(ExtrasPanel.ICONT, "Choose the icon of the mod: star, or star with hat.");
         TEXT.put(ExtrasPanel.AURA, "Leaves particles behind you while you walk. Only you see them.");
@@ -64,7 +64,7 @@ TEXT.put(ExtrasPanel.CCODE, "Type in the code of a creator and get their icon. W
         TEXT.put(ExtrasPanel.INVSEE, "Counts the items of a player when you use /invsee. For servers where you may use that command.");
         TEXT.put(ExtrasPanel.ZOOM, "Hold the zoom key to see far away. Use the mouse wheel to zoom further.");
         TEXT.put(ExtrasPanel.FREELOOK, "Hold the Freelook key to look around while you keep walking straight on.");
-        TEXT.put(ExtrasPanel.GAMES, "Auctions and giveaways: other players pay you with /pay, the mod reads it in the chat.");
+        TEXT.put(ExtrasPanel.GAMES, "Auctions, giveaways and small games in the chat for you and other players.");
         TEXT.put(ExtrasPanel.FEATURES, "Small switches: no view bobbing, no speed effect while sprinting, sliding buttons.");
         TEXT.put(ExtrasPanel.TWEAKS, "See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.");
         TEXT.put(ExtrasPanel.DROPT, "Locks items you pick, so you cannot throw them away by accident.");

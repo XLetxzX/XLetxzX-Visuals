@@ -31,8 +31,14 @@ final class Preinstalled {
     /** Sets called "Linked ..." (tools/LinkedPack.java): only for players with the role "Linked" (user 2026-12-24). */
     static boolean linkedOnly(String file) { return is(file) && file.contains("/Linked "); }
 
-    /** This set may be shown and used right now. */
-    static boolean allowed(String file) { return !linkedOnly(file) || NameAnim.unlocked(); }
+    /** Sets called "Premium ...": only with the role "Premium" (user 2026-12-24). */
+    static boolean premiumOnly(String file) { return is(file) && file.contains("/Premium "); }
+
+    /** The badge of a set: 0 = gold "PREINSTALLED", 1 = silver "LINKED", 2 = violet "PREMIUM". */
+    static int kind(String file) { return premiumOnly(file) ? 2 : linkedOnly(file) ? 1 : 0; }
+
+    /** This set may be used right now. */
+    static boolean allowed(String file) { return premiumOnly(file) ? NameAnim.canUse() : !linkedOnly(file) || NameAnim.unlocked(); }
 
     private static Path root() { return FabricLoader.getInstance().getGameDir().resolve("xletxzx_cache").resolve("preinstalled"); }
 
