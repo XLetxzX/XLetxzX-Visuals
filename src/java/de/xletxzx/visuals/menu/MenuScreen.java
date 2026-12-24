@@ -590,7 +590,7 @@ public class MenuScreen extends Screen {
     }
 
     private static final String PRIV_COUNT = "Counts how many people play with the mod and for how long. Sends your Minecraft name and the mod version when Minecraft starts and then every 3 minutes while the game is open. Nothing else - no IP addresses are stored, no chat, no worlds. Turning it off removes your name and your playtime; names not seen for 30 days are deleted. Only one number is kept: how many players there ever were.";
-    private static final String PRIV_LIST = "Switching it on puts you in the Playtime list on Home: everyone with the mod can see your name and your playtime there. Players on the same server see the mod icon next to your name. Who is online right now is only shown to the creator of the mod.";
+    private static final String PRIV_LIST = "Switching it on puts you in the Playtime list on Home: everyone with the mod can see your name and your playtime there. Players on the same server see the mod icon you picked next to your name. Who is online right now is only shown to the creator of the mod.";
 
     /** Protection page: the mod icon switch sits right below the texts of the online counter. */
     private int privIconsY() {
@@ -1248,7 +1248,7 @@ public class MenuScreen extends Screen {
             {"Mod-Icons", "Du siehst das XLetxzX-Icon neben Spielern, die die Mod auch haben - und sie deins."}}
             : new String[][]{
             {"Discord status", "Your Discord friends see that you play with XLetxzX Visual´s."},
-            {"Online counter", "Your Minecraft name and the mod version are sent when Minecraft starts and then every 3 minutes while the game is open. Your name and playtime are in the Playtime list on Home, which everyone with the mod can see."},
+            {"Online counter", "Your Minecraft name, the mod version and the mod icon you picked are sent when Minecraft starts and then every 3 minutes while the game is open. Your name and playtime are in the Playtime list on Home, which everyone with the mod can see."},
             {"Mod icons", "You see the XLetxzX icon next to players who also use the mod - and they see yours."}};
         String where = de ? "Du findest sie in Settings > Protection." : "You find them in Settings > Protection.";
         String ok = "Confirm";
@@ -1640,7 +1640,7 @@ public class MenuScreen extends Screen {
                 final int pg = pages[i];
                 add(10, tx + (i % 2) * (tw + tg), ty + (i / 2) * (th + tg), tw, th, names[i], false, () -> {
                     if (pg < 0) startTour(); else { page = pg; if (pg == SETTINGS) setLook = false; if (pg == EXTRAS) Core.call("extrasHome"); rebuildWidgets(); }
-                }).icon = new net.minecraft.world.item.ItemStack(items[i]);
+                }).icon = de.xletxzx.visuals.V.stack(items[i]);
             }
         } else if (page == HOME) {
             int[] L = homeL();
@@ -4467,6 +4467,15 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Extras > Creator Code: type in the code of a creator and get their icon (Kai, DX) - change it again under Extras > Icon",
+                "+ Your own creator code: linked players can apply, the button opens the ticket channel on our Discord (Creator Application)",
+            "+ Creator Code XLetxzX: the pink flower, this code stays for ever",
+            "+ Creator codes work for two weeks, then the icon goes away - the page shows how many days are left",
+            "+ Mod icons: everybody with the mod sees the icon each player picked - next to the name, in the tab list and in the chat",
+                "+ Role \"Linked\": your crystal, anchor, glowstone, obsidian, totem, pearl, gapple, XP bottle and netherite sword in 5 extra colours (TXT, badge LINKED) - everybody sees them, linked players can use them",
+                "! Member name: the grey and black gradient moves slowly now, without a wave - everybody sees the page, linked players can use it",
+                "! 26.2 and 26.3: TXT and some Extras pages stayed empty on the title screen",
+                "! TXT: after an update the textures of the mod were sometimes missing until the next start",
                 "! Extras > Link: new look - your head, Discord, three clear steps and a Copy button",
                 "! Extras > Games: auction and giveaway are right on the page now, no extra window - each with its own design (colour, see-through, corners, size)",
                 "! Giveaway: whoever pays you 1 dollar with /pay is in, no word in the chat any more",
@@ -5140,6 +5149,7 @@ public class MenuScreen extends Screen {
             Core.call("renderTexturePacks", ctx, OX + 12, OY + 36, W - 24, H - 64, (int) rawMx, (int) rawMy, accent(), texQuery);
         } else if (page == PACKS) {
             Core.call("renderPacks", ctx, OX + 12, OY + 36, W - 24, H - 64, (int) rawMx, (int) rawMy, acc, packQuery);
+            if (Core.bool("openLink")) { page = EXTRAS; rebuildWidgets(); }
         }
         if (page == SEARCH) {
             boolean enter = searchEnter;
