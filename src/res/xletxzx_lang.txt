@@ -602,7 +602,7 @@ Makes fast movement look softer.|Lässt schnelle Bewegungen weicher aussehen.|||
 Makes the colours of the game stronger or weaker.|Macht die Farben im Spiel kräftiger oder blasser.|||||
 Changes the writing in the game and in this menu.|Ändert die Schrift im Spiel und in diesem Menü.|||||
 Capes, wings, hats and pets for your player. Only you can see them.|Umhänge, Flügel, Hüte und Haustiere für deinen Spieler. Nur du siehst sie.|||||
-Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it.|Dein Spieler tanzt, winkt oder klatscht. Öffne im Spiel das Rad mit der Emote-Taste und klick ein Emote an. Wenn du eine halbe Sekunde läufst, hört es auf.|||||
+Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it. Players with the mod near you see it too, and you see theirs.|Dein Spieler tanzt, winkt oder klatscht. Öffne im Spiel das Rad mit der Emote-Taste und klick ein Emote an. Wenn du eine halbe Sekunde läufst, hört es auf. Spieler mit der Mod in deiner Nähe sehen es auch, und du siehst ihre.|||||
 Capes move like real cloth when you walk, jump or turn.|Umhänge bewegen sich wie echter Stoff, wenn du läufst, springst oder dich drehst.|||||
 Choose the icon of the mod: star, or star with hat.|Wähl das Symbol der Mod: Stern oder Stern mit Mütze.|||||
 Leaves particles behind you while you walk. Only you see them.|Hinterlässt Partikel hinter dir, wenn du läufst. Nur du siehst sie.|||||
@@ -903,3 +903,11 @@ Type in your code first (step 1).|Gib zuerst deinen Code ein (Schritt 1).|||||
 The team looks at your ticket. If they say yes, your code and your icon come with one of the next updates.|Das Team schaut sich dein Ticket an. Wenn es Ja sagt, kommen dein Code und dein Icon mit einem der nächsten Updates.|||||
 More icons: Creator Code|Mehr Icons: Creator Code|||||
 Type in the code of a creator and get their icon. With the role Linked you can apply for your own code.|Gib den Code von einem Creator ein und bekomm sein Icon. Mit der Rolle Linked kannst du dich für einen eigenen Code bewerben.|||||
+Needs the role Premium|Braucht die Rolle Premium|||||
+Premium|Premium|||||
+Premium is on: every animated name, all overlays and 30 extra colours in TXT.|Premium ist an: alle animierten Namen, jedes Overlay und 30 Extra-Farben in TXT.|||||
+With Premium you can make every animated name yourself, wear all overlays and use 30 extra colours for crystals, totems, swords and more in TXT.|Mit Premium kannst du jeden animierten Namen selbst machen, jedes Overlay tragen und 30 Extra-Farben für Crystals, Totems, Schwerter und mehr in TXT benutzen.|||||
+Premium is a role on our Discord. Your Minecraft account must be linked too, then the mod sees it by itself.|Premium ist eine Rolle auf unserem Discord. Dein Minecraft-Account muss auch verlinkt sein, dann erkennt es die Mod von selbst.|||||
+These are for the role Premium on our Discord.|Die sind für die Rolle Premium auf unserem Discord.|||||
+These are for the role Premium on our Discord. Your Minecraft account must be linked too.|Die sind für die Rolle Premium auf unserem Discord. Dein Minecraft-Account muss auch verlinkt sein.|||||
+Others with the mod see it too, a few minutes later. For that the online counter must be on (Settings > Protection).|Andere mit der Mod sehen es auch, ein paar Minuten später. Dafür muss der Online-Zähler an sein (Settings > Protection).|||||
