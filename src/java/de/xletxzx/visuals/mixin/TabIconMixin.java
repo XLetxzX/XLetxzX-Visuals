@@ -28,7 +28,7 @@ public abstract class TabIconMixin {
             de.xletxzx.visuals.Config.Names nm = de.xletxzx.visuals.NameAnim.forPlayer(info.getProfile().name(), self);
             if (nm != null && nm.animTab) name = de.xletxzx.visuals.NameAnim.apply(name, info.getProfile().name(), nm);
             boolean icon = de.xletxzx.visuals.Config.get().privacy.icons && (self || OnlineCounter.isModUser(info.getProfile().name()));
-            if (icon) cir.setReturnValue(OnlineCounter.withTabIcon(name, OnlineCounter.isOwnerName(info.getProfile().name())));
+            if (icon) cir.setReturnValue(OnlineCounter.withTabIcon(name, info.getProfile().name()));
             else if (name != cir.getReturnValue()) cir.setReturnValue(name);
         } catch (Throwable ignored) {}
     }

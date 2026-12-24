@@ -90,8 +90,7 @@ public abstract class SelfStateMixin {
                     && Config.get().privacy.icons
                     && (self || de.xletxzx.visuals.OnlineCounter.isModUser(p.getGameProfile().name()))
                     && de.xletxzx.visuals.ModIcons.nameVisible(Minecraft.getInstance(), p, partial))   // not through walls
-                state.nameTag = Component.empty().append(de.xletxzx.visuals.OnlineCounter.icon(
-                    de.xletxzx.visuals.OnlineCounter.isOwnerName(p.getGameProfile().name()))).append(state.nameTag);
+                state.nameTag = Component.empty().append(de.xletxzx.visuals.OnlineCounter.icon(p.getGameProfile().name())).append(state.nameTag);
         } catch (Throwable ignored) {}
         if (self) de.xletxzx.visuals.NameBgState.selfTag = state.nameTag;
     }
