@@ -4467,6 +4467,11 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "! Extras > Link: new look - your head, Discord, three clear steps and a Copy button",
+                "! Extras > Games: auction and giveaway are right on the page now, no extra window - each with its own design (colour, see-through, corners, size)",
+                "! Giveaway: whoever pays you 1 dollar with /pay is in, no word in the chat any more",
+                "+ Auction and giveaway: a small card on the screen, move and resize it with the chat open",
+                "- Removed the chat minigames",
                 "+ Extras > Names > Animated Names: everybody with the role \"Linked\" gets the Member gradient, a clean name from grey to black - others with the mod see it too",
                 "+ Extras > Link: link your Minecraft account with our Discord - write !link there, the bot sends you a code, put it in and you get the role \"Linked\"",
                 "! Extras > Performance: everything for more FPS is an own big card of the Extras now, not in the Settings any more",
