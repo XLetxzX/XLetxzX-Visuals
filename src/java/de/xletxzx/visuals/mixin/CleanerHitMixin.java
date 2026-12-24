@@ -21,6 +21,11 @@ public abstract class CleanerHitMixin {
     private void xletxzx$bedrockSwing(PoseStack pose, HumanoidArm arm, float swing, CallbackInfo ci) {
         try {
             Config.CleanerHit c = Config.get().chit;
+            if (de.xletxzx.visuals.CleanerHit.bedrock()) {
+                ci.cancel();
+                de.xletxzx.visuals.CleanerHit.bedrockSwing(pose, arm == HumanoidArm.RIGHT ? 1 : -1, swing);
+                return;
+            }
             if (c == null || !de.xletxzx.visuals.CleanerHit.use()) return;
             ci.cancel();
             if (swing <= 0f) return;
