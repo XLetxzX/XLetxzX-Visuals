@@ -796,7 +796,6 @@ Nothing happened after a minute? Then the bot knows another name or another code
 Grey and black gradient|Grau-schwarzer Farbverlauf|||||
 For everybody with the role "Linked" on our Discord|Für alle mit der Rolle "Linked" auf unserem Discord|||||
 Link your Minecraft account first: Extras > Link.|Verknüpf zuerst deinen Minecraft-Account: Extras > Link.|||||
-Your name in a clean gradient from grey to black: above your head (F5), in the tab list and in the chat.|Dein Name in einem cleanen Verlauf von Grau zu Schwarz: über deinem Kopf (F5), in der Tab-Liste und im Chat.|||||
 Others with the mod see it too, after a few minutes. For that the online counter must be on (Settings > Protection).|Andere mit der Mod sehen ihn auch, nach ein paar Minuten. Dafür muss der Online-Zähler an sein (Settings > Protection).|||||
 The grey and black gradient of the players with the role "Linked".|Der grau-schwarze Verlauf der Spieler mit der Rolle "Linked".|||||
 You are linked. You find your grey and black name in Extras > Names > Animated Names.|Du bist verknüpft. Deinen grau-schwarzen Namen findest du bei Extras > Names > Animated Names.|||||
@@ -849,8 +848,6 @@ Auction and giveaway with /pay|Auktion und Giveaway mit /pay|||||
 You are linked|Du bist verlinkt|||||
 Not linked yet|Noch nicht verlinkt|||||
 Waiting for the bot ...|Warte auf den Bot ...|||||
-You have the role "Linked" and the Member name.|Du hast die Rolle "Linked" und den Member-Namen.|||||
-Three small steps and you get the role "Linked".|Drei kleine Schritte und du bekommst die Rolle "Linked".|||||
 Open Animated Names|Animated Names öffnen|||||
 Hide the steps|Schritte verstecken|||||
 Link again|Neu verlinken|||||
@@ -864,3 +861,45 @@ Only use a code that the bot sent to you. A code from somebody else would link y
 Undo it: write !unlink in the link channel on Discord.|Rückgängig machen: schreib !unlink in den Link-Channel auf Discord.|||||
 Hide|Verstecken|||||
 What is saved?|Was wird gespeichert?|||||
+Member name and 5 Linked colours for crystals and more in TXT.|Member-Name und 5 Linked-Farben für Crystals und mehr in TXT.|||||
+Three steps: role "Linked", Member name, 5 extra colours in TXT.|Drei Schritte: Rolle "Linked", Member-Name, 5 Extra-Farben in TXT.|||||
+Your name in a clean gradient from grey to black that moves a little: above your head (F5), in the tab list and in the chat.|Dein Name in einem cleanen Verlauf von Grau zu Schwarz, der sich leicht bewegt: über deinem Kopf (F5), in der Tab-Liste und im Chat.|||||
+Locked|Gesperrt|||||
+Link to unlock|Verlinken zum Freischalten|||||
+This is the Member name. You can use it as soon as your Minecraft account is linked with our Discord.|Das ist der Member-Name. Du kannst ihn benutzen, sobald dein Minecraft-Account mit unserem Discord verlinkt ist.|||||
+Creator Code|Creator Code|||||
+Your code:|Dein Code:|||||
+No code yet|Noch kein Code|||||
+You have the icon of this creator. You can change it on the page Icon.|Du hast das Icon von diesem Creator. Auf der Seite Icon kannst du es ändern.|||||
+Type in the code of a creator and you get their icon.|Gib den Code von einem Creator ein, dann bekommst du sein Icon.|||||
+Enter a code|Code eingeben|||||
+Your own code|Eigener Code|||||
+Code of a creator|Code von einem Creator|||||
+e.g. XLetxzX|z. B. XLetxzX|||||
+Use code|Code benutzen|||||
+Done! You have the new icon now.|Fertig! Du hast jetzt das neue Icon.|||||
+Type in a code first.|Gib zuerst einen Code ein.|||||
+This code does not exist. Check how it is written.|Diesen Code gibt es nicht. Schau, ob er richtig geschrieben ist.|||||
+Change the icon|Icon ändern|||||
+Remove the code|Code entfernen|||||
+A code works for two weeks. Then the icon goes away and you can type the code in again. The code XLetxzX stays for ever.|Ein Code gilt zwei Wochen. Danach geht das Icon weg und du kannst den Code neu eingeben. Der Code XLetxzX bleibt für immer.|||||
+Everybody with the mod sees your icon next to your name, after a few minutes. For that the online counter must be on (Settings > Protection).|Jeder mit der Mod sieht dein Icon neben deinem Namen, nach ein paar Minuten. Dafür muss der Online-Zähler an sein (Einstellungen > Schutz).|||||
+Stays for ever|Bleibt für immer|||||
+Days left:|Noch Tage:|||||
+Last day|Letzter Tag|||||
+The two weeks of this code are over:|Die zwei Wochen von diesem Code sind vorbei:|||||
+Link your account first, then you can get your own code.|Verlinke zuerst deinen Account, dann kannst du einen eigenen Code bekommen.|||||
+Pick your code|Such dir einen Code aus|||||
+2 to 16 letters or numbers, without spaces.|2 bis 16 Buchstaben oder Zahlen, ohne Leerzeichen.|||||
+Your code|Dein Code|||||
+Copy code|Code kopieren|||||
+Open the ticket channel|Öffne den Ticket-Channel|||||
+Pick "Creator Application" in the menu there.|Wähle dort im Menü "Creator Application".|||||
+Write in your ticket|Schreib in dein Ticket|||||
+Send your code and your icon there.|Schick dort deinen Code und dein Icon.|||||
+Open Discord|Discord öffnen|||||
+This code is taken. Pick another one.|Dieser Code ist schon vergeben. Nimm einen anderen.|||||
+Type in your code first (step 1).|Gib zuerst deinen Code ein (Schritt 1).|||||
+The team looks at your ticket. If they say yes, your code and your icon come with one of the next updates.|Das Team schaut sich dein Ticket an. Wenn es Ja sagt, kommen dein Code und dein Icon mit einem der nächsten Updates.|||||
+More icons: Creator Code|Mehr Icons: Creator Code|||||
+Type in the code of a creator and get their icon. With the role Linked you can apply for your own code.|Gib den Code von einem Creator ein und bekomm sein Icon. Mit der Rolle Linked kannst du dich für einen eigenen Code bewerben.|||||
