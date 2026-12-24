@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Extras > Games: every chat line is read for payments (only while an auction or a giveaway runs). Changes nothing. */
+/** Extras > Games > Auction: every chat line is read for payments (only while an auction runs). Changes nothing. */
 @Mixin(ChatComponent.class)
 public abstract class AuctionChatMixin {
     //#if MC >= 26.1
@@ -19,6 +19,7 @@ public abstract class AuctionChatMixin {
     private Component xletxzx$auction(Component msg) {
         try { if (msg != null) Auction.onChat(msg.getString()); } catch (Throwable ignored) {}
         try { if (msg != null) de.xletxzx.visuals.Giveaway.onChat(msg.getString()); } catch (Throwable ignored) {}
+        try { if (msg != null) de.xletxzx.visuals.ChatGames.onChat(msg.getString()); } catch (Throwable ignored) {}
         return msg;
     }
 }
