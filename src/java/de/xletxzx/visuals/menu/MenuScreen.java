@@ -51,9 +51,9 @@ public class MenuScreen extends Screen {
         {"Welcome to XLetxzX Visual´s", "This short tutorial shows you the most important things. Click Next to go on - you can skip it at any time."},
         {"Three pages", "HOME is the start page. In TXT you change textures. In EXTRAS you switch on everything else."},
         {"TXT - change textures", "Click an item, for example the sword, and pick how it should look. Then click Apply."},
-        {"EXTRAS - find something", "Everything is sorted into 12 cards. Go left and right with the mouse wheel, the arrows or by pulling. Click a card to see the extras in it."},
+        {"EXTRAS - find something", "Everything is sorted into 14 cards. Go left and right with the mouse wheel, the arrows or by pulling. Click a card to see the extras in it."},
         {"EXTRAS - switch something on", "Click a card to open it, then switch it on. Every page starts with a short explanation."},
-        {"Settings", "More FPS, your language and all keys of the mod: Settings > Keybinds."},
+        {"Settings", "Your language and all keys of the mod: Settings > Keybinds. More FPS: Extras > Performance."},
         {"You do not find something?", "Type it into the search below the icons at the top right. It finds every option of the mod."},
         {"Need help?", "Click Join Discord at the bottom and ask us. Have fun with XLetxzX Visual´s!"}
     };
@@ -96,7 +96,9 @@ public class MenuScreen extends Screen {
         "Vapor Sun", "Star Drift", "Prism", "Monochrome", "Royal Gold", "Cyber Scan",
         // 119 - 130: see-through (you see the game behind the menu, softly tinted)
         "Clear Dark", "Clear Light", "Clear Blue", "Clear Purple", "Clear Red", "Clear Green",
-        "Clear Fade", "Clear Vignette", "Clear Glow", "Clear Smoke", "Clear Gold", "Clear Pink"
+        "Clear Fade", "Clear Vignette", "Clear Glow", "Clear Smoke", "Clear Gold", "Clear Pink",
+        // 131: clean grey and white (user 2026-12-24)
+        "Clean Grey White"
     };
     private static final int NO_BG = 68;
     /** First see-through background (the game stays visible behind the menu). */
@@ -106,7 +108,9 @@ public class MenuScreen extends Screen {
         {0x000000, 120}, {0xFFFFFF, 46}, {0x0A2A6B, 110}, {0x2B0F4F, 110}, {0x4A0A10, 110}, {0x0A3A1A, 110},
         {0x000000, 0}, {0x000000, 0}, {0x000000, 60}, {0x1A1A22, 100}, {0x4A3500, 100}, {0x4A0F33, 100}
     };
-    private static boolean isClear(int bg) { return bg == NO_BG || bg >= CLEAR_BG; }
+    /** Bright grey and white silk; the first tile of the list. */
+    private static final int SILVER = 131;
+    private static boolean isClear(int bg) { return bg == NO_BG || bg >= CLEAR_BG && bg < SILVER; }
     /** 79 - 86: strong colour gradients {top, bottom} */
     private static final int[][] COLOR_BG = {
         {0xFFFF3B3B, 0xFF7A0A0A}, {0xFFFF8C1A, 0xFF7A3300}, {0xFFFFD21F, 0xFF7A5A00}, {0xFF2EE064, 0xFF0A5E24},
@@ -114,8 +118,10 @@ public class MenuScreen extends Screen {
     };
     /** Order of the background tiles: "No background" comes last. */
     private static int bgOrder(int pos) {
+        if (pos == 0) return SILVER;
+        pos--;
         if (pos < NO_BG) return pos;
-        return pos == BG_NAMES.length - 1 ? NO_BG : pos + 1;
+        return pos == BG_NAMES.length - 2 ? NO_BG : pos + 1;
     }
     private static final int[][] STATIC_BG2 = {
         {0xFFBFE6FF, 0xFF4C8DC8}, {0xFFF6D365, 0xFF8A5A12}, {0xFF4B1D8F, 0xFF12052B}, {0xFF050505, 0xFF000000},
@@ -313,7 +319,9 @@ public class MenuScreen extends Screen {
         0xFFD25A, 0xFF5A5A, 0x6BE08A, 0x5AB4FF, 0xB36BFF, 0xFFD25A,                                             // 87-92 lights
         0x7A8CFF, 0xFF7AC8, 0x3DD5C8, 0xFF9A5C, 0x5CE0A8, 0xB08CFF, 0x3D9BFF, 0xFF7A9A, 0xCFD8FF, 0x9FC4FF,     // 93-102 clean
         0x5CFFB4, 0xD36BFF, 0xFFE6A0, 0x7FD3FF, 0x5CC8FF, 0x5CB8FF, 0xFFB45C, 0x5C9BFF, 0xCFE6FF, 0xFF6A3D,     // 103-112
-        0xFF6AC8, 0xBFD0FF, 0xC88CFF, 0xBBBBBB, 0xFFC857, 0x00E5FF                                              // 113-118
+        0xFF6AC8, 0xBFD0FF, 0xC88CFF, 0xBBBBBB, 0xFFC857, 0x00E5FF,                                             // 113-118
+        0, 0, 0, 0, 0x5CFFC8, 0x9FB4FF, 0x39FF14, 0xFF7A2E, 0x3DA5FF, 0xFF4FD8, 0x5CD6FF, 0xFFE066,             // 119-130 see-through
+        0xC9CED8                                                                                                // 131 grey white
     };
 
     /** Button colours to choose from on the Look page (0 = automatic). */
@@ -477,7 +485,7 @@ public class MenuScreen extends Screen {
         }
     }
 
-    private static final int LANG_Y = 209;   // Settings: first row of the languages
+    private static final int LANG_Y = 76;   // Settings: first row of the languages (right side)
     private long resetAsk;                   // "Reset all" / "Reset back" was clicked once: until then the second click counts (0 = not asked)
     private boolean askBack;                 // which of the two was clicked
 
@@ -824,7 +832,7 @@ public class MenuScreen extends Screen {
             default: page = Integer.parseInt(p[0]);
         }
         if (page == PACKS) packQuery = "";
-        if (page == EXTRAS) Core.call("extrasHome");
+        if (page == EXTRAS && p.length == 1) Core.call("extrasHome");
         if (page == IMPORT) texQuery = p.length > 1 ? p[1] : "";
         rebuildWidgets();
     }
@@ -970,7 +978,7 @@ public class MenuScreen extends Screen {
             case "Changelog" -> "See what is new.";
             case "Look & backgrounds" -> "Change the look of this menu.";
             case "Texture packs" -> "See and add your resource packs.";
-            case "Settings" -> "FPS, keys, language and protection.";
+            case "Settings" -> "Keys, language and protection.";
             default -> "";
         };
         int tw = Math.max(tw(b.label), about.isEmpty() ? 0 : tw(about)), th = about.isEmpty() ? 15 : 26;
@@ -1624,7 +1632,7 @@ public class MenuScreen extends Screen {
             add(0, bx, by + gy, 190, bh, "TXT textures", false, () -> { page = PACKS; rebuildWidgets(); });
             add(0, bx, by + gy * 2, 190, bh, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); });
             int tx = W - 168, ty = 44, tw = 78, th = 40, tg = 4;
-            String[] names = {"Extras|" + Core.num("hudOn") + " HUD on", "TXT|" + Core.num("mixChanged") + " changed", "Settings|FPS & keys", "Look|Themes", "Changelog|What's new", "Tuto|How it works"};
+            String[] names = {"Extras|" + Core.num("hudOn") + " HUD on", "TXT|" + Core.num("mixChanged") + " changed", "Settings|Keys & language", "Look|Themes", "Changelog|What's new", "Tuto|How it works"};
             net.minecraft.world.item.Item[] items = {net.minecraft.world.item.Items.NETHER_STAR, net.minecraft.world.item.Items.END_CRYSTAL, net.minecraft.world.item.Items.COMPARATOR,
                     net.minecraft.world.item.Items.PAINTING, net.minecraft.world.item.Items.WRITABLE_BOOK, net.minecraft.world.item.Items.COMPASS};
             int[] pages = {EXTRAS, PACKS, SETTINGS, DESIGN, CHANGELOG, -1};
@@ -1642,7 +1650,7 @@ public class MenuScreen extends Screen {
             add(0, bx, by + 56, L[1], 22, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); }).glass = true;
             // one tidy list on the right: icon, name, short info
             int[] T = homeT();
-            String[] names = {"Extras|" + Core.num("hudOn") + " HUD on", "TXT|" + Core.num("mixChanged") + " changed", "Settings|FPS & keys", "Look|Themes", "Changelog|What's new", "Tuto|How it works"};
+            String[] names = {"Extras|" + Core.num("hudOn") + " HUD on", "TXT|" + Core.num("mixChanged") + " changed", "Settings|Keys & language", "Look|Themes", "Changelog|What's new", "Tuto|How it works"};
             String[] icons = {"star", "brush", "gear", "image", "scroll", "cap"};
             int[] pages = {EXTRAS, PACKS, SETTINGS, DESIGN, CHANGELOG, -1};
             for (int i = 0; i < names.length; i++) {
@@ -1658,9 +1666,7 @@ public class MenuScreen extends Screen {
             add(0, 20, 36, 60, 16, "< Back", false, () -> { page = HOME; setLook = false; rebuildWidgets(); });
         } else if (page == SETTINGS) {
             int bw = 170;
-            // right side: performance
-            int sx = SET_X, sw1 = Math.max(tw("Performance") + 16, 80);
-            add(5, sx, 37, sw1, 16, "Performance", true, () -> {});
+            // (performance is an own big card of the Extras since 2026-12-24)
             // menu width (60 - 130 %), right next to the title
             // menu width (60 - 130 %): drag bar right next to the title, drawn in render (winBar)
             int hb = (bw - 4) / 2;
@@ -1685,7 +1691,7 @@ public class MenuScreen extends Screen {
             Object cur = Core.call("language");
             for (int i = 0; i < LANG_CODES.length; i++) {
                 final String code = LANG_CODES[i];
-                add(2, 20 + (i % 3) * 57, LANG_Y + (i / 3) * 22, 56, 20, "    " + LANG_NAMES[i], code.equals(cur), () -> {
+                add(2, SET_X + (i % 3) * 57, LANG_Y + (i / 3) * 22, 56, 20, "    " + LANG_NAMES[i], code.equals(cur), () -> {
                     Core.call("setLanguage", code); rebuildWidgets();
                 });
             }
@@ -2914,6 +2920,17 @@ public class MenuScreen extends Screen {
         }
     }
 
+    /**
+     * Clean Grey White: soft folds of white and light grey silk that move slowly. The writing of the menu is white,
+     * so a dark glass lies between the background and the page (lighter on the start page); the tile has none.
+     */
+    private void drawSilver(GuiGraphics ctx, double sec) {
+        waves(ctx, sec * 0.5, 0xFFF8F9FC, 0xFFB9C0CC, new int[]{0xDDE1E9, 0xCBD1DC, 0xF1F3F7});
+        if (W == 300 && H == 168) return;
+        int glass = (page == HOME ? 0x78 : 0xC8) << 24 | 0x171A21;
+        de.xletxzx.visuals.XTitleScreen.round(ctx, 8, 30, W - 16, H - 56, 8, ba(glass), false);
+    }
+
     private void drawBackgroundMode(GuiGraphics ctx, long t, int acc, int bg) {
         double sec = t / 1000.0;
         if (bg == NO_BG) {   // no background: only a faint pattern in the small preview tile, nothing in the menu
@@ -2926,6 +2943,7 @@ public class MenuScreen extends Screen {
             drawXmasNight(ctx, sec);
             return;
         }
+        if (bg == SILVER) { drawSilver(ctx, sec); return; }
         if (bg >= CLEAR_BG) { drawClear(ctx, sec, acc, bg); return; }
         if (bg > NO_BG) { drawThemed(ctx, sec, bg); return; }
         if (bg > 30) { drawMore(ctx, sec, acc, bg); return; }
@@ -4400,9 +4418,12 @@ public class MenuScreen extends Screen {
             winBar(ctx, mouseX, mouseY, acc);
             if (resetAsk > 0 && System.currentTimeMillis() > resetAsk) { resetAsk = 0; rebuildWidgets(); }   // not confirmed: normal button again
             drawSection(ctx, "GENERAL", 62, 190);
+            ctx.pose().pushMatrix();
+            ctx.pose().translate((float) (SET_X - 20), 0f);
             drawSection(ctx, "LANGUAGES", LANG_Y - 14, 190);
+            ctx.pose().popMatrix();
             // version and the Christmas countdown (was at the bottom of the start page)
-            int iy = LANG_Y + ((LANG_CODES.length + 2) / 3) * 22 + 6;
+            int iy = 201;
             if (iy + 10 < H - 26) {
                 LocalDateTime now = LocalDateTime.now();
                 LocalDateTime xmas = LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
@@ -4446,6 +4467,11 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Extras > Link: link your Minecraft account with our Discord - write !link there, the bot sends you a code, put it in and you get the role \"Linked\"",
+                "! Extras > Performance: everything for more FPS is an own big card of the Extras now, not in the Settings any more",
+                "+ Extras > Items > Item Scale: every item bigger or smaller - on the ground, in the hotbar and in the inventory, each item on its own",
+                "- Search: a found option of the Extras opens its page again, not the cards",
+                "+ Look > Backgrounds: Clean Grey White - bright, calm silk in grey and white",
                 "+ Smooth Lighting is always on with this mod - if it is off, the mod switches it on by itself",
             "+ Playtime: everybody is in the list now, not only the first 10 - scroll with the mouse wheel, your own place is always shown; whoever had the online counter on before is asked once",
             "! Home: only the word \"Playtime\" is shown now - move the mouse on it and the list opens, the times count up from 0; it works right after the start of Minecraft, also before the server has answered",
@@ -5090,7 +5116,7 @@ public class MenuScreen extends Screen {
         if (tipOpen && Core.bool("listTip")) drawListTip(ctx, tipMx, tipMy, tipClick, acc);
         else if (tipOpen) drawProtectTip(ctx, tipMx, tipMy, tipClick, acc);
         if (page == SETTINGS && !setLook) {
-            for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, LANG_Y + 7 + (i / 3) * 22);
+            for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, SET_X + 3 + (i % 3) * 57, LANG_Y + 7 + (i / 3) * 22);
         }
         ctx.pose().popMatrix();
         if (page == SETTINGS && setLook) {
@@ -5098,8 +5124,6 @@ public class MenuScreen extends Screen {
             boolean full = Config.get().fullScreen, old = Config.get().oldGui;
             Core.call("renderLook", ctx, OX + (W - lw) / 2, OY + 60, lw, H - 92, (int) rawMx, (int) rawMy, accent());
             if (full != Config.get().fullScreen || old != Config.get().oldGui) rebuildWidgets();   // new window size / look at once
-        } else if (page == SETTINGS) {
-            Core.call("renderPerf", ctx, OX + SET_X, OY + 60, W - SET_X - 20, H - 92, (int) rawMx, (int) rawMy, accent());
         }
         if (page == PRESETS) {
             Core.call("renderPresets", ctx, OX + 12, OY + 60, W - 24, H - 88, (int) rawMx, (int) rawMy, acc);
