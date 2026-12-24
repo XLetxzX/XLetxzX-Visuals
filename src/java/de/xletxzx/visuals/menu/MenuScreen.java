@@ -589,8 +589,8 @@ public class MenuScreen extends Screen {
         ctx.drawString(font, lit("Esc = keep the old key, Delete = no key"), 20, y + 2, tc(0xFF6F7290), false);
     }
 
-    private static final String PRIV_COUNT = "Counts how many people play with the mod and for how long. Sends your Minecraft name and the mod version when Minecraft starts and then every 3 minutes while the game is open. Nothing else - no IP addresses are stored, no chat, no worlds. Turning it off removes your name and your playtime; names not seen for 30 days are deleted. Only one number is kept: how many players there ever were.";
-    private static final String PRIV_LIST = "Switching it on puts you in the Playtime list on Home: everyone with the mod can see your name and your playtime there. Players on the same server see the mod icon you picked next to your name. Who is online right now is only shown to the creator of the mod.";
+    private static final String PRIV_COUNT = "Counts how many people play with the mod and for how long. Sends your Minecraft name and the mod version when Minecraft starts and then every 3 minutes while the game is open, and your emote when you play one near somebody with the mod. Nothing else - no IP addresses are stored, no chat, no worlds. Turning it off removes your name and your playtime; names not seen for 30 days are deleted. Only one number is kept: how many players there ever were.";
+    private static final String PRIV_LIST = "Switching it on puts you in the Playtime list on Home: everyone with the mod can see your name and your playtime there. Players on the same server see the mod icon you picked next to your name, and your emotes. Who is online right now is only shown to the creator of the mod.";
 
     /** Protection page: the mod icon switch sits right below the texts of the online counter. */
     private int privIconsY() {
@@ -1244,11 +1244,11 @@ public class MenuScreen extends Screen {
         String intro = de ? "Diese 3 Sachen sind jetzt an:" : "These 3 things are now on:";
         String[][] items = de ? new String[][]{
             {"Discord-Status", "Deine Discord-Freunde sehen, dass du mit XLetxzX Visual´s spielst."},
-            {"Online-Zähler", "Dein Minecraft-Name und die Mod-Version werden beim Start von Minecraft und dann alle 3 Minuten gesendet, solange das Spiel offen ist. Dein Name und deine Spielzeit stehen in der Playtime-Liste auf Home, die alle mit der Mod sehen."},
+            {"Online-Zähler", "Dein Minecraft-Name und die Mod-Version werden beim Start von Minecraft und dann alle 3 Minuten gesendet, solange das Spiel offen ist. Spielst du ein Emote, sehen es Spieler mit der Mod in deiner Nähe. Dein Name und deine Spielzeit stehen in der Playtime-Liste auf Home, die alle mit der Mod sehen."},
             {"Mod-Icons", "Du siehst das XLetxzX-Icon neben Spielern, die die Mod auch haben - und sie deins."}}
             : new String[][]{
             {"Discord status", "Your Discord friends see that you play with XLetxzX Visual´s."},
-            {"Online counter", "Your Minecraft name, the mod version and the mod icon you picked are sent when Minecraft starts and then every 3 minutes while the game is open. Your name and playtime are in the Playtime list on Home, which everyone with the mod can see."},
+            {"Online counter", "Your Minecraft name, the mod version and the mod icon you picked are sent when Minecraft starts and then every 3 minutes while the game is open. When you play an emote, players with the mod near you see it. Your name and playtime are in the Playtime list on Home, which everyone with the mod can see."},
             {"Mod icons", "You see the XLetxzX icon next to players who also use the mod - and they see yours."}};
         String where = de ? "Du findest sie in Settings > Protection." : "You find them in Settings > Protection.";
         String ok = "Confirm";
@@ -4467,6 +4467,11 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Premium: with the role Premium on our Discord (and a linked account) you can make every animated name, wear all overlays and use 30 extra colours for crystals, totems, swords, armor and more in TXT - others with the mod see your name and your overlay",
+                "! TXT: the textures with the badge LINKED or PREMIUM are mixed in between all others now, always in the same order",
+                "! Extras > Games is like before again: auction, giveaway (a word in the chat) and the chat minigames in their own window",
+                "+ Emotes: you see the emotes of everybody with the mod near you, with the emoji above the head - and they see yours (for that the online counter must be on, Settings > Protection)",
+                "! Mod icons: players whose version does not send an icon have the normal star without the hat now",
                 "+ Extras > Creator Code: type in the code of a creator and get their icon (Kai, DX) - change it again under Extras > Icon",
                 "+ Your own creator code: linked players can apply, the button opens the ticket channel on our Discord (Creator Application)",
             "+ Creator Code XLetxzX: the pink flower, this code stays for ever",
