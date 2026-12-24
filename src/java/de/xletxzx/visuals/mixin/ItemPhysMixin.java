@@ -29,10 +29,11 @@ public abstract class ItemPhysMixin {
         xletxzx$pushed = false;
         Config c = Config.get();
         Config.Loot l = c.loot;
+        float own = state instanceof de.xletxzx.visuals.ItemScale.Holder h ? h.xletxzx$itemSize() : 1f;   // Extras > Item Scale
         if (l != null && l.on && !de.xletxzx.visuals.Ego.hidden(de.xletxzx.visuals.Ego.DROPS)) {
             pose.pushPose();
             xletxzx$pushed = true;
-            float s = Math.max(0.3f, Math.min(3f, l.size / 100f));
+            float s = Math.max(0.3f, Math.min(3f, l.size / 100f)) * own;
             float speed = Math.max(0f, l.speed / 100f);
             switch (l.style) {
                 case 1 -> {   // 2D: a flat picture that always turns to you, no bobbing
@@ -66,10 +67,13 @@ public abstract class ItemPhysMixin {
             return;
         }
         Config.Phys p = c.phys;
-        if (!p.on || de.xletxzx.visuals.Ego.hidden(de.xletxzx.visuals.Ego.PHYS)) return;
+        if (!p.on || de.xletxzx.visuals.Ego.hidden(de.xletxzx.visuals.Ego.PHYS)) {
+            if (own != 1f) { pose.pushPose(); xletxzx$pushed = true; pose.scale(own, own, own); }
+            return;
+        }
         pose.pushPose();
         xletxzx$pushed = true;
-        float size = Math.max(0.3f, Math.min(3f, p.size / 100f));
+        float size = Math.max(0.3f, Math.min(3f, p.size / 100f)) * own;
         if (p.flat) xletxzx$onGround(state, pose, size, 1f, p.turn, p.upright);
         else pose.scale(size, size, size);
     }
