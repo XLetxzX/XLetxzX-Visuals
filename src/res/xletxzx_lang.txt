@@ -705,7 +705,7 @@ Move all (HUD Editor)|Alle verschieben (HUD-Editor)|||||
 < All modules|< Alle Module|||||
 Pull it to its place:|Zieh es an seinen Platz:|||||
 EXTRAS - find something|EXTRAS - etwas finden|||||
-Everything is sorted into 12 cards. Go left and right with the mouse wheel, the arrows or by pulling. Click a card to see the extras in it.|Alles ist in 12 Karten sortiert. Geh mit dem Mausrad, den Pfeilen oder durch Ziehen nach links und rechts. Klick auf eine Karte, um die Extras darin zu sehen.|||||
+Everything is sorted into 14 cards. Go left and right with the mouse wheel, the arrows or by pulling. Click a card to see the extras in it.|Alles ist in 14 Karten sortiert. Geh mit dem Mausrad, den Pfeilen oder durch Ziehen nach links und rechts. Klick auf eine Karte, um die Extras darin zu sehen.|||||
 PvP|PvP|||||
 Chat and server|Chat und Server|||||
 Screen|Bildschirm|||||
@@ -767,3 +767,36 @@ You|Du|||||
 Bedrock hit|Bedrock-Schlag|||||
 Every item swings like in Minecraft Bedrock Edition. Just switch it on, nothing to set.|Jedes Item schlägt wie in der Minecraft Bedrock Edition. Einfach anmachen, nichts einstellen.|||||
 Your own soft swing: you pick the items and how strong it is.|Dein eigener weicher Schlag: Du wählst die Items und wie stark er ist.|||||
+Item Scale|Item-Größe|||||
+How big items are on the ground, in the hotbar and in the inventory|Wie groß Items auf dem Boden, in der Hotbar und im Inventar sind|||||
+Items get bigger or smaller. Only you see it, nothing changes on the server.|Items werden größer oder kleiner. Nur du siehst es, auf dem Server ändert sich nichts.|||||
+On the ground|Auf dem Boden|||||
+Hotbar|Hotbar|||||
+Where|Wo|||||
+All items|Alle Items|||||
+Single items|Einzelne Items|||||
+Click an item or search for it, then set its own size:|Klick ein Item an oder such danach, dann stell seine Größe ein:|||||
+Reset Item Scale|Item-Größe zurücksetzen|||||
+Item Scale reset.|Item-Größe zurückgesetzt.|||||
+Make items bigger or smaller: on the ground, in the hotbar and in the inventory. For all items or for each one on its own.|Mach Items größer oder kleiner: auf dem Boden, in der Hotbar und im Inventar. Für alle Items oder für jedes einzeln.|||||
+Every item as big as you want|Jedes Item so groß, wie du willst|||||
+Link|Link|||||
+Code from the bot|Code vom Bot|||||
+Join Discord|Discord beitreten|||||
+Your Minecraft account and our Discord belong together|Dein Minecraft-Account und unser Discord gehören zusammen|||||
+Link your Minecraft account with our Discord. You get the role Linked there.|Verbinde deinen Minecraft-Account mit unserem Discord. Du bekommst dort die Rolle Linked.|||||
+1. Join our Discord server.|1. Tritt unserem Discord-Server bei.|||||
+2. Write !link or /link in the link channel there. The bot sends you a private message with your code.|2. Schreib dort im Link-Channel !link oder /link. Der Bot schickt dir deinen Code als private Nachricht.|||||
+3. Put the code in here and click Link. The bot then gives you the role "Linked".|3. Füg den Code hier ein und klick auf Link. Der Bot gibt dir dann die Rolle "Linked".|||||
+Only type a code that you got from the bot yourself. Never use a code from somebody else, it would link your Minecraft account to their Discord.|Tipp nur einen Code ein, den du selbst vom Bot bekommen hast. Nimm nie einen Code von jemand anderem, sonst wird dein Minecraft-Account mit seinem Discord verbunden.|||||
+Your game only tells Minecraft's own login server that it is really you, like when you join a server. The bot asks there and saves your Minecraft name and ID next to your Discord account. /unlink on Discord deletes it.|Dein Spiel sagt nur dem Login-Server von Minecraft, dass du es wirklich bist, wie beim Betreten eines Servers. Der Bot fragt dort nach und speichert deinen Minecraft-Namen und die ID zu deinem Discord-Account. /unlink auf Discord löscht das.|||||
+The code has 8 letters and numbers. Write !link on our Discord to get one.|Der Code hat 8 Buchstaben und Zahlen. Schreib !link auf unserem Discord, dann bekommst du einen.|||||
+Checking your Minecraft account ...|Dein Minecraft-Account wird geprüft ...|||||
+Sent! Look at Discord: the bot writes you a message when you are linked (a few seconds).|Gesendet! Schau auf Discord: Der Bot schreibt dir, wenn du verbunden bist (ein paar Sekunden).|||||
+Minecraft's login server does not answer. Try again in a minute.|Der Login-Server von Minecraft antwortet nicht. Versuch es in einer Minute noch mal.|||||
+Minecraft did not accept your login. Close the game, start it again with your launcher and try once more.|Minecraft hat deinen Login nicht angenommen. Schließ das Spiel, starte es neu über deinen Launcher und versuch es noch mal.|||||
+More FPS with one click: Low, Middle or Hard. Below you can switch every single thing on and off.|Mehr FPS mit einem Klick: Low, Middle oder Hard. Darunter kannst du alles einzeln an- und ausschalten.|||||
+Clean Grey White|Clean Grau-Weiß|||||
+Keys & language|Tasten & Sprache|||||
+Keys, language and protection.|Tasten, Sprache und Schutz.|||||
+Your language and all keys of the mod: Settings > Keybinds. More FPS: Extras > Performance.|Deine Sprache und alle Tasten der Mod: Einstellungen > Tasten. Mehr FPS: Extras > Leistung.|||||
