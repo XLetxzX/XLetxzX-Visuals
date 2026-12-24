@@ -145,6 +145,7 @@ final class CosmeticIcons {
                     // light from the front-left and above: faces looking at it are bright, the others darker
                     q.bright = b.glow ? 1.05f : 0.5f + 0.55f * Math.max(0, n[0] * LX + n[1] * LY + n[2] * LZ);
                     q.col = b.col;
+                    q.add = s.add;
                     q.textured = part.pic != null || tx;
                     q.tex = part.pic != null ? part.pic : own ? figFor : s.imported && b.tex < s.texPix.size() ? s.texPix.get(b.tex) : null;
                     (see ? glass : quads).add(q);
@@ -220,7 +221,7 @@ final class CosmeticIcons {
         return top == Float.MAX_VALUE ? new float[]{100, 0, 0} : new float[]{top - 1, left, right};
     }
 
-    private static final class Quad { final float[] v = new float[20]; float bright; int col; int[] tex; boolean textured; }
+    private static final class Quad { final float[] v = new float[20]; float bright; int col; int[] tex; boolean textured, add; }
     private static final float LL = (float) Math.sqrt(0.45 * 0.45 + 0.8 * 0.8 + 0.4 * 0.4), LX = -0.45f / LL, LY = -0.8f / LL, LZ = -0.4f / LL;
 
     // ================================================================ cards: your own figure wears the thing
@@ -248,6 +249,7 @@ final class CosmeticIcons {
                 if (!key.equals(cardKey)) { cardKey = key; cardStart = now; cardLast = 0; }
                 if (now - cardLast > 40) {
                     cardLast = now;
+                    if (s != null && s.live != null) s.live.accept(CARD_T + (now - cardStart) / 1000.0);
                     copy(cardPixels(slot, s, picFile, skin, skinSlim, (now - cardStart) / 5000f * 360f), cardTex.getPixels(), CARD);
                     cardTex.upload();
                 }
@@ -259,6 +261,7 @@ final class CosmeticIcons {
             if (madeNow++ >= 2) return null;
             if (CARDS.size() > 260) clearCards();
             NativeImage img = new NativeImage(CARD, CARD, true);
+            if (s != null && s.live != null) s.live.accept(CARD_T);
             copy(cardPixels(slot, s, picFile, skin, skinSlim, 0), img, CARD);
             id = Identifier.fromNamespaceAndPath("xletxzx_visuals", "cosmetics/card_" + (counter++));
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "xletxzx cosmetic card", img));
@@ -267,6 +270,7 @@ final class CosmeticIcons {
         } catch (Throwable t) { return null; }
     }
     private static long cardStart;
+    static final double CARD_T = 1.2;   // the second a still card shows
 
     private static void clearCards() {
         for (Identifier id : CARDS.values()) { try { Minecraft.getInstance().getTextureManager().release(id); } catch (Throwable ignored) {} }
@@ -309,12 +313,12 @@ final class CosmeticIcons {
     }
 
     // ---------------------------------------------------------------- your skin as boxes
-    private static int[] skinPx;
+    static int[] skinPx;
     private static String skinKey = "";
     private static boolean skinSlim;
     private static long skinCheck;
 
-    private static int[] skin() {
+    static int[] skin() {
         long now = System.currentTimeMillis();
         if (skinPx != null && now - skinCheck < 2000) return skinPx;
         skinCheck = now;
@@ -434,6 +438,10 @@ final class CosmeticIcons {
             zbuf[i] = al > 200 ? z : zbuf[i];   // glass-like parts do not hide what is behind
             int r = Math.min(255, (int) (((base >> 16) & 255) * bright)), g = Math.min(255, (int) (((base >> 8) & 255) * bright)), bl = Math.min(255, (int) ((base & 255) * bright));
             int old = cbuf[i];
+            if (qd.add) {   // light on top: brighter, what is below stays visible
+                if ((old >>> 24) > 0) cbuf[i] = (old & 0xFF000000) | Math.min(255, (old >> 16 & 255) + r) << 16 | Math.min(255, (old >> 8 & 255) + g) << 8 | Math.min(255, (old & 255) + bl);
+                continue;
+            }
             if (al < 250 && (old >>> 24) > 0) {   // blend see-through colours over what is there
                 float k = al / 255f;
                 r = (int) (r * k + ((old >> 16) & 255) * (1 - k)); g = (int) (g * k + ((old >> 8) & 255) * (1 - k)); bl = (int) (bl * k + (old & 255) * (1 - k));

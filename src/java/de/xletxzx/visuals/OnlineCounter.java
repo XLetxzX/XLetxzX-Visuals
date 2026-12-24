@@ -55,7 +55,7 @@ public final class OnlineCounter {
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
             String name = mc.getUser().getName();
-            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"list\":" + p.list + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
+            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"all\":true,\"list\":" + p.list + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
         }
     }
 
@@ -65,8 +65,27 @@ public final class OnlineCounter {
     // ---- Home > Playtime: who plays the most with the mod. Comes with the answer to the 3-minute report, no extra request.
     private static volatile String[] board;
     private static volatile long ownMs;
-    static String[] board() { return board; }
-    static long ownMs() { return ownMs; }
+    private static volatile long answerAt;   // when the times came: from then on your own time counts on by itself
+    private static boolean boardRead;
+    /** Never null: right after the start the list of the last time is shown until the server answers (works without internet too). */
+    static String[] board() {
+        if (!boardRead) {
+            boardRead = true;
+            try { if (board == null && java.nio.file.Files.exists(boardFile())) readBoard(java.nio.file.Files.readString(boardFile()), false); } catch (Throwable ignored) {}
+        }
+        String[] b = board;
+        if (b == null) return new String[0];
+        long more = sinceAnswer();
+        if (more < 60_000) return b;
+        String me = clean(Minecraft.getInstance().getUser().getName()) + "\t";
+        String[] r = b.clone();
+        for (int i = 0; i < r.length; i++) if (r[i].startsWith(me)) r[i] = me + (Long.parseLong(r[i].substring(me.length())) + more);
+        return r;
+    }
+    static long ownMs() { return ownMs + sinceAnswer(); }
+    /** Your time since the last answer (the server counts at most the 3 minutes between two reports, so not more here). */
+    private static long sinceAnswer() { return answerAt == 0 ? 0 : Math.max(0, Math.min(PING_MS, System.currentTimeMillis() - answerAt)); }
+    private static java.nio.file.Path boardFile() { return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("xletxzx_playtime.json"); }
 
     /** The report. False = the server was not reached at all. */
     private static boolean ping(String json) {
@@ -76,22 +95,26 @@ public final class OnlineCounter {
                 .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
                 .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8)).build();
             HttpResponse<String> r = CLIENT.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (r.statusCode() == 200) readBoard(r.body());
+            if (r.statusCode() == 200) readBoard(r.body(), true);
             return true;
         } catch (Exception e) { return false; }
     }
 
-    static void readBoard(String body) {
+    static void readBoard(String body, boolean fresh) {
         try {
             if (body == null || !body.startsWith("{")) return;   // an older server only says "ok"
             JsonObject o = JsonParser.parseString(body).getAsJsonObject();
             List<String> l = new ArrayList<>();
             for (JsonElement e : o.getAsJsonArray("top")) {
                 String n = clean(e.getAsJsonObject().get("name").getAsString());
-                if (!n.isEmpty() && l.size() < 10) l.add(n + "\t" + Math.max(0, e.getAsJsonObject().get("ms").getAsLong()));
+                if (!n.isEmpty() && l.size() < 1000) l.add(n + "\t" + Math.max(0, e.getAsJsonObject().get("ms").getAsLong()));
             }
             ownMs = o.has("ms") ? Math.max(0, o.get("ms").getAsLong()) : 0;
             board = l.toArray(new String[0]);
+            if (fresh && Config.get().privacy.online) {
+                answerAt = System.currentTimeMillis();
+                try { java.nio.file.Files.writeString(boardFile(), body); } catch (Exception ignored) {}   // for the next start
+            }
         } catch (Exception ignored) {}   // the last list stays
     }
 
@@ -109,6 +132,8 @@ public final class OnlineCounter {
     static void forget() {
         board = null;
         ownMs = 0;
+        answerAt = 0;
+        try { java.nio.file.Files.deleteIfExists(boardFile()); } catch (Exception ignored) {}
         try {
             String name = Minecraft.getInstance().getUser().getName();
             Thread t = new Thread(() -> post("/forget", "{\"name\":\"" + clean(name) + "\"}"), "XLetxzX-Online-Forget");

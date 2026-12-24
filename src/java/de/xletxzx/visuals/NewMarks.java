@@ -23,6 +23,7 @@ public final class NewMarks {
         OPTIONS.put(ExtrasPanel.GLOWH, List.of("The shield too", "Own look for this item", "Glow placed blocks and crystals", "Glow size", "Glow strength", "Soft pulse"));
         OPTIONS.put(ExtrasPanel.POP, List.of("Higher / lower", "Jump on a new pop", "Second colour from", "Third colour from", "Totem size", "Left / right", "Up / down"));
         OPTIONS.put(ExtrasPanel.TWEAKS, List.of("Invisibility"));
+        OPTIONS.put(ExtrasPanel.CHIT, List.of("Bedrock hit"));
         OPTIONS.put(ExtrasPanel.CROSS, List.of("Also in F5", "Other colour when you aim at someone", "Dot size"));
         OPTIONS.put(ExtrasPanel.ITEMHL, List.of("Frame width", "Pulse", "Rainbow", "Own colour for the frame"));
         OPTIONS.put(ExtrasPanel.DROPT, List.of("Red lock in the inventory", "Red lock in the hotbar"));

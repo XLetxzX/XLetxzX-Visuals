@@ -301,7 +301,14 @@ public final class Bridge {
     public static boolean modIcons() { return Config.get().privacy.icons; }
 
     /** True while the "everything in Protection is on" tip still has to be confirmed. */
-    public static boolean protectTip() { return Config.get().privacy.tipVer < 3; }
+    public static boolean protectTip() { return Config.get().privacy.tipVer < 3 || listTip(); }
+
+    /** Counter switched on before the Playtime list existed: asked once whether everybody may see the name in it. */
+    public static boolean listTip() { Config.Privacy p = Config.get().privacy; return p.tipVer == 3 && p.online && !p.list; }
+    public static void answerListTip(boolean yes) {
+        Config.get().privacy.tipVer = 4;
+        if (yes) joinPlaytime(); else Config.save();
+    }
 
     /** Confirm on the tip: Discord status, online counter and mod icons on. */
     public static void confirmProtect() {

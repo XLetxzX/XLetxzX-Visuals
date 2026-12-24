@@ -57,7 +57,7 @@ public final class Cosmetics3D {
     // ================================================================ geometry
     static final int A_NONE = 0, A_FLAP_L = 1, A_FLAP_R = 2, A_SPIN = 3, A_BOB = 4, A_WAG = 5, A_FLICKER = 6, A_SPIN_REV = 7, A_FALL = 8, A_SPIN_FAST = 9, A_RISE = 10,
         A_TAIL = 11, A_EAR_L = 12, A_EAR_R = 13, A_BLINK = 14, A_WING_L = 15, A_WING_R = 16, A_FLOAT = 17, A_PULSE = 18,
-        A_BEAT_L = 19, A_BEAT_R = 20, A_FLUT_L = 21, A_FLUT_R = 22, A_ARM_L = 23, A_ARM_R = 24, A_SWING = 25, A_SNAKE = 26, A_HAND_L = 27, A_HAND_R = 28, A_NODDY = 29, A_SWAY = 30, A_BEAT2_L = 31, A_BEAT2_R = 32, A_LEG_L = 33, A_LEG_R = 34;
+        A_BEAT_L = 19, A_BEAT_R = 20, A_FLUT_L = 21, A_FLUT_R = 22, A_ARM_L = 23, A_ARM_R = 24, A_SWING = 25, A_SNAKE = 26, A_HAND_L = 27, A_HAND_R = 28, A_NODDY = 29, A_SWAY = 30, A_BEAT2_L = 31, A_BEAT2_R = 32, A_LEG_L = 33, A_LEG_R = 34, A_PETAL = 35;
 
     static final class Box {
         float x0, y0, z0, x1, y1, z1;
@@ -69,12 +69,13 @@ public final class Cosmetics3D {
         boolean glow;                    // always fully bright (neon lines, flames, eyes)
         boolean head;                    // part of an animal's head: turns with it (looks around)
         int hide;                        // faces that are never seen (bit = face number), saves work
+        float ph; int lane;              // A_PETAL: place on its path and which path (CosmeticsAnim.petalAt)
         float s0, s1;                    // the x0 / x1 edge sits this much further back (bent wings without steps)
         float[] pu;                      // place in the whole picture (own picture on pixel wings): u at x0, v at y0, u at x1, v at y1
         Box copy() {
             Box b = new Box();
             b.x0 = x0; b.y0 = y0; b.z0 = z0; b.x1 = x1; b.y1 = y1; b.z1 = z1; b.col = col;
-            b.px = px; b.py = py; b.pz = pz; b.rx = rx; b.ry = ry; b.rz = rz; b.anim = anim; b.tex = tex; b.uv = uv; b.glow = glow; b.head = head; b.hide = hide; b.pu = pu; b.s0 = s0; b.s1 = s1;
+            b.px = px; b.py = py; b.pz = pz; b.rx = rx; b.ry = ry; b.rz = rz; b.anim = anim; b.tex = tex; b.uv = uv; b.glow = glow; b.head = head; b.hide = hide; b.pu = pu; b.s0 = s0; b.s1 = s1; b.ph = ph; b.lane = lane;
             return b;
         }
     }
@@ -90,11 +91,13 @@ public final class Cosmetics3D {
         boolean glass;      // has see-through parts
         boolean floaty;     // shoulder animal that floats above the shoulder (ghost, drone)
         int wing, fx;       // how it moves and shines, see CosmeticsAnim (0 = not)
+        boolean add;        // its colours are added like light (menu cards)
         boolean sway;       // swings a little on the back (swords)
         boolean mini;       // little figure: boxes with tex = 1 wear your own skin
         int halo;           // colour of the soft light around it (0 = none)
         float minX, minY, minZ, maxX, maxY, maxZ;
         String error;
+        java.util.function.DoubleConsumer live;   // paints its picture for this second (moving capes, menu cards)
         Shape(String key, String name, String slot) { this.key = key; this.name = name; this.slot = slot; }
 
         void bounds() {
@@ -1327,6 +1330,7 @@ public final class Cosmetics3D {
         var pm = pose.pose(); var nm = pose.normal();
         float p00 = pm.m00(), p01 = pm.m01(), p02 = pm.m02(), p10 = pm.m10(), p11 = pm.m11(), p12 = pm.m12(), p20 = pm.m20(), p21 = pm.m21(), p22 = pm.m22(), p30 = pm.m30(), p31 = pm.m31(), p32 = pm.m32();
         float n00 = nm.m00(), n01 = nm.m01(), n02 = nm.m02(), n10 = nm.m10(), n11 = nm.m11(), n12 = nm.m12(), n20 = nm.m20(), n21 = nm.m21(), n22 = nm.m22();
+        float[] pet = null;   // A_PETAL: x, y, z, rx, ry, rz right now
         float[] v = new float[24], ax = new float[9], mm = new float[9], ma = new float[9], mb = new float[9];
         float[] m = null, hm = nod == 0 && look == 0 ? null : matrix(nod, look, 0), lastM = null;
         float mrx = 0, mry = 0, mrz = 0, ea = Float.NaN, eb = Float.NaN;
@@ -1335,7 +1339,7 @@ public final class Cosmetics3D {
         for (Box b : s.boxes) {
             bi++;
             if (!pic && (s.imported || s.mini) && b.tex != texIdx) continue;
-            float rx = b.rx, ry = b.ry, rz = b.rz + sway, dx = 0, dy = 0, sy = 1, pulse = 1;
+            float rx = b.rx, ry = b.ry, rz = b.rz + sway, dx = 0, dy = 0, sy = 1, pulse = 1, ox = 0, oy = 0, oz = 0;
             boolean flap = wing && (b.anim == A_FLAP_L || b.anim == A_FLAP_R);
             if (anim && !flap) {
                 switch (b.anim) {
@@ -1375,6 +1379,11 @@ public final class Cosmetics3D {
                     case A_SPIN_FAST: ry += (t * 200) % 360; break;
                     case A_FALL: { float ph = Math.abs(b.x0 * 13.7f + b.z0 * 7.3f); dy = ((t * 6 + ph) % 26f); break; }   // snow: falls 26 px, again and again
                     case A_RISE: { float ph = Math.abs(b.x0 * 11.3f + b.z0 * 5.9f); dy = -((t * 5 + ph) % 20f); break; }  // sparks / flames: rise up
+                    case A_PETAL: {   // flies along its path and tumbles around itself
+                        if (pet == null) pet = new float[6];
+                        CosmeticsAnim.petal(b.lane, b.ph, t, pet);
+                        ox = pet[0] - b.px; oy = pet[1] - b.py; oz = pet[2] - b.pz; rx = pet[3]; ry = pet[4]; rz = pet[5]; break;
+                    }
                     default: break;
                 }
             }
@@ -1420,7 +1429,7 @@ public final class Cosmetics3D {
                     float a = x - s.hx, c = y - s.hy, d = z - s.hz;
                     x = hm[0] * a + hm[1] * c + hm[2] * d + s.hx; y = hm[3] * a + hm[4] * c + hm[5] * d + s.hy; z = hm[6] * a + hm[7] * c + hm[8] * d + s.hz;
                 }
-                x /= 16f; y /= 16f; z /= 16f;
+                x = (x + ox) / 16f; y = (y + oy) / 16f; z = (z + oz) / 16f;
                 v[i * 3] = p00 * x + p10 * y + p20 * z + p30; v[i * 3 + 1] = p01 * x + p11 * y + p21 * z + p31; v[i * 3 + 2] = p02 * x + p12 * y + p22 * z + p32;
             }
             if (!axes || lastM != l || lastHead != b.head) {

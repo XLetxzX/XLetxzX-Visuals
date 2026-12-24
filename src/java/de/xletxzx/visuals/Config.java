@@ -343,6 +343,7 @@ public class Config {
 
     /** Extras > Cleaner Hit: the hit swing of Bedrock Edition in first person. */
     public static class CleanerHit {
+        public boolean bedrock = false;   // "Bedrock hit": every item, the real swing of Bedrock, nothing to set
         public boolean on = false;
         public int strength = 100;   // how far the item swings down, in percent
         public boolean all = true;   // every item; off = only the picked items
@@ -937,7 +938,7 @@ public class Config {
         public boolean online = false;    // send "I am playing" (your Minecraft name) to the counter
         public int askedVer = 0;          // 2 = the "show your icon?" question (v1.5) was answered
         public boolean list = false;      // in the public Playtime list on Home (only set where the text says so)
-        public int tipVer = 0;            // 3 = the "Protection is on" tip was confirmed
+        public int tipVer = 0;            // 3 = the "Protection is on" tip was confirmed, 4 = the question about the Playtime list was answered
     }
     public Privacy privacy = new Privacy();
     public Sb sb = new Sb();

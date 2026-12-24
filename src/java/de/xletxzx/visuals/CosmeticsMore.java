@@ -30,7 +30,11 @@ final class CosmeticsMore {
         part(() -> steamBuddies(l));
         part(() -> buddies(l));
         part(() -> CosmeticsBuddies.addAll(l));
+        part(() -> bamboo(l));
+        part(() -> petals(l));
+        part(() -> CosmeticsHats.addAll(l));
         for (int i = n; i < l.size(); i++) NEW.add(l.get(i).key);
+        part(() -> { for (CosmeticsArt.ArtCape a : CosmeticsArt.CAPES) NEW.add("cape:gen:" + a.key()); });
     }
     /** A mistake in one group must never take the other cosmetics away. */
     private static void part(Runnable r) { try { r.run(); } catch (Throwable t) { System.err.println("[XLetxzX] cosmetics: " + t); } }
@@ -222,11 +226,56 @@ final class CosmeticsMore {
         l.add(weapon("b_battleaxe", "Viking Battle Axe", a, 38, false));
     }
 
+    /** A long bamboo pole across the back: round-looking stem, light rings, every piece a little different. */
+    private static void bamboo(List<Shape> l) {
+        D d = new D("b_bamboo", "Bamboo Staff", "back").g();
+        float z = 3.35f, len = 4.1f; int[] g = {0x5E9A1E, 0x6AAA24, 0x578F1A, 0x64A220, 0x5C961C, 0x6CAE28, 0x589018};
+        for (int i = 0; i < 7; i++) {
+            float y = -10 + i * len, e = y + len; int c = g[i];
+            // two crossed boxes = a stem with rounded edges
+            d.b(-0.95f, y, z - 0.6f, 0.95f, e, z + 0.6f, light(c, 0.86f)).b(-0.6f, y, z - 0.95f, 0.6f, e, z + 0.95f, c);
+            // light and dark lines along the stem, a few darker spots
+            d.b(-0.35f, y + 0.5f, z + 0.95f, 0.05f, e - 0.5f, z + 1, light(c, 1.3f)).b(0.35f, y + 0.5f, z + 0.95f, 0.6f, e - 0.5f, z + 0.99f, light(c, 0.8f));
+            float s = y + 1 + 1.7f * n(i * 3.1f, 7);
+            d.b(-0.1f, s, z + 0.95f, 0.35f, s + 0.7f, z + 1.01f, light(c, 0.72f)).b(-0.6f, s + 0.6f, z + 0.95f, -0.35f, s + 1.6f, z + 1.01f, light(c, 1.16f));
+            // the ring at the end of the piece
+            if (i < 6) d.b(-1.2f, e - 0.32f, z - 0.75f, 1.2f, e + 0.2f, z + 0.75f, 0xA8D850).b(-0.75f, e - 0.32f, z - 1.2f, 0.75f, e + 0.2f, z + 1.2f, 0xB8E460)
+                .b(-1.05f, e + 0.2f, z - 0.68f, 1.05f, e + 0.45f, z + 0.68f, light(c, 0.66f)).b(-0.68f, e + 0.2f, z - 1.05f, 0.68f, e + 0.45f, z + 1.05f, light(c, 0.7f));
+        }
+        // cut ends: light rim, hollow inside
+        for (float y : new float[]{-10.35f, 18.7f}) d.b(-1.1f, y, z - 0.7f, 1.1f, y + 0.35f, z + 0.7f, 0xC8E890).b(-0.7f, y, z - 1.1f, 0.7f, y + 0.35f, z + 1.1f, 0xC8E890);
+        d.b(-0.55f, -10.4f, z - 0.55f, 0.55f, -10.35f, z + 0.55f, 0x3E5A18).b(-0.55f, 19.05f, z - 0.55f, 0.55f, 19.1f, z + 0.55f, 0x3E5A18);
+        l.add(d.rot(0, 5, z, 0, 0, -36, 0).done());
+    }
+
+    /** Aura "Petal Swirl": two ribbons of petals wind around you, a ring of petals turns at the head, a fine ring on the ground. */
+    private static void petals(List<Shape> l) {
+        D d = new D("a_petalswirl", "Petal Swirl", "aura");
+        int[] pink = {0xFF3D7E, 0xFF6FA5, 0xFFF2F7, 0xF0286A, 0xFFA6C8};
+        for (int lane = 0; lane < 2; lane++) for (int i = 0; i < 17; i++) {
+            float k = 1 - i / 17f;   // big at the front, small and faint at the end
+            petal(d, lane, -i * 0.15f, 0.62f + 0.95f * k, (int) (70 + 175 * k) << 24 | pink[(i + lane * 2) % 5]);
+        }
+        for (int i = 0; i < 10; i++) petal(d, 2, (float) (Math.PI * 2 * i / 10), 1.2f, 0xF0000000 | (i % 3 == 2 ? 0xFFF2F7 : i % 3 == 1 ? 0xFF7FB0 : 0xE8306E));
+        d.circle(9.2f, 23.7f, 44, 0.32f, 0x80FF8AB8, A_SPIN_REV);
+        l.add(d.done());
+    }
+    /** One petal: wide in the middle, a point at the front, a short end. */
+    private static void petal(D d, int lane, float ph, float s, int argb) {
+        float[] o = new float[6];
+        CosmeticsAnim.petal(lane, ph, 0, o);
+        float x = o[0], y = o[1], z = o[2], h = 0.11f;
+        d.g().ba(x - 0.75f * s, y - h, z - 0.62f * s, x + 0.45f * s, y + h, z + 0.62f * s, argb).ba(x + 0.45f * s, y - h, z - 0.4f * s, x + 0.95f * s, y + h, z + 0.4f * s, argb)
+            .ba(x + 0.95f * s, y - h, z - 0.17f * s, x + 1.4f * s, y + h, z + 0.17f * s, argb).ba(x - 1.1f * s, y - h, z - 0.32f * s, x - 0.75f * s, y + h, z + 0.32f * s, argb)
+            .rot(x, y, z, o[3], o[4], o[5], A_PETAL);
+        for (int i = d.mark; i < d.s.boxes.size(); i++) { Box b = d.s.boxes.get(i); b.lane = lane; b.ph = ph; }
+    }
+
     // ================================================================ HATS
-    private static D hat(String key, String name) { return new D(key, name, "hat"); }
+    static D hat(String key, String name) { return new D(key, name, "hat"); }
     /** Pixel ring around the head: the pattern gets the place around (0..n) and the row. */
     interface Around { int at(int i, int row); }
-    private static void wrap(D d, float r, float y0, float cell, int rows, Around f) {
+    static void wrap(D d, float r, float y0, float cell, int rows, Around f) {
         int n = Math.round(2 * r / cell); float c = 2 * r / n;
         for (int side = 0; side < 4; side++) for (int row = 0; row < rows; row++) {
             int i = 0;

@@ -38,7 +38,9 @@ public final class Cosmetics {
 
     static final class Cape {
         final String key, name; final Design d; int[] thumb;
-        Cape(String key, String name, Design d) { this.key = key; this.name = name; this.d = d; }
+        final CosmeticsArt.ArtCape art;   // painted cape with 40x64 pixels that moves, null = one of the simple ones
+        Cape(String key, String name, Design d) { this.key = key; this.name = name; this.d = d; art = null; }
+        Cape(CosmeticsArt.ArtCape a) { key = a.key(); name = a.name(); art = a; d = (u, v) -> a.art().at(u * 4 + 2, v * 4 + 2, 1); }
         int[] thumb() {
             if (thumb == null) { thumb = new int[160]; for (int v = 0; v < 16; v++) for (int u = 0; u < 10; u++) thumb[v * 10 + u] = 0xFF000000 | d.px(u, v); }
             return thumb;
@@ -67,6 +69,7 @@ public final class Cosmetics {
 
     static final List<Cape> CAPES = new ArrayList<>();
     static {
+        try { for (CosmeticsArt.ArtCape a : CosmeticsArt.CAPES) CAPES.add(new Cape(a)); } catch (Throwable t) { System.err.println("[XLetxzX] painted capes: " + t); }
         CAPES.add(new Cape("crimson", "Crimson", (u, v) -> solid(0xB0122A, 0xFFD27A, u, v)));
         CAPES.add(new Cape("ocean", "Ocean", (u, v) -> solid(0x1F4FBF, 0xBFE4FF, u, v)));
         CAPES.add(new Cape("emerald", "Emerald", (u, v) -> solid(0x17A35A, 0x0C4D2B, u, v)));
@@ -216,11 +219,13 @@ public final class Cosmetics {
         capeId = null;
         if (old != null) { try { mc.getTextureManager().release(old); } catch (Throwable ignored) {} }
         capeTex = null;
+        capeArt = null;
         Sampler s = null;
         int k = 1;
         if (want.startsWith("gen:")) {
             Cape c = cape(want.substring(4));
-            if (c != null) s = (fu, fv) -> 0xFF000000 | c.d.px(Math.min(9, (int) (fu * 10)), Math.min(15, (int) (fv * 16)));
+            if (c != null && c.art != null) { capeArt = c.art; k = 4; c.art.paint(capeBuf, 0, artTime()); s = Cosmetics::fromBuf; }
+            else if (c != null) s = (fu, fv) -> 0xFF000000 | c.d.px(Math.min(9, (int) (fu * 10)), Math.min(15, (int) (fv * 16)));
         } else if (want.startsWith("file:")) {
             pics();
             int[] px = PIC_PIX.get(want.substring(5));
@@ -235,15 +240,39 @@ public final class Cosmetics {
             mc.getTextureManager().register(id, tex);
             capeTex = tex;
             capeId = id;
+            capeRes = k;
         } catch (Throwable t) {
             System.out.println("[XLetxzX] cape could not be made: " + t);
         }
+    }
+
+    // ----- moving capes: painted again every tick, but only while the cape can be seen
+    private static CosmeticsArt.ArtCape capeArt;
+    private static final int[] capeBuf = new int[CosmeticsArt.W * CosmeticsArt.H];
+    private static int capeRes = 1;
+    private static int fromBuf(float fu, float fv) {
+        return capeBuf[Math.max(0, Math.min(CosmeticsArt.H - 1, (int) (fv * CosmeticsArt.H))) * CosmeticsArt.W + Math.max(0, Math.min(CosmeticsArt.W - 1, (int) (fu * CosmeticsArt.W)))];
+    }
+    /** Seconds for the moving pictures (starts again after an hour, so the numbers stay exact). */
+    static float artTime() { return (System.currentTimeMillis() % 3600000L) / 1000f; }
+    private static void moveCape(Minecraft mc) {
+        if (capeArt == null || capeTex == null || mc.player == null || !Config.get().cos.animate) return;
+        if (V.screen(mc) == null && mc.options.getCameraType().isFirstPerson()) return;
+        NativeImage img = capeTex.getPixels();
+        if (img == null) return;
+        capeArt.paint(capeBuf, 0, artTime());
+        fill(img, Cosmetics::fromBuf, capeRes);
+        capeTex.upload();
     }
 
     /** Standard cape layout (64x32, times k): outside 10x16 at (1,1), inside at (12,1), elytra at (22,0)-(46,22). */
     private static NativeImage paint(Sampler s, int k) {
         NativeImage img = new NativeImage(64 * k, 32 * k, true);
         for (int y = 0; y < 32 * k; y++) for (int x = 0; x < 64 * k; x++) img.setPixel(x, y, 0);
+        fill(img, s, k);
+        return img;
+    }
+    private static void fill(NativeImage img, Sampler s, int k) {
         int u0 = k, v0 = k, cw = 10 * k, chh = 16 * k;
         for (int y = 0; y < chh; y++) for (int x = 0; x < cw; x++) {
             float fu = (x + 0.5f) / cw, fv = (y + 0.5f) / chh;
@@ -263,7 +292,6 @@ public final class Cosmetics {
         }
         for (int y = 0; y < 22 * k; y++) for (int x = 0; x < 24 * k; x++)   // elytra uses the cape too
             img.setPixel(22 * k + x, y, s.at((x + 0.5f) / (24 * k), (y + 0.5f) / (22 * k)));
-        return img;
     }
 
     // ================================================================ PETS
@@ -398,6 +426,7 @@ public final class Cosmetics {
     // ================================================================ tick
     static void tick(Minecraft mc) {
         try { rebuild(mc); } catch (Throwable ignored) {}
+        try { moveCape(mc); } catch (Throwable ignored) {}
         try {
             if (mc.level == null || mc.player == null) { live.clear(); liveIds.clear(); liveLevel = null; return; }
             Config.Cosmetics c = Config.get().cos;

@@ -70,6 +70,23 @@ final class CosmeticsAnim {
         Cosmetics3D.matrix(b.rx, b.ry + (left ? a : -a), b.rz + (left ? l : -l), out);
     }
 
+    /**
+     * Petal Swirl: where a petal is at the time t and how it is turned, written into o (x, y, z, rx, ry, rz).
+     * Lane 0 and 1 = two ribbons that wind around you from the feet to the head and back, lane 2 = the ring at the head.
+     */
+    static void petal(int lane, float ph, float t, float[] o) {
+        double q, a, r, y;
+        if (lane == 2) {
+            q = ph + t * 0.75; a = -q; r = 7.4 + 0.35 * Math.sin(t * 1.3 + ph * 2); y = -3.4 + 0.7 * Math.sin(t * 1.7 + ph * 3);
+        } else {
+            q = ph + t * 1.15; a = q + lane * Math.PI; r = 8.8 + 1.1 * Math.sin(q * 1.5); y = 9.5 + 11.5 * Math.sin(q * 0.5 + lane * Math.PI / 2);
+        }
+        o[0] = (float) (Math.cos(a) * r); o[1] = (float) y; o[2] = (float) (Math.sin(a) * r);
+        o[3] = (float) Math.sin(t * 1.9 + ph * 4.1) * 38;
+        o[4] = (float) (-Math.toDegrees(a) % 360) + 90;   // along the path
+        o[5] = (float) Math.sin(t * 1.4 + ph * 2.7) * 32;
+    }
+
     /** How fast you move (0..1), smooth. */
     static float move() { return move; }
 
@@ -99,10 +116,10 @@ final class CosmeticsAnim {
         FLAMES = Set.of("w_inferno", "w_soulfire"),
         SOFTS = Set.of("w_hearts", "w_cloud", "w_leaf", "w_peacock"),
         SHINES = Set.of("w_amethyst", "w_diamond", "w_steel", "w_golddragon", "w_snow", "mecha", "b_starshield", "b_iceshield", "b_goldshield", "b_jadeshield", "b_angeldisc", "b_demondisc", "b_samuraidisc",
-            "b_starkite", "b_starround", "b_runeplate", "b_dragonmantle", "b_steamsword", "b_steamhammer", "b_jadeblade", "b_katana", "b_battleaxe", "crown", "h_gearcrown", "h_crownblue", "h_crownrainbow",
+            "b_starkite", "b_starround", "b_runeplate", "b_dragonmantle", "b_steamsword", "b_steamhammer", "b_jadeblade", "b_katana", "b_battleaxe", "b_bamboo", "crown", "h_gearcrown", "h_crownblue", "h_crownrainbow",
             "h_crownwhite", "h_crowngold", "h_crownred", "h_crownmint", "f_goggles", "f_visor", "f_starshades", "f_goldshades"),
         GLOWS = Set.of("w_neonblue", "w_neonred", "w_neonpink", "w_holo", "w_ghost", "w_pixie", "w_forest", "w_frostfairy", "b_energyblade"),
-        SWAYS = Set.of("b_steamsword", "b_steamhammer", "b_jadeblade", "b_katana", "b_energyblade", "b_battleaxe");
+        SWAYS = Set.of("b_steamsword", "b_steamhammer", "b_jadeblade", "b_katana", "b_energyblade", "b_battleaxe", "b_bamboo");
 
     static void setup(List<Cosmetics3D.Shape> all) {
         for (Cosmetics3D.Shape s : all) {

@@ -195,8 +195,20 @@ public class XLetxzXVisuals implements ClientModInitializer {
         //#endif
     }
 
+    /** 2026-12-24 (user): with this mod Smooth Lighting is always on. In a menu it waits until the menu is closed. */
+    private static void smoothLighting(Minecraft mc) {
+        if (mc.options == null || mc.level != null && V.screen(mc) != null) return;
+        if (smoothOn(mc.options.ambientOcclusion())) mc.options.save();
+    }
+    /** True when it was off and is switched on now. */
+    static boolean smoothOn(net.minecraft.client.OptionInstance<Boolean> o) {
+        if (o.get()) return false;
+        o.set(true);
+        return true;
+    }
     private static void tick(Minecraft mc) {
         HudRenderer.newTick();
+        try { smoothLighting(mc); } catch (Throwable ignored) {}
         try { WorldTest.tick(mc); } catch (Throwable ignored) {}
         try { Auction.tick(); } catch (Throwable ignored) {}
         try { Giveaway.tick(); } catch (Throwable ignored) {}
