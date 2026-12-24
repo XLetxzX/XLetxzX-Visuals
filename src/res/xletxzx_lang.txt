@@ -789,7 +789,19 @@ Link your Minecraft account with our Discord. You get the role Linked there.|Ver
 2. Write !link or /link in the link channel there. The bot sends you a private message with your code.|2. Schreib dort im Link-Channel !link oder /link. Der Bot schickt dir deinen Code als private Nachricht.|||||
 3. Put the code in here and click Link. The bot then gives you the role "Linked".|3. Füg den Code hier ein und klick auf Link. Der Bot gibt dir dann die Rolle "Linked".|||||
 Only type a code that you got from the bot yourself. Never use a code from somebody else, it would link your Minecraft account to their Discord.|Tipp nur einen Code ein, den du selbst vom Bot bekommen hast. Nimm nie einen Code von jemand anderem, sonst wird dein Minecraft-Account mit seinem Discord verbunden.|||||
-Your game only tells Minecraft's own login server that it is really you, like when you join a server. The bot asks there and saves your Minecraft name and ID next to your Discord account. /unlink on Discord deletes it.|Dein Spiel sagt nur dem Login-Server von Minecraft, dass du es wirklich bist, wie beim Betreten eines Servers. Der Bot fragt dort nach und speichert deinen Minecraft-Namen und die ID zu deinem Discord-Account. /unlink auf Discord löscht das.|||||
+Your game only tells Minecraft's own login server that it is really you, like when you join a server. The bot asks there and saves your Minecraft name and ID next to your Discord account. It also tells the online server of the mod your Minecraft name, so others can see your Member name. !unlink on Discord deletes both.|Dein Spiel sagt nur dem Login-Server von Minecraft, dass du es wirklich bist, wie beim Betreten eines Servers. Der Bot fragt dort nach und speichert deinen Minecraft-Namen und die ID zu deinem Discord-Account. Dem Online-Server der Mod sagt er auch deinen Minecraft-Namen, damit andere deinen Member-Namen sehen. !unlink auf Discord löscht beides.|||||
+Member|Member|||||
+The bot asks for your Minecraft name. Write exactly this:|Der Bot fragt nach deinem Minecraft-Namen. Schreib genau das:|||||
+Nothing happened after a minute? Then the bot knows another name or another code. Write !link again and use the new code.|Nach einer Minute ist nichts passiert? Dann kennt der Bot einen anderen Namen oder einen anderen Code. Schreib noch mal !link und nimm den neuen Code.|||||
+Grey and black gradient|Grau-schwarzer Farbverlauf|||||
+For everybody with the role "Linked" on our Discord|Für alle mit der Rolle "Linked" auf unserem Discord|||||
+Link your Minecraft account first: Extras > Link.|Verknüpf zuerst deinen Minecraft-Account: Extras > Link.|||||
+Your name in a clean gradient from grey to black: above your head (F5), in the tab list and in the chat.|Dein Name in einem cleanen Verlauf von Grau zu Schwarz: über deinem Kopf (F5), in der Tab-Liste und im Chat.|||||
+Others with the mod see it too, after a few minutes. For that the online counter must be on (Settings > Protection).|Andere mit der Mod sehen ihn auch, nach ein paar Minuten. Dafür muss der Online-Zähler an sein (Settings > Protection).|||||
+The grey and black gradient of the players with the role "Linked".|Der grau-schwarze Verlauf der Spieler mit der Rolle "Linked".|||||
+You are linked. You find your grey and black name in Extras > Names > Animated Names.|Du bist verknüpft. Deinen grau-schwarzen Namen findest du bei Extras > Names > Animated Names.|||||
+Your name in a clean grey and black gradient, for everybody with the role "Linked".|Dein Name in einem cleanen grau-schwarzen Verlauf, für alle mit der Rolle "Linked".|||||
+Your name in grey and black|Dein Name in Grau und Schwarz|||||
 The code has 8 letters and numbers. Write !link on our Discord to get one.|Der Code hat 8 Buchstaben und Zahlen. Schreib !link auf unserem Discord, dann bekommst du einen.|||||
 Checking your Minecraft account ...|Dein Minecraft-Account wird geprüft ...|||||
 Sent! Look at Discord: the bot writes you a message when you are linked (a few seconds).|Gesendet! Schau auf Discord: Der Bot schreibt dir, wenn du verbunden bist (ein paar Sekunden).|||||
