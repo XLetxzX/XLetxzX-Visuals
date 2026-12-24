@@ -49,6 +49,7 @@ public final class OnlineCounter {
         boolean world = mc.player != null && mc.level != null;
         // 2026-12-21 (user): joining a world sends NOTHING extra - report and mod-icon check stay in their 3-minute rhythm
         inWorld = world;
+        lookAgain(mc.isWindowActive(), now);
         if (linkTries > 0 && now > linkAt) { linkTries--; linkAt = now + 35_000; checkLink(mc.getUser().getName()); }
         try { sendOwnerAnim(); } catch (Throwable ignored) {}
         try { if (Config.get().privacy.icons) pollEmote(mc); } catch (Throwable ignored) {}
@@ -246,6 +247,19 @@ public final class OnlineCounter {
 
     /** Extras > Link was used: ask a few times (not longer) whether the bot has linked this account, so the page opens soon. */
     static void linkSoon() { linkAt = System.currentTimeMillis() + 12_000; linkTries = 4; }
+
+    /**
+     * A linked player comes back to the game window (maybe from Discord, after !unlink): ask once, at most every minute,
+     * so everything of the role is gone at once and not only after the 3-minute check. Others never ask extra.
+     */
+    private static boolean wasActive = true;
+    private static long lookedAt;
+    private static void lookAgain(boolean active, long now) {
+        boolean back = active && !wasActive;
+        wasActive = active;
+        if (!back || !Config.get().dcLinked || linkTries > 0 || now - lookedAt < 60_000) return;
+        lookedAt = now; linkAt = now + 3_000; linkTries = 1;
+    }
 
     /** "link" in an answer of /check = this account is linked. An older server does not say it: nothing changes. */
     private static void readLink(JsonObject o) {
