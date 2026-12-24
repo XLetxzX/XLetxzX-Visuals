@@ -1002,11 +1002,36 @@ public class MenuScreen extends Screen {
 
     /** {x, y, width, height, rows, footer height}. As many rows as fit above your player. */
     private int[] playL(String[] b) {
-        boolean foot = !Core.bool("playtimeListed") || playOwn(b) < 0;
-        int f = foot ? 16 : 0, room = H - 28 - 44 - (int) ((H - 90) * 0.62f) - 22 - f - 5;
-        int rows = Math.min(b.length, Math.max(3, Math.min(10, room / PLAY_ROW)));
+        int own = playOwn(b), room = H - 28 - 44 - (int) ((H - 90) * 0.62f) - 22 - 5;
+        // your own line stays below the list when you are not among the first rows
+        boolean foot = !Core.bool("playtimeListed") || own < 0 || own >= Math.max(3, Math.min(10, room / PLAY_ROW));
+        int f = foot ? 16 : 0;
+        int rows = Math.min(b.length, Math.max(3, Math.min(10, (room - f) / PLAY_ROW)));
         return new int[]{10, 28, Math.min(180, (W - 176) / 3 + 10), 22 + Math.max(1, rows) * PLAY_ROW + f + 5, rows, f};
     }
+
+    // closed: only the word "Playtime". The mouse on it opens the list and every time counts up from 0.
+    private static float playOpen;
+    private static boolean playHover;
+    private int playScroll;   // first row that is shown: everybody is in the list, the mouse wheel moves it
+    private static long playAt, playSince;
+    private int[] playNow(int[] F, int mx, int my) {
+        long now = System.currentTimeMillis();
+        int[] r = playSize(F);
+        boolean on = inRect(mx, my, r[0], r[1], r[2], r[3]) || designDown && barId.equals("play");
+        if (!on && playOpen <= 0) playScroll = 0;
+        if (on && !playHover && playOpen < 0.3f) playSince = now;
+        playHover = on;
+        float step = Math.min(100, now - playAt) / 170f; playAt = now;
+        playOpen = Math.max(0, Math.min(1, playOpen + (on ? step : -step)));
+        return playSize(F);
+    }
+    private int[] playSize(int[] F) {
+        float e = playOpen * playOpen * (3 - 2 * playOpen); int cw = font.width(lit("Playtime")) + 20;
+        return new int[]{F[0], F[1], Math.round(cw + (F[2] - cw) * e), Math.round(18 + (F[3] - 18) * e), F[4], F[5]};
+    }
+    /** How far the times have counted up, 0..1 (fast at first, then slower). */
+    private static float playCount() { float q = Math.max(0, Math.min(1, (System.currentTimeMillis() - playSince - 100) / 1300f)); return 1 - (1 - q) * (1 - q) * (1 - q); }
 
     /** Your place in the list, -1 = not in it. */
     private int playOwn(String[] b) {
@@ -1020,25 +1045,37 @@ public class MenuScreen extends Screen {
     private void drawPlaytime(GuiGraphics ctx, String[] b, int[] P, int mx, int my, boolean click, int acc) {
         int x = P[0], y = P[1], w = P[2], own = playOwn(b);
         glass(ctx, x, y, w, P[3], 8, gFill(false), gLine());
-        ctx.drawString(font, lit("Playtime"), x + 10, y + 7, tc(0xFFFFFFFF), false);
-        int ry = y + 21;
-        if (P[4] == 0) ctx.drawString(font, Component.literal(fitText("Nobody is in here yet.", w - 20)), x + 10, ry, tc(0xFF8F91A8), false);
+        ctx.drawString(font, lit("Playtime"), x + 10, y + 5 + Math.round(2 * playOpen), tc(0xFFFFFFFF), false);
+        if (playOpen <= 0) return;
+        float count = playCount();
+        int ry = y + 21, max = Math.max(0, b.length - P[4]);
+        playScroll = Math.max(0, Math.min(max, playScroll));
+        if (max > 0 && playOpen >= 1) {
+            String all = b.length + (b.length == 1 ? " player" : " players");
+            ctx.drawString(font, all, x + w - 10 - font.width(all), y + 7, tc(0xFF8F91A8), false);
+            int s = vbar(ctx, "play", x + w - 5, y + 20, P[4] * PLAY_ROW - 2, playScroll * PLAY_ROW, max * PLAY_ROW, mx, my, click, acc);
+            if (barId.equals("play")) playScroll = Math.round(s / (float) PLAY_ROW);
+        }
+        int rankW = font.width((playScroll + P[4]) + ": ");
+        if (P[4] == 0 && playOpen >= 1) ctx.drawString(font, Component.literal(fitText("Nobody is in here yet.", w - 20)), x + 10, ry, tc(0xFF8F91A8), false);
         int[] medal = {0xFFFFD27A, 0xFFD5DAE6, 0xFFE0A477};
-        for (int i = 0; i < P[4]; i++, ry += PLAY_ROW) {
+        for (int i = playScroll; i < playScroll + P[4]; i++, ry += PLAY_ROW) {
+            if (ry + 9 > y + P[3] - 3) return;   // still opening
             String[] r = b[i].split("\t");
-            String rank = (i + 1) + ":", nm = r[0], time = playTime(Long.parseLong(r[1]) / 60000);
+            String rank = (i + 1) + ":", nm = r[0], time = playTime((long) (Long.parseLong(r[1]) * (double) count) / 60000);
             if (i == own) de.xletxzx.visuals.XTitleScreen.round(ctx, x + 5, ry - 2, w - 10, PLAY_ROW, 4, 0x24FFFFFF, false);
-            int nx = x + 10 + font.width(P[4] > 9 ? "10: " : "1: "), tx = x + w - 10 - font.width(time);
+            int nx = x + 10 + rankW, tx = x + w - 10 - font.width(time);
             while (nm.length() > 2 && nx + font.width(nm) > tx - 6) nm = nm.substring(0, nm.length() - 1);
             ctx.drawString(font, rank, x + 10, ry, tc(i < 3 ? medal[i] : 0xFF8F91A8), false);
             ctx.drawString(font, nm, nx, ry, tc(i == own ? 0xFFFFFFFF : 0xFFDDDFE9), false);
             ctx.drawString(font, time, tx, ry, tc(0xFF9EA0B8), false);
         }
-        if (P[5] == 0) return;
+        if (P[5] == 0 || playOpen < 1) return;
         int fy = y + P[3] - 16;
-        if (Core.bool("playtimeListed")) {   // not under the first 10: your own time below the list
-            String time = playTime(Core.num("playtimeOwn"));
-            ctx.drawString(font, lit("You"), x + 10, fy + 1, tc(0xFFFFFFFF), false);
+        if (Core.bool("playtimeListed")) {   // not among the first rows: your own place and time below the list
+            String time = playTime((long) (Core.num("playtimeOwn") * (double) count)), place = own < 0 ? "" : (own + 1) + ": ";
+            ctx.drawString(font, place, x + 10, fy + 1, tc(0xFF8F91A8), false);
+            ctx.drawString(font, lit("You"), x + 10 + font.width(place), fy + 1, tc(0xFFFFFFFF), false);
             ctx.drawString(font, time, x + w - 10 - font.width(time), fy + 1, tc(0xFF9EA0B8), false);
         } else {   // the counter was switched on before this list existed: nobody is shown without knowing it
             boolean h = inRect(mx, my, x + 5, fy - 3, w - 10, 14);
@@ -1237,6 +1274,38 @@ public class MenuScreen extends Screen {
         ctx.drawString(font, lit(ok), nx + (nw - tw(ok)) / 2, ny + 4, tc(0xFFFFFFFF), true);
         if (click && hn) {
             Core.call("confirmProtect");
+            rebuildWidgets();
+        }
+    }
+
+    /**
+     * After the update, only for players who had the counter on before the Playtime list existed: they were told that only
+     * the creator sees their name, so they are asked once before everybody can see it.
+     */
+    private void drawListTip(GuiGraphics ctx, int mx, int my, boolean click, int acc) {
+        boolean de = false;
+        try { String lc = minecraft.options.languageCode; de = lc != null && lc.startsWith("de"); } catch (Throwable ignored) {}
+        String text = de ? "Auf Home gibt es jetzt die Playtime-Liste mit allen Spielern. Mit Confirm stehen dein Minecraft-Name und deine Spielzeit darin, und alle mit der Mod sehen sie. Du kannst es jederzeit in Settings > Protection beim Online-Zähler ausschalten."
+            : "Home now has the Playtime list with all players. With Confirm your Minecraft name and your playtime are in it, and everyone with the mod can see them. You can switch it off at any time in Settings > Protection at the online counter.";
+        String no = de ? "Ohne mich" : "Not me", ok = "Confirm";
+        int bw = Math.min(260, W - 40);
+        List<net.minecraft.util.FormattedCharSequence> l = font.split(lit(text), bw - 24);
+        int bh = 28 + l.size() * 10 + 34, bx = (W - bw) / 2, by = Math.max(10, (H - bh) / 2);
+        ctx.fill(-3, -3, W + 3, H + 3, 0x99000000);
+        ctx.fill(bx + 2, by + 3, bx + bw + 2, by + bh + 3, 0x66000000);
+        box(ctx, bx, by, bw, bh, acc, 0xF2141722, true);
+        ctx.fill(bx + 1, by + 1, bx + bw - 1, by + 3, acc);
+        ctx.drawString(font, lit("Playtime"), bx + 12, by + 10, acc, true);
+        int y = by + 27;
+        for (net.minecraft.util.FormattedCharSequence s : l) { ctx.drawString(font, s, bx + 12, y, tc(0xFFB7B9CC), false); y += 10; }
+        int w1 = Math.max(70, tw(ok) + 24), w2 = Math.max(60, tw(no) + 20), x1 = bx + (bw - w1 - w2 - 8) / 2, x2 = x1 + w1 + 8, ny = by + bh - 24;
+        boolean h1 = inRect(mx, my, x1, ny, w1, 16), h2 = inRect(mx, my, x2, ny, w2, 16);
+        box(ctx, x1, ny, w1, 16, acc, h1 ? (acc | 0xFF303030) : acc, true);
+        ctx.drawString(font, lit(ok), x1 + (w1 - tw(ok)) / 2, ny + 4, tc(0xFFFFFFFF), true);
+        box(ctx, x2, ny, w2, 16, h2 ? acc : cBorder(), h2 ? cBtnHov() : cBtn(), true);
+        ctx.drawString(font, lit(no), x2 + (w2 - tw(no)) / 2, ny + 4, tc(0xFFDDDDEE), false);
+        if (click && (h1 || h2)) {
+            Core.call("answerListTip", h1);
             rebuildWidgets();
         }
     }
@@ -1479,6 +1548,7 @@ public class MenuScreen extends Screen {
         mouseX = mm(mouseX);
         mouseY = mm(mouseY);
         if (modListOpen) { modScroll -= (int) Math.signum(verticalAmount); return true; }
+        if (page == HOME && playHover && playOpen > 0) { playScroll = Math.max(0, playScroll - 2 * (int) Math.signum(verticalAmount)); return true; }
         if (page == MODLIST) {
             scroll = (int) Math.max(0, scroll - verticalAmount * 28);
             rebuildWidgets();
@@ -4228,7 +4298,7 @@ public class MenuScreen extends Screen {
             if (oldGui) { boxH = H - 90; top = 40; }
             String[] pb = playBoard();
             if (pb != null) {   // the Playtime list is above your player: it moves down and never lies under the list
-                int[] P = playL(pb);
+                int[] P = playNow(playL(pb), mouseX, mouseY);
                 drawPlaytime(ctx, pb, P, mouseX, mouseY, designClick && tourStep < 0, acc);
                 int from = P[1] + P[3] + 8, room = H - 42 - from;
                 boxH = Math.max(40, Math.min(boxH, room));
@@ -4376,6 +4446,14 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Smooth Lighting is always on with this mod - if it is off, the mod switches it on by itself",
+            "+ Playtime: everybody is in the list now, not only the first 10 - scroll with the mouse wheel, your own place is always shown; whoever had the online counter on before is asked once",
+            "! Home: only the word \"Playtime\" is shown now - move the mouse on it and the list opens, the times count up from 0; it works right after the start of Minecraft, also before the server has answered",
+                "+ Extras > Cosmetics > Capes: 8 new painted capes that move (Snowstorm, Obsidian, Beach, Cherry Blossom Bird, Aether, End and Nether Cloak, Heavenly)",
+                "+ Extras > Cosmetics > Hats: 12 new hats (Neon Horns, Silly Wire Bird, Sun Ring, Lotus and Sunflower Wreath, six knitted beanies)",
+                "+ Extras > Cosmetics > Aura: Petal Swirl - two ribbons of petals wind around you, a ring of petals turns at your head",
+                "+ Extras > Cosmetics > Back: Bamboo Staff",
+                "+ Extras > Cleaner Hit > Bedrock hit: one switch and every item swings like in Minecraft Bedrock Edition",
                 "+ Home: Playtime list below \"modules\" - who plays the most with the mod (only while the online counter is on, counts from this update on)",
                 "! Protection: the texts say that your name and playtime are in the Playtime list; whoever had the counter on before is only shown after a click on \"Show me in this list\"",
                 "+ Settings > Reset back: brings back everything you had before \"Reset all\", exactly like it was",
@@ -5009,7 +5087,8 @@ public class MenuScreen extends Screen {
         if (tourStep >= 0 && page == HOME && !tipOpen) drawTour(ctx, mouseX, mouseY, designClick, acc);
         if (page == PRIVACY) drawPrivacyPage(ctx, acc);
         if (page == KEYS) drawKeysPage(ctx);
-        if (tipOpen) drawProtectTip(ctx, tipMx, tipMy, tipClick, acc);
+        if (tipOpen && Core.bool("listTip")) drawListTip(ctx, tipMx, tipMy, tipClick, acc);
+        else if (tipOpen) drawProtectTip(ctx, tipMx, tipMy, tipClick, acc);
         if (page == SETTINGS && !setLook) {
             for (int i = 0; i < LANG_CODES.length; i++) drawFlag(ctx, i, 23 + (i % 3) * 57, LANG_Y + 7 + (i / 3) * 22);
         }
