@@ -254,4 +254,27 @@ public final class V {
         //$$ return mc.getWindow().getWindow();
         //#endif
     }
+
+    private static boolean itemsReady;
+    private static long itemsTry;
+    /**
+     * An item to draw. In 26.x there are no items before the first world ("Components not bound yet"): then this is
+     * EMPTY and nothing is drawn, instead of a whole page that stays empty. Never write new ItemStack(...) in the menu.
+     */
+    public static net.minecraft.world.item.ItemStack stack(net.minecraft.world.level.ItemLike item) {
+        if (item == null) return net.minecraft.world.item.ItemStack.EMPTY;
+        if (!itemsReady) {   // asked again twice a second, an exception for every picture would cost FPS
+            long now = System.currentTimeMillis();
+            if (now - itemsTry < 500) return net.minecraft.world.item.ItemStack.EMPTY;
+            try {
+                net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(item);
+                itemsReady = true;
+                return st;
+            } catch (Throwable t) {
+                itemsTry = now;
+                return net.minecraft.world.item.ItemStack.EMPTY;
+            }
+        }
+        return new net.minecraft.world.item.ItemStack(item);
+    }
 }

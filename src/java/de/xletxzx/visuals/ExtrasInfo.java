@@ -33,6 +33,7 @@ final class ExtrasInfo {
         TEXT.put(ExtrasPanel.BLOCK, "Changes the thin line around the block you look at: colour, thickness and filling.");
         TEXT.put(ExtrasPanel.SKY, "Shows the sky of your sky packs. Switch one on and look up - you need no other mod.");
         TEXT.put(ExtrasPanel.LINK, "Link your Minecraft account with our Discord. You get the role Linked there.");
+TEXT.put(ExtrasPanel.CCODE, "Type in the code of a creator and get their icon. With the role Linked you can apply for your own code.");
         TEXT.put(ExtrasPanel.PERF, "More FPS with one click: Low, Middle or Hard. Below you can switch every single thing on and off.");
         TEXT.put(ExtrasPanel.ISCALE, "Make items bigger or smaller: on the ground, in the hotbar and in the inventory. For all items or for each one on its own.");
         TEXT.put(ExtrasPanel.SWINGSP, "Make your hand swing slower or faster and see more with a bigger FOV. Only the look changes, not your damage.");

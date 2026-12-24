@@ -150,7 +150,7 @@ final class PopCounter {
         g.pose().translate((float) (x + c.popHbX), (float) (y + 8 - c.popHbY));
         g.pose().scale(hs, hs);
         g.pose().translate((float) -x, (float) -(y + 8));
-        g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING), x - 8, y);
+        g.renderItem(V.stack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING), x - 8, y);
         String s = String.valueOf(n);
         int col = n <= 2 ? 0xFFFF3B3B : n <= 5 ? 0xFFFF9A2E : 0xFF3DDC84;
         Tone.text(g, mc.font, s, x - mc.font.width(s) / 2 + 1, y + 11, col, true);

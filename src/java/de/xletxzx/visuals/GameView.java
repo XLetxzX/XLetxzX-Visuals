@@ -107,7 +107,7 @@ public final class GameView {
         if (demo) {
             it = mc.player == null ? ItemStack.EMPTY : mc.player.getMainHandItem();
             // (26.x: without a world there are no items yet, then a symbol is drawn)
-            if (it.isEmpty() && mc.player != null) it = new ItemStack(ga ? net.minecraft.world.item.Items.DIAMOND_BLOCK : net.minecraft.world.item.Items.NETHERITE_SWORD);
+            if (it.isEmpty() && mc.player != null) it = V.stack(ga ? net.minecraft.world.item.Items.DIAMOND_BLOCK : net.minecraft.world.item.Items.NETHERITE_SWORD);
         }
         String who = demo ? ga ? null : me() : first(ga);
         int r = Math.max(0, Math.min(14, l.round));

@@ -26,6 +26,7 @@ final class SearchIndex {
         o(SKY, "Only one sky");
         o(GAMES, "Auction", "Giveaway", "Start price", "Raise at least", "Anti-Snipe", "Stacking");
         o(LINK, "Link", "Discord", "Linked");
+        o(CCODE, "Creator Code", "Enter a code", "Your own code");
         o(ISCALE, "Item Scale", "On the ground", "Hotbar", "Inventory", "All items", "Single items");
         o(SWINGSP, "Swing speed", "Speed", "Custom FOV", "FOV");
         o(CSKY, "Custom Sky", "Clear Blue", "Fluffy Clouds", "Anime Sky", "Tropical", "Pink Clouds", "Cotton Candy", "Peach", "Rose", "Sunset", "Golden Hour", "Crimson", "Purple Dream", "Lavender", "Ice Mint", "Emerald", "Northern Lights", "Pink Aurora", "Galaxy", "Nebula", "Midnight");

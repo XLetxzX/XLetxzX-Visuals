@@ -301,20 +301,20 @@ public final class ModIcons {
     private static final net.minecraft.resources.Identifier TEX_OWNER =
         net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", "textures/font/modicon_owner.png");
 
-    private static void icon(Minecraft mc, GuiGraphics g, int x, int y, boolean owner) {
+    private static void icon(Minecraft mc, GuiGraphics g, int x, int y, String player) {
         boolean drawn = false;
         g.pose().pushMatrix();
         try {   // the icon picture itself (does not depend on fonts); the owner gets the purple head
             // icon (same 256x256 picture as the menu icon) drawn 8.5x8.5: it grows to the left and evenly up / down
             g.pose().translate(x - 0.5f, y - 0.25f);
             g.pose().scale(8.5f / 8f, 8.5f / 8f);
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ModLogo.small(), 0, 0, 0f, 0f, 8, 8, 256, 256, 256, 256);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ModLogo.small(player), 0, 0, 0f, 0f, 8, 8, 256, 256, 256, 256);
             drawn = true;
         } catch (Throwable ignored) {
         } finally {
             g.pose().popMatrix();
         }
-        if (!drawn) g.drawString(mc.font, OnlineCounter.icon(owner), x, y, 0xFFFFFFFF, false);
+        if (!drawn) g.drawString(mc.font, OnlineCounter.icon(player), x, y, 0xFFFFFFFF, false);
     }
 
     // ---------------------------------------------------------------- not through walls
@@ -388,7 +388,7 @@ public final class ModIcons {
                 if (Math.abs(ux * vy - uy * vx) < 0.02f) continue;     // too small / seen edge-on
                 g.pose().pushMatrix();
                 g.pose().mul(new org.joml.Matrix3x2f(ux, uy, vx, vy, (float) a[0], (float) a[1]));
-                icon(mc, g, 0, 0, OnlineCounter.isOwnerName(name));
+                icon(mc, g, 0, 0, name);
                 g.pose().popMatrix();
                 continue;
             }
@@ -403,7 +403,7 @@ public final class ModIcons {
             g.pose().pushMatrix();
             g.pose().translate((float) s0[0], (float) s0[1]);
             g.pose().scale(s, s);
-            icon(mc, g, ix, 0, OnlineCounter.isOwnerName(name));
+            icon(mc, g, ix, 0, name);
             g.pose().popMatrix();
         }
     }

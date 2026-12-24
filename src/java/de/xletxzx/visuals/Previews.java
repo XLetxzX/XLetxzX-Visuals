@@ -114,7 +114,7 @@ final class Previews {
             case ExtrasPanel.GAMES -> { m = Items.GOLD_INGOT; o = null; }
             default -> { return null; }
         }
-        return new ItemStack[]{new ItemStack(m), o == null ? ItemStack.EMPTY : new ItemStack(o)};
+        return new ItemStack[]{V.stack(m), o == null ? ItemStack.EMPTY : V.stack(o)};
     }
 
     /** Pages that get this picture (Fonts, Nick, Hit Color, Crosshair and Kill Animation have their own). */
@@ -194,7 +194,7 @@ final class Previews {
         Ui.g.pose().pushMatrix();
         Ui.g.pose().translate(cx, cy);
         Ui.g.pose().scale(scale, scale);
-        Ui.g.renderItem(new ItemStack(it), -8, -8);
+        Ui.g.renderItem(V.stack(it), -8, -8);
         Ui.g.pose().popMatrix();
     }
 
@@ -452,7 +452,7 @@ final class Previews {
                 Ui.g.pose().pushMatrix();
                 Ui.g.pose().translate(cx, g - 3 * size);
                 Ui.g.pose().scale(2f * size, 0.6f * size);
-                Ui.g.renderItem(new ItemStack(its[i]), -8, -8);
+                Ui.g.renderItem(V.stack(its[i]), -8, -8);
                 Ui.g.pose().popMatrix();
             } else item(its[i], cx, (float) (g - 20 * size + bob), 1.8f * size);   // floating and turning like vanilla
         }
@@ -516,7 +516,7 @@ final class Previews {
             double time = System.currentTimeMillis() / 1000.0, beat = h.pulse ? 0.65 + 0.35 * Math.sin(time * 4) : 1;
             int col = h.rainbow ? Ui.hsv((float) ((time * 0.25) % 1.0), 0.85f, 1f) : h.color;
             if (mk && h.look != 2) Ui.fill(px + 1, sy + 1, slot - 4, slot - 4, Ui.alpha(col, (int) (255 * h.opacity / 100f * beat)));
-            Ui.g.renderItem(new ItemStack(its[i]), px + 1, sy + 1);
+            Ui.g.renderItem(V.stack(its[i]), px + 1, sy + 1);
             if (mk && h.look != 1) {
                 int e = Ui.alpha(h.ownEdge ? h.edgeColor : col, (int) (255 * beat)), n = Math.max(1, Math.min(4, h.edge)), q = slot - 4;
                 Ui.fill(px + 1, sy + 1, q, n, e); Ui.fill(px + 1, sy + 1 + q - n, q, n, e);
@@ -672,7 +672,7 @@ final class Previews {
         for (int i = 0; i < 4; i++) {
             if (!a.show[i]) continue;
             int px = a.horizontal ? bx + i * 46 : bx, py = a.horizontal ? by + 10 : by + i * 19;
-            Ui.g.renderItem(new ItemStack(its[i]), px, py);
+            Ui.g.renderItem(V.stack(its[i]), px, py);
             int c = a.ownColor[i] ? a.color[i] : pct[i] <= a.warnAt ? 0xFFFF5C5C : pct[i] < 50 ? 0xFFFFC94A : 0xFF4ADE80;
             String v = a.dura == 0 ? String.valueOf(pct[i] * 4) : a.dura == 1 ? pct[i] + "%" : "";
             if (a.dura == 2) { Ui.fill(px + 18, py + 7, 22, 3, 0xFF22263A); Ui.fill(px + 18, py + 7, 22 * pct[i] / 100, 3, c); }
@@ -894,7 +894,7 @@ final class Previews {
         Ui.g.pose().translate(cx, cy + (up ? 0 : 12));
         Ui.g.pose().rotate((float) Math.toRadians(up ? 0 : 35));
         Ui.g.pose().scale(2.2f, 2.2f);
-        Ui.g.renderItem(new ItemStack(Items.SHIELD), -8, -8);
+        Ui.g.renderItem(V.stack(Items.SHIELD), -8, -8);
         Ui.g.pose().popMatrix();
     }
 

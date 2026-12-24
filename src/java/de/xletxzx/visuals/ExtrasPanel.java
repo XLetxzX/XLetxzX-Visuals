@@ -15,10 +15,10 @@ import java.util.Set;
 
 /** EXTRAS content of the XLetxzX menu (drawn inside the menu window). */
 final class ExtrasPanel {
-    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58, CSKY = 59, SWINGSP = 60, ISCALE = 61, LINK = 62;
-    /** The Extras: 12 cards, in each one 4 or 5 pages (user 2026-12-22). A new page goes into one of these groups. Performance and Link are cards that open their page at once (user 2026-12-24). */
-    static final String[] GROUP = {"Screen", "View", "PvP", "Hand", "Armor and shield", "Items", "World", "Light and colours", "Motion", "Player", "Names", "Chat and server", "Performance", "Link"};
-    private static final String[] GROUP_GLYPH = {"monitor", "eye", "swords", "hand", "shield", "box", "globe", "bulb", "wind", "cape", "tag", "chat", "rocket", "discord"};
+    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58, CSKY = 59, SWINGSP = 60, ISCALE = 61, LINK = 62, CCODE = 63;
+    /** The Extras: 12 cards, in each one 4 or 5 pages (user 2026-12-22). A new page goes into one of these groups. Performance, Link and Creator Code are cards that open their page at once (user 2026-12-24). */
+    static final String[] GROUP = {"Screen", "View", "PvP", "Hand", "Armor and shield", "Items", "World", "Light and colours", "Motion", "Player", "Names", "Chat and server", "Performance", "Link", "Creator Code"};
+    private static final String[] GROUP_GLYPH = {"monitor", "eye", "swords", "hand", "shield", "box", "globe", "bulb", "wind", "cape", "tag", "chat", "rocket", "discord", "key"};
     private static int[][] GROUP_TABS = groups();
     private static int[][] groups() { return new int[][]{
         visibleTabs(new int[]{HUD, SCORE, SPOTIFY, CLEANF3}),
@@ -33,27 +33,18 @@ final class ExtrasPanel {
         visibleTabs(new int[]{COS, WAVY, AURA, EMOTES}),
         visibleTabs(new int[]{NICK, NAMES, FONTS, ICONT, ANAMES}),
         visibleTabs(new int[]{CHATK, CHATH, SCHAT, GAMES, DISC}),
-        {PERF}, {LINK}}; }
+        {PERF}, {LINK}, {CCODE}}; }
     /** All pages in the order of the cards. */
     static int[] SIDE_TABS = side();
     private static int[] side() { return java.util.Arrays.stream(GROUP_TABS).flatMapToInt(java.util.Arrays::stream).toArray(); }
-    private static boolean namesShown = NameAnim.pageOpen();
 
-    /** Linked or not linked any more: Animated Names comes to the cards or goes away. Only called before the cards are laid out. */
-    private static void refreshTabs() {
-        if (namesShown == NameAnim.pageOpen()) return;
-        namesShown = !namesShown;
-        GROUP_TABS = groups();
-        SIDE_TABS = side();
-    }
-
-    /** Animated Names: the owner (everything) and players with the role "Linked" (only the Member gradient). */
+    /** Pages that do not work in this Minecraft version are left out. (Animated Names is there for everybody, locked until you are linked.) */
     private static int[] visibleTabs(int[] all) {
-        return java.util.Arrays.stream(all).filter(t -> (t != ANAMES || NameAnim.pageOpen()) && (t != CSKY || CustomSky.available())).toArray();
+        return java.util.Arrays.stream(all).filter(t -> t != CSKY || CustomSky.available()).toArray();
     }
-    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed", "Item Scale", "Link"};
-    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket","#box","#discord"};
-    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3, 0xFF7DA8FF, 0xFFD94BFF, 0xFF3DDC84, 0xFF5865F2};
+    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed", "Item Scale", "Link", "Creator Code"};
+    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket","#box","#discord","#key"};
+    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3, 0xFF7DA8FF, 0xFFD94BFF, 0xFF3DDC84, 0xFF5865F2, 0xFFFFC83D};
     private static final String[] MODES = {"Text", "Border", "Background"};
 
     static int tab = HUD;
@@ -122,7 +113,7 @@ final class ExtrasPanel {
             // "how it looks" picture at the top of the page (HUD Modules has the HUD Editor instead)
             int py = cy - scroll;
             // the settings of this page as a code (pasted again on the Presets page)
-            boolean plain = tab == CSKY || tab == LINK || tab == GAMES;   // only the switch and the skies on this page; Link has nothing to share
+            boolean plain = tab == CSKY || tab == LINK || tab == CCODE || tab == GAMES || tab == ANAMES && !NameAnim.canUse();   // only the switch and the skies on this page; Link has nothing to share
             if (!plain) copyCode(cx + cw - 96, py, 96);
             int egoW = Ego.can(tab) ? egoRow(cx, py) + 10 : 0;
             if (!plain && cw - 96 - Ui.w("Share this page:") - 6 > egoW) Ui.text("Share this page:", cx + cw - 96 - Ui.w("Share this page:") - 6, py + 4, Ui.muted());
@@ -151,7 +142,7 @@ final class ExtrasPanel {
                 case HIT: end = hit(cx, py, cw); break;
                 case NICK: end = nick(cx, py, cw); break;
                 case NAMES: end = namesTab(cx, py, cw); break;
-                case ANAMES: end = animNamesTab(cx, py, cw); break; case FREELOOK: end = freelookTab(cx, py, cw); break; case WAVY: end = wavyTab(cx, py, cw); break; case EMOTES: end = emotesTab(cx, py, cw); break; case CSKY: end = customSkyTab(cx, py, cw); break; case SWINGSP: end = swingTab(cx, py, cw); break; case ISCALE: end = itemScaleTab(cx, py, cw); break; case LINK: end = linkTab(cx, py, cw); break;
+                case ANAMES: end = animNamesTab(cx, py, cw); break; case FREELOOK: end = freelookTab(cx, py, cw); break; case WAVY: end = wavyTab(cx, py, cw); break; case EMOTES: end = emotesTab(cx, py, cw); break; case CSKY: end = customSkyTab(cx, py, cw); break; case SWINGSP: end = swingTab(cx, py, cw); break; case ISCALE: end = itemScaleTab(cx, py, cw); break; case LINK: end = linkTab(cx, py, cw); break; case CCODE: end = creatorTab(cx, py, cw); break;
                 case SCORE: end = scoreTab(cx, py, cw); break;
                 case DURA: end = duraTab(cx, py, cw); break;
                 case PARTS: end = partsTab(cx, py, cw); break;
@@ -235,7 +226,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        COS, "art1", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        COS, "art1", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", CCODE, "new1", ANAMES, "new1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -285,7 +276,7 @@ final class ExtrasPanel {
         return ctxText0();
     }
 
-    private static String ctxText0() { return "dclink".equals(ctxId) ? DcLink.typed : "nick".equals(ctxId) ? Config.get().nick.name : "sbtitle".equals(ctxId) ? Config.get().sb.sbTitle : "ttitle".equals(ctxId) ? XTitleScreen.cfg().text : "sbip".equals(ctxId) ? Config.get().sb.sbIp :"preset".equals(ctxId) ? PresetsPanel.name : "pcode".equals(ctxId) ? PresetsPanel.code : itemQ; }
+    private static String ctxText0() { return "dclink".equals(ctxId) ? DcLink.typed : "ccode".equals(ctxId) ? CreatorCodes.typed : "ccown".equals(ctxId) ? CreatorCodes.wanted : "nick".equals(ctxId) ? Config.get().nick.name : "sbtitle".equals(ctxId) ? Config.get().sb.sbTitle : "ttitle".equals(ctxId) ? XTitleScreen.cfg().text : "sbip".equals(ctxId) ? Config.get().sb.sbIp :"preset".equals(ctxId) ? PresetsPanel.name : "pcode".equals(ctxId) ? PresetsPanel.code : itemQ; }
 
     static void setCtx(String t) {
         if (ctxId.startsWith("chk")) {
@@ -304,6 +295,8 @@ final class ExtrasPanel {
             try { Waypoints.cfg().list.get(Integer.parseInt(ctxId.substring(3))).name = t == null ? "" : (t.length() > 40 ? t.substring(0, 40) : t); } catch (Exception ignored) {}
         }
         else if ("dclink".equals(ctxId)) DcLink.typed = t == null ? "" : t;
+        else if ("ccode".equals(ctxId)) CreatorCodes.typed = t == null ? "" : t;
+        else if ("ccown".equals(ctxId)) CreatorCodes.wanted = t == null ? "" : t;
         else if ("nick".equals(ctxId)) Config.get().nick.name = t == null ? "" : t;
         else if ("sbtitle".equals(ctxId)) Config.get().sb.sbTitle = t == null ? "" : t;
         else if ("ttitle".equals(ctxId)) XTitleScreen.cfg().text = t == null ? "" : t;
@@ -339,14 +332,13 @@ final class ExtrasPanel {
     /** Back from a page to the extras next to it, with this page in the middle. */
     void goHome() {
         home = true; rebinding = 0;
-        refreshTabs();
         int g = groupOf(tab), at = 0;
         if (g >= 0) for (int k = 0; k < GROUP_TABS[g].length; k++) if (GROUP_TABS[g][k] == tab) at = k;
         if (g >= 0 && GROUP_TABS[g].length == 1) showRow(-1, g); else showRow(g, at);   // a card with one page has no row
     }
 
     /** Extras opened from the menu: the 12 cards. */
-    void startHome() { home = true; rebinding = 0; refreshTabs(); showRow(-1, Math.max(0, groupOf(tab))); }
+    void startHome() { home = true; rebinding = 0; showRow(-1, Math.max(0, groupOf(tab))); }
 
     /** g = -1: the 12 cards, else the extras of this card. at = the one in the middle. */
     private void showRow(int g, int at) { openGroup = g; target = at; pos = at; hold = false; wheel = 0; homeAt = 0; waitUp = true; }
@@ -532,7 +524,7 @@ final class ExtrasPanel {
     /** Text on the right of a page in the list: on / off or how many are on. */
     private String count(int i, int hudOn) {
         return i == ISCALE ? (Config.get().iscale.on ? "on" : "off") : i == SWINGSP ? (Config.get().swing.on || Config.get().swing.fovOn ? "on" : "off") : i == CSKY ? (Config.get().csky.on ? "on" : "off") : i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
-                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (Config.get().names.anim ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == ICONT ? (Config.get().icon == 1 ? "hat" : "star") : i == GAMES ? (GameView.runs(false) || GameView.runs(true) ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on || Config.get().chit.bedrock ? "on" : "off") : "";
+                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (!NameAnim.unlocked() ? "locked" : NameAnim.selfOn() ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == CCODE ? (CreatorCodes.active() == null ? "" : CreatorCodes.active().name()) : i == ICONT ? new String[]{"star", "hat", "Kai", "DX", "XLetxzX"}[ModLogo.now()] : i == GAMES ? (GameView.runs(false) || GameView.runs(true) ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on || Config.get().chit.bedrock ? "on" : "off") : "";
     }
 
 /** Everything that is switched on right now: "name TAB page TAB HUD key" (for the modules list in the menu). */
@@ -548,7 +540,7 @@ String[] active() {
     for (int i : SIDE_TABS) {
         boolean on;
         switch (i) {
-            case HUD: case ARMORT: case SPOTIFY: case SKY: case PARTS: case FONTS: case PERF: case LINK: case TITLE: on = false; break;   // shown above or not a module
+            case HUD: case ARMORT: case SPOTIFY: case SKY: case PARTS: case FONTS: case PERF: case LINK: case CCODE: case TITLE: on = false; break;   // shown above or not a module
             case BLOCK: on = c.hl.renderOn && blockOn() > 0; break;
             case WAYPOINTS: on = Waypoints.cfg().on; break;
             case SCHAT: on = c.schat.on; break;
@@ -616,10 +608,12 @@ private int featuresOn() {
     private static final java.util.Map<String, net.minecraft.world.item.ItemStack> ICON = new java.util.HashMap<>();
 
     static net.minecraft.world.item.ItemStack iconStack(String id) {
-        return ICON.computeIfAbsent(id, k -> {
+        net.minecraft.world.item.ItemStack st = ICON.computeIfAbsent(id, k -> {
             net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(k));
-            return it == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(it);
+            net.minecraft.world.item.ItemStack s = V.stack(it);
+            return s.isEmpty() ? null : s;   // not there yet (26.x without a world): asked again later
         });
+        return st == null ? net.minecraft.world.item.ItemStack.EMPTY : st;
     }
 
     /** A picture, size points wide: own emoji ("#name") or Minecraft item. */
@@ -1182,7 +1176,7 @@ private int featuresOn() {
         int cx = x + w / 2, pops = 1 + (int) ((System.currentTimeMillis() / 700) % 14);
         int top = y + 40, bottom = y + ph - 4;
         if (!Previews.skin(cx - 60, top - 8, cx + 60, bottom, (bottom - top) / 2,
-                new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING), new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING), false))
+                V.stack(Items.TOTEM_OF_UNDYING), V.stack(Items.TOTEM_OF_UNDYING), false))
             Previews.figure(cx, top, bottom - top);
         String me = minecraft.player != null ? minecraft.player.getGameProfile().name() : "Player";
         Ui.rrect(cx - font.width(me) / 2 - 3, top - 16, font.width(me) + 6, 11, 2, 0x55000000);   // name tag
@@ -1264,7 +1258,7 @@ private int featuresOn() {
         boolean open = id.equals(sndPick);
         try {
             net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(item));
-            Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), x, y + 1);
+            Ui.g.renderItem(V.stack(it), x, y + 1);
         } catch (Throwable ignored) {}
         Ui.text(Ui.fit(label, w / 2 - 24), x + 22, y + 6, Ui.text());
         int bx = x + w / 2, bw = w - w / 2 - 24;
@@ -1487,7 +1481,7 @@ private int featuresOn() {
         int top = y + 14, bottom = y + ph - 16, fh = bottom - top;
         int skinX = x + w / 2 - fh / 2, ghostX = x + w / 2 + fh / 2;
         if (!Previews.skin(skinX - 55, top - 6, skinX + 55, bottom, fh / 2,
-                new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING), new net.minecraft.world.item.ItemStack(Items.TOTEM_OF_UNDYING), false))
+                V.stack(Items.TOTEM_OF_UNDYING), V.stack(Items.TOTEM_OF_UNDYING), false))
             Previews.figure(skinX, top, fh);
         if (p.popChams) {
             long dur = Math.max(500, p.popTime * 100L), cycle = dur + 600;
@@ -1602,7 +1596,7 @@ private int featuresOn() {
             Icons.draw(Ui.g, "check", mid - 5, ty + 14, 0xFF10141C);
         }
         Ui.textC(ok ? "You are linked" : wait ? "Waiting for the bot ..." : "Not linked yet", mid, y + 57, ok || wait ? col : 0xFFFFFFFF);
-        Ui.textC(Ui.fit(Tr.t(ok ? "You have the role \"Linked\" and the Member name." : "Three small steps and you get the role \"Linked\"."), w - 12), mid, y + 70, Ui.muted());
+        Ui.textC(Ui.fit(Tr.t(ok ? "Member name and 5 Linked colours for crystals and more in TXT." : "Three steps: role \"Linked\", Member name, 5 extra colours in TXT."), w - 12), mid, y + 70, Ui.muted());
         y += h + 10;
 
         if (ok) {
@@ -1654,6 +1648,101 @@ private int featuresOn() {
     private static int para(String s, int x, int y, int w, int col) {
         for (String l : ExtrasInfo.wrap(s, w)) { Ui.text(l, x, y, col); y += 10; }
         return y;
+    }
+
+    // ================================================================ CREATOR CODE: a code gives the icon of the creator (user 2026-12-24)
+    private static int ccPage;
+    private static String ccSay = "";
+    private static final String ICON_ALL = "Everybody with the mod sees your icon next to your name, after a few minutes. For that the online counter must be on (Settings > Protection).";
+    private static boolean ccGood;
+
+    private int creatorTab(int x, int y, int w) {
+        CreatorCodes.Code c = CreatorCodes.active();
+        int col = c != null ? 0xFFFFC83D : 0xFF8F91A8;
+        // ---------------- picture: the icon you have right now
+        int h = 88;
+        Ui.rrect(x, y, w, h, 8, Ui.alpha(Ui.mix(0xFF2A2E44, col, 0.4f), 170));
+        Ui.rrect(x + 1, y + 1, w - 2, h - 2, 7, 0xFF10121C);
+        Ui.grad(x + 4, y + 2, w - 8, 40, Ui.alpha(col, 38), 0x00000000);
+        Ui.rrect(x + 12, y + 10, 68, 68, 8, Ui.alpha(col, 50));
+        modIcon(ModLogo.icon(), x + 14, y + 12, 64);
+        int tx = x + 92, tw = w - 100;
+        if (c != null) Ui.text(Ui.fit(Tr.t("Your code:") + " " + c.name(), tw), tx, y + 18, col);
+        else Ui.text(Ui.fit(Tr.t("No code yet"), tw), tx, y + 18, Ui.text());
+        int ty = y + 34;
+        if (c != null) {   // two weeks, the code of the owner for ever (user 2026-12-24)
+            long left = CreatorCodes.left(c), days = (left + 86_399_999L) / 86_400_000L;
+            Ui.text(Ui.fit(c.forever() ? Tr.t("Stays for ever") : days > 1 ? Tr.t("Days left:") + " " + days : Tr.t("Last day"), tw), tx, y + 30, 0xFF3DDC84);
+            ty += 9;
+        }
+        for (String l : ExtrasInfo.wrap(c != null ? "You have the icon of this creator. You can change it on the page Icon." : "Type in the code of a creator and you get their icon.", tw)) {
+            if (ty > y + h - 12) break;
+            Ui.text(l, tx, ty, Ui.muted()); ty += 11;
+        }
+        y += h + 10;
+        ccPage = modes(new String[]{"Enter a code", "Your own code"}, ccPage, x, y, w); y += 28;
+        int bw = Math.min(100, w / 3);
+
+        if (ccPage == 0) {
+            Ui.card(x, y, w, 40, false, false);
+            Ui.text(Ui.fit(Tr.t("Code of a creator"), w - 16), x + 8, y + 6, Ui.text());
+            ctx("ccode", "e.g. XLetxzX", x + 8, y + 18, w - 24 - bw);
+            if (Ui.button("Use code", x + w - bw - 8, y + 18, bw, 16, true)) {
+                ccGood = CreatorCodes.use(CreatorCodes.typed);
+                ccSay = ccGood ? "Done! You have the new icon now." : CreatorCodes.typed.isBlank() ? "Type in a code first." : "This code does not exist. Check how it is written.";
+                if (ccGood) CreatorCodes.typed = "";
+            }
+            y += 46;
+            if (ccSay.isEmpty() && !CreatorCodes.over.isEmpty()) y = para(Tr.t("The two weeks of this code are over:") + " " + CreatorCodes.over, x, y, w, 0xFFFFC857) + 6;
+            if (!ccSay.isEmpty()) y = para(ccSay, x, y, w, ccGood ? 0xFF3DDC84 : 0xFFFF6B6B) + 6;
+            if (c != null) {
+                int hw = (w - 6) / 2;
+                if (Ui.button("Change the icon", x, y, hw, 18, false)) after = () -> setTab(ICONT);
+                if (Ui.button("Remove the code", x + hw + 6, y, w - hw - 6, 18, false)) { CreatorCodes.remove(); ccSay = ""; }
+                y += 26;
+            }
+            y = para("A code works for two weeks. Then the icon goes away and you can type the code in again. The code XLetxzX stays for ever.", x, y, w, Ui.muted()) + 6;
+            return para(ICON_ALL, x, y, w, Config.get().privacy.online ? Ui.muted() : 0xFFFFC857) + 12;
+        }
+
+        if (!NameAnim.unlocked()) {   // applying is only for linked players
+            Ui.card(x, y, w, 40, false, false);
+            pic("#lock", x + 8, y + 8, 24);
+            Ui.text(Ui.fit(Tr.t("Locked"), w - 50), x + 40, y + 9, Ui.text());
+            Ui.text(Ui.fit(Tr.t("Link your account first, then you can get your own code."), w - 50), x + 40, y + 21, Ui.muted());
+            y += 48;
+            if (Ui.button("Link to unlock", x, y, w, 20, true)) after = () -> setTab(LINK);
+            return y + 32;
+        }
+        // 1
+        linkStep(1, "Pick your code", "2 to 16 letters or numbers, without spaces.", x, y, w, 54, 0);
+        ctx("ccown", "Your code", x + 34, y + 30, w - 42);
+        y += 60;
+        // 2
+        boolean ok = CreatorCodes.valid(CreatorCodes.wanted), taken = CreatorCodes.find(CreatorCodes.wanted) != null;
+        // right into the ticket channel (user 2026-12-24): works for everybody here, linked players are on the server
+        linkStep(2, "Open the ticket channel", "Pick \"Creator Application\" in the menu there.", x, y, w, 34, bw);
+        if (Ui.button("Open Discord", x + w - bw - 8, y + 9, bw, 16, true)) after = () -> V.confirmLink(V.screen(minecraft), CreatorCodes.TICKETS);
+        y += 40;
+        // 3
+        linkStep(3, "Write in your ticket", "Send your code and your icon there.", x, y, w, 34, bw);
+        if (Ui.button("Copy code", x + w - bw - 8, y + 9, bw, 16, false)) {
+            if (taken) toast(Tr.t("This code is taken. Pick another one."));
+            else if (!ok) toast(Tr.t("Type in your code first (step 1)."));
+            else { String s = CreatorCodes.wanted.trim(); minecraft.keyboardHandler.setClipboard(s); toast(Tr.t("Copied:") + " " + s); }
+        }
+        y += 42;
+        if (taken) y = para("This code is taken. Pick another one.", x, y, w, 0xFFFF6B6B) + 4;
+        return para("The team looks at your ticket. If they say yes, your code and your icon come with one of the next updates.", x, y, w, Ui.muted()) + 12;
+    }
+
+    /** One of the mod icons (256 x 256), size points wide. */
+    private static void modIcon(net.minecraft.resources.Identifier id, int x, int y, int size) {
+        Ui.g.pose().pushMatrix();
+        Ui.g.pose().translate(x, y);
+        Ui.g.pose().scale(size / 256f, size / 256f);
+        Ui.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, id, 0, 0, 0f, 0f, 256, 256, 256, 256);
+        Ui.g.pose().popMatrix();
     }
 
     // ================================================================ ITEM SCALE (user 2026-12-24)
@@ -2286,8 +2375,17 @@ private int featuresOn() {
     /** Players with the role "Linked" (user 2026-12-24): only this one gradient, on or off, nothing else to set. */
     private int memberTab(int x, int y, int w, Config.Names n) {
         y = header(GLYPH[ANAMES], "Animated Names", "For everybody with the role \"Linked\" on our Discord", x, y, w);
-        if (!NameAnim.linked()) return para("Link your Minecraft account first: Extras > Link.", x, y, w, Ui.text()) + 12;
-        n.member = togD("Member", "Your name in a clean gradient from grey to black: above your head (F5), in the tab list and in the chat.", x, y, w, n.member); y += 32;
+        if (!NameAnim.linked()) {   // everybody sees it moving, but dark and locked (user 2026-12-24)
+            int top = y;
+            y = namePreview(NameAnim.memberLook(), x, y, w);
+            Ui.fill(x, top, w, 40, 0x80080910);
+            Emoji.draw(Ui.g, "lock", x + 10, top + 12, 16);
+            Ui.textR("Locked", x + w - 10, top + 16, 0xFFFFFFFF);
+            y = para("This is the Member name. You can use it as soon as your Minecraft account is linked with our Discord.", x, y, w, Ui.text()) + 6;
+            if (Ui.button("Link to unlock", x, y, w, 20, true)) after = () -> setTab(LINK);
+            return y + 32;
+        }
+        n.member = togD("Member", "Your name in a clean gradient from grey to black that moves a little: above your head (F5), in the tab list and in the chat.", x, y, w, n.member); y += 32;
         y = namePreview(NameAnim.memberLook(), x, y, w);
         y = para("Others with the mod see it too, after a few minutes. For that the online counter must be on (Settings > Protection).", x, y, w, Config.get().privacy.online ? Ui.muted() : 0xFFFFC857);
         return y + 12;
@@ -2478,7 +2576,7 @@ private int featuresOn() {
         y = section("Pieces", x, y, w);
         for (int i = 0; i < 4; i++) {
             net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(PIECE_ITEM[i]));
-            if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), x + 2, y + 1);
+            if (it != null) Ui.g.renderItem(V.stack(it), x + 2, y + 1);
             Ui.text(PIECES[i], x + 24, y + 5, Ui.text());
             if (Ui.button(a.show[i] ? "Shown" : "Hidden", x + w - 138, y + 1, 62, 16, a.show[i])) a.show[i] = !a.show[i];
             if (Ui.button(a.ownColor[i] ? "Own colour" : "Auto colour", x + w - 72, y + 1, 72, 16, a.ownColor[i])) a.ownColor[i] = !a.ownColor[i];
@@ -3471,20 +3569,25 @@ private int featuresOn() {
     /** Extras > Icon: pick the mod icon - it is used everywhere in your game (menu, title screen, window, next to names). */
     private int iconTab(int x, int y, int w) {
         y = header("#star", "Icon", "Pick your mod icon - it is used everywhere in your game", x, y, w);
-        int old = Config.get().icon;
-        int now = modes(new String[]{"Star", "Star with hat"}, old == 1 ? 1 : 0, x, y, w); y += 24;
-        if (now != old) Config.get().icon = now;
-        int sz = Math.min(64, (w - 12) / 2), gap = (w - 2 * sz) / 3;
-        for (int i = 0; i < 2; i++) {
-            int ix = x + gap + i * (sz + gap);
-            boolean sel = Config.get().icon == i;
-            Ui.g.fill(ix - 3, y - 3, ix + sz + 3, y + sz + 3, sel ? 0x55FFC83D : 0x22FFFFFF);
-            Ui.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", i == 1 ? "icon_hat.png" : "icon.png"),
-                ix, y, 0f, 0f, sz, sz, 256, 256, 256, 256);
+        java.util.List<Integer> ids = CreatorCodes.icons();   // star, star with hat and the icons of the codes you typed in
+        String[] names = new String[ids.size()];
+        for (int i = 0; i < names.length; i++) names[i] = ModLogo.TITLES[ids.get(i)];
+        int old = ModLogo.now(), at = Math.max(0, ids.indexOf(old));
+        int now = ids.get(modes(names, at, x, y, w)); y += 24;
+        int n = ids.size(), sz = Math.min(64, (w - 10 * (n + 1)) / n), gap = (w - n * sz) / (n + 1);
+        for (int i = 0; i < n; i++) {
+            int ix = x + gap + i * (sz + gap), id = ids.get(i);
+            boolean hv = Ui.hover(ix - 3, y - 3, sz + 6, sz + 6);
+            Ui.g.fill(ix - 3, y - 3, ix + sz + 3, y + sz + 3, old == id ? 0x55FFC83D : hv ? 0x44FFFFFF : 0x22FFFFFF);
+            modIcon(ModLogo.icon(id), ix, y, sz);
+            if (hv && Ui.pressed) { Ui.pressed = false; now = id; }
         }
+        if (now != old) { Config.get().icon = now; Config.save(); }
         y += sz + 10;
+        if (Ui.button("More icons: Creator Code", x, y, w, 18, false)) after = () -> setTab(CCODE);
+        y += 26;
         Ui.text(Ui.fit("Shown in the menu, on the title screen, in the window and next to your name. The window icon changes after a restart.", w), x, y, Ui.muted());
-        return y + 20;
+        return para(ICON_ALL, x, y + 14, w, Config.get().privacy.online ? Ui.muted() : 0xFFFFC857) + 8;
     }
 
     private int glowHandsTab(int x, int y, int w) {
@@ -3931,7 +4034,7 @@ private int featuresOn() {
             boolean has = d.items.containsKey(id), hv = Ui.hover(cx, cy, 20, 20);
             Ui.card(cx, cy, 20, 20, hv, has);
             if (has) Ui.border(cx, cy, 20, 20, Ui.accent());
-            Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), cx + 2, cy + 2);
+            Ui.g.renderItem(V.stack(it), cx + 2, cy + 2);
             if (hv && Ui.pressed) { Ui.pressed = false; if (has) d.items.remove(id); else d.items.put(id, d.start); }
             i++;
         }
@@ -3980,7 +4083,7 @@ private int featuresOn() {
                 String label = bar < 0 ? id.replace('_', ' ') : key.substring(bar + 1);
                 try {
                     net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id));
-                    if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), x + 2, y + 2);
+                    if (it != null) Ui.g.renderItem(V.stack(it), x + 2, y + 2);
                 } catch (Throwable ignored) {}
                 int v = e.getValue() == null ? 10 : e.getValue();
                 int nv = Ui.slider("dur_" + key, Ui.fit(label, w - 150) + ": stop at " + v + " %", "", x + 24, y, w - 24 - 40, v, 1, 50);
@@ -4022,7 +4125,7 @@ private int featuresOn() {
             Ui.card(cx, cy, cw, 22, hv, off);
             if (off) Ui.border(cx, cy, cw, 22, 0xFFFF5C5C);
             net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(g[1]));
-            if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), cx + 3, cy + 3);
+            if (it != null) Ui.g.renderItem(V.stack(it), cx + 3, cy + 3);
             Ui.text(Ui.fit(g[0], cw - 58), cx + 23, cy + 7, Ui.text());
             Ui.textR(off ? "HIDDEN" : "shown", cx + cw - 5, cy + 7, off ? 0xFFFF5C5C : Ui.muted());
             if (hv && Ui.pressed) { Ui.pressed = false; Particles.setGroup(g, !off); }
@@ -4247,7 +4350,7 @@ private int featuresOn() {
             boolean hv = Ui.hover(cx, cy, 20, 20), set = n.poses.containsKey(p);
             Ui.card(cx, cy, 20, 20, hv, p.equals(neaSel));
             net.minecraft.world.item.Item it = itemOf(p);
-            if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), cx + 2, cy + 2);
+            if (it != null) Ui.g.renderItem(V.stack(it), cx + 2, cy + 2);
             if (set) Ui.rrect(cx + 14, cy + 1, 5, 5, 2, Ui.accent());   // dot = this item has a pose
             if (hv) { hovered = p; if (Ui.pressed) { Ui.pressed = false; neaSel = p; } }
         }
@@ -4265,7 +4368,7 @@ private int featuresOn() {
         if ("*".equals(neaSel)) {   // the "All items" pose
             Ui.card(x, y, w, 62, false, false);
             Ui.rrect(x + 6, y + 6, 24, 24, 4, Ui.alpha(0xFF000000, 90));
-            Ui.g.renderItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST), x + 10, y + 10);
+            Ui.g.renderItem(V.stack(net.minecraft.world.item.Items.CHEST), x + 10, y + 10);
             Ui.text("All items", x + 38, y + 8, Ui.text());
             Ui.text(Ui.fit("Every item without its own pose is held like this.", w - 44), x + 38, y + 19, Ui.muted());
             int bw = (w - 12 - 16) / 5;
@@ -4276,7 +4379,7 @@ private int featuresOn() {
             Ui.card(x, y, w, 62, false, false);
             Ui.rrect(x + 6, y + 6, 24, 24, 4, Ui.alpha(0xFF000000, 90));
             net.minecraft.world.item.Item it = itemOf(neaSel);
-            if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), x + 10, y + 10);
+            if (it != null) Ui.g.renderItem(V.stack(it), x + 10, y + 10);
             Ui.text(pretty(neaSel), x + 38, y + 8, Ui.text());
             Ui.text("How do players hold it?", x + 38, y + 19, Ui.muted());
             int cur = n.poses.getOrDefault(neaSel, n.allPose);
@@ -4490,7 +4593,7 @@ private int featuresOn() {
         Ui.rrect(x, y, w, 34, Config.get().radius, Ui.panel());
         Ui.rrect(x + 5, y + 5, 24, 24, 4, Ui.alpha(0xFF000000, 90));
         net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(itemId));
-        if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), x + 9, y + 9);
+        if (it != null) Ui.g.renderItem(V.stack(it), x + 9, y + 9);
         if (v < 100) Ui.rrect(x + 5, y + 5, 24, 24, 4, Ui.alpha(0xFF101018, (100 - v) * 235 / 100));
         int rw = removable ? 34 : 0;
         int nv = Ui.slider(id, name, v + " %", x + 38, y + 6, w - 38 - 8 - rw, v, 0, 100);
@@ -4722,7 +4825,7 @@ private int featuresOn() {
             boolean has = sizes.containsKey(id), hv = Ui.hover(cx, cy, 20, 20);
             Ui.card(cx, cy, 20, 20, hv, has);
             if (has) Ui.border(cx, cy, 20, 20, Ui.accent());
-            Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), cx + 2, cy + 2);
+            Ui.g.renderItem(V.stack(it), cx + 2, cy + 2);
             if (hv && Ui.pressed) {
                 Ui.pressed = false;
                 if (has) sizes.remove(id); else sizes.put(id, 150);
@@ -4761,7 +4864,7 @@ private int featuresOn() {
             for (java.util.Map.Entry<String, Integer> e : sizes.entrySet()) {
                 String key = e.getKey();
                 net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(key));
-                if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), x + 2, y + 2);
+                if (it != null) Ui.g.renderItem(V.stack(it), x + 2, y + 2);
                 int v = e.getValue() == null ? 100 : e.getValue();
                 String nm = key.replace('_', ' ');
                 int nv = Ui.slider("isz_" + vk + "_" + key, nm + ": " + v + " %", "", x + 24, y, w - 24 - 40, v, 10, max);
@@ -4904,7 +5007,7 @@ private int featuresOn() {
 
     private void itemRow(String path, int x, int y) {
         net.minecraft.world.item.Item it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(path));
-        if (it != null) Ui.g.renderItem(new net.minecraft.world.item.ItemStack(it), x + 2, y + 2);
+        if (it != null) Ui.g.renderItem(V.stack(it), x + 2, y + 2);
         Ui.text(path.toUpperCase(), x + 24, y + 6, Ui.text());
     }
 
@@ -4926,7 +5029,7 @@ private int featuresOn() {
             Ui.border(x, y, w, ph, 0x33FFFFFF);
             boolean hitNow = (System.currentTimeMillis() % 1000) < 350;
             if (!Previews.skin(cx - 55, top, cx + 55, bottom, (bottom - top) / 2,
-                    new net.minecraft.world.item.ItemStack(Items.NETHERITE_SWORD), null, hitNow)) {
+                    V.stack(Items.NETHERITE_SWORD), null, hitNow)) {
                 Previews.figure(cx, top, bottom - top);
                 if (hitNow) Ui.fill(cx - 10, top, 20, bottom - top, Ui.alpha(h.color, h.opacity * 255 / 100));
             }

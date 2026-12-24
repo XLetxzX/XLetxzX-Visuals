@@ -29,12 +29,13 @@ public final class DropTweaks {
             List<Entry> l = new ArrayList<>();
             for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
                 try {
-                    ItemStack s = new ItemStack(BuiltInRegistries.ITEM.getValue(id));
+                    ItemStack s = V.stack(BuiltInRegistries.ITEM.getValue(id));
                     if (s.isEmpty()) continue;
                     String name = s.getHoverName().getString();
                     l.add(new Entry(key(id), name, (name + " " + id.getPath().replace('_', ' ')).toLowerCase(java.util.Locale.ROOT), s));
                 } catch (Throwable ignored) {}
             }
+            if (l.isEmpty()) return l;   // 26.x without a world: no items yet, asked again later
             all = l;
             allLang = lang;
         }

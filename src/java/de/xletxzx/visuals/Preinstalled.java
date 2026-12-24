@@ -28,6 +28,12 @@ final class Preinstalled {
 
     static boolean is(String file) { return file != null && file.startsWith(PREFIX); }
 
+    /** Sets called "Linked ..." (tools/LinkedPack.java): only for players with the role "Linked" (user 2026-12-24). */
+    static boolean linkedOnly(String file) { return is(file) && file.contains("/Linked "); }
+
+    /** This set may be shown and used right now. */
+    static boolean allowed(String file) { return !linkedOnly(file) || NameAnim.unlocked(); }
+
     private static Path root() { return FabricLoader.getInstance().getGameDir().resolve("xletxzx_cache").resolve("preinstalled"); }
 
     /** German words in the set names -> English (used when the game / mod language is not German). */

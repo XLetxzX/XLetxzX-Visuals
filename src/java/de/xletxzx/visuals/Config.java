@@ -268,8 +268,13 @@ public class Config {
         public int color = 0xFFFF2BD6, speed = 60, width = 3, glow = 9;
     }
     public GlowH glowH = new GlowH();
-    /** Extras > Icon: 0 = star, 1 = star with Christmas hat (used everywhere in this player's game). */
+    /** Extras > Icon: 0 = star, 1 = star with Christmas hat, 2 and more = icon of a creator code (used everywhere in this player's game). */
     public int icon = 1;
+    /** Extras > Creator Code: the code in use, and all codes that were typed in (their icons can be picked). */
+    public String creatorCode = "";
+    public List<String> creatorCodes = new ArrayList<>();
+    /** When each code was typed in: it works for two weeks (CreatorCodes.TIME). */
+    public java.util.Map<String, Long> creatorAt = new java.util.HashMap<>();
     /** 1 = this player got the star with the hat (user 2026-12-23: everybody has it; can be changed back on the page). */
     public int iconVer = 0;
     /** Extras > Games > Auction */
@@ -1083,7 +1088,7 @@ public class Config {
         n.privacy = o.privacy;
         n.fx.discord = o.fx.discord; n.fx.forceEnglish = o.fx.forceEnglish; n.fx.englishSet = o.fx.englishSet;
         n.packMerged = o.packMerged;
-        n.icon = 1; n.iconVer = 1;
+        n.icon = 1; n.iconVer = 1; n.creatorCodes = o.creatorCodes; n.creatorAt = o.creatorAt;   // codes stay unlocked
         n.defVer = OwnerDefaults.DEF_VER;
         n.fix();
         n.nea.on = false;

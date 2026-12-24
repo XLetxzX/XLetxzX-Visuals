@@ -44,6 +44,7 @@ public final class OnlineCounter {
     private static volatile List<String> names = new ArrayList<>();
 
     static void tick(Minecraft mc) {
+        try { CreatorCodes.tick(); } catch (Throwable ignored) {}
         Config.Privacy p = Config.get().privacy;
         long now = System.currentTimeMillis();
         boolean world = mc.player != null && mc.level != null;
@@ -57,7 +58,8 @@ public final class OnlineCounter {
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
             String name = mc.getUser().getName();
-            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"all\":true,\"list\":" + p.list + (Config.get().dcLinked ? ",\"member\":" + Config.get().names.member : "") + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
+            String icon = ModLogo.key();   // which mod icon you picked: everybody with the mod sees it next to your name
+            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"icon\":\"" + icon + "\",\"all\":true,\"list\":" + p.list + (Config.get().dcLinked ? ",\"member\":" + Config.get().names.member : "") + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
         }
     }
 
@@ -267,7 +269,7 @@ public final class OnlineCounter {
         boolean l = o.get("link").getAsBoolean();
         if (l) linkTries = 0;
         if (l == Config.get().dcLinked) return;
-        Minecraft.getInstance().execute(() -> { Config.get().dcLinked = l; Config.save(); });
+        Minecraft.getInstance().execute(() -> { Config.get().dcLinked = l; Config.save(); PacksPanel.linkChanged(); });
     }
 
     private static void checkLink(String name) {
@@ -292,6 +294,15 @@ public final class OnlineCounter {
     private static long lastCheck;
     private static volatile boolean loggedOnce;
     private static final AtomicBoolean checking = new AtomicBoolean();
+
+    /** Lower case name -> number of the mod icon this player picked (Extras > Icon). */
+    private static volatile java.util.Map<String, Integer> icons = java.util.Map.of();
+    /** The mod icon of a player: yourself what you picked, others what they picked, older versions of the mod = star with hat. */
+    static int iconOf(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        if (name == null || name.equalsIgnoreCase(mc.getUser().getName()) || mc.player != null && name.equalsIgnoreCase(mc.player.getGameProfile().name())) return ModLogo.now();
+        return icons.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), 1);
+    }
 
     public static boolean isModUser(String name) {
         return name != null && Config.get().privacy.icons && modUsers.contains(name.toLowerCase(java.util.Locale.ROOT));
@@ -321,6 +332,7 @@ public final class OnlineCounter {
                 // asked in packs of 90 names (the database allows only 100 values per question)
                 java.util.Set<String> s = new java.util.HashSet<>();
                 java.util.Map<String, String> mem = new java.util.HashMap<>();
+                java.util.Map<String, Integer> ics = new java.util.HashMap<>();
                 boolean ok = true;
                 for (int from = 0; from < names.size(); from += 90) {
                     List<String> part = names.subList(from, Math.min(names.size(), from + 90));
@@ -338,6 +350,7 @@ public final class OnlineCounter {
                         if (a != null) for (JsonElement e : a) s.add(e.getAsString().toLowerCase(java.util.Locale.ROOT));
                         readOwnerAnim(body.get("anim"));
                         readLink(body);
+                        readIcons(body, ics);
                         JsonArray ms = body.getAsJsonArray("members");
                         if (ms != null) for (JsonElement e : ms) { String m = clean(e.getAsString()); if (m.length() >= 3) mem.put(m.toLowerCase(java.util.Locale.ROOT), m); }
                     } else {
@@ -350,6 +363,7 @@ public final class OnlineCounter {
                     loggedOnce = true;
                     modUsers = s;
                     members = mem;
+                    icons = ics;
                 }
             } catch (Exception e) {
                 System.out.println("[XLetxzX] mod icons: check failed - " + e);
@@ -359,6 +373,13 @@ public final class OnlineCounter {
         }, "XLetxzX-Icons");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** "icons" in an answer of /check: {"Name":"kai"}. An older server does not send it. */
+    static void readIcons(JsonObject o, java.util.Map<String, Integer> to) {
+        if (!o.has("icons") || !o.get("icons").isJsonObject()) return;
+        for (java.util.Map.Entry<String, JsonElement> e : o.getAsJsonObject("icons").entrySet())
+            to.put(e.getKey().toLowerCase(java.util.Locale.ROOT), ModLogo.byKey(e.getValue().getAsString()));
     }
 
     // ---------------------------------------------------------------- the owner's emotes for everyone with the mod
@@ -485,9 +506,6 @@ public final class OnlineCounter {
         t.start();
     }
 
-    /** The mod icon as a little letter, ready to put in front of a name. */
-    public static net.minecraft.network.chat.MutableComponent icon() { return icon(false); }
-
     /** The mod's owner (Minecraft name). Only this player gets the golden head - everyone with the mod sees it. */
     static final String OWNER_NAME = "xletxzx";
 
@@ -495,27 +513,22 @@ public final class OnlineCounter {
         return name != null && name.equalsIgnoreCase(OWNER_NAME);
     }
 
-    /** Name with the icon in front; owner = golden head. */
-    public static net.minecraft.network.chat.MutableComponent withIcon(net.minecraft.network.chat.Component name, boolean owner) {
-        return net.minecraft.network.chat.Component.empty().append(icon(owner)).append(name);
+    /** Name (or message) with the icon of this player in front. */
+    public static net.minecraft.network.chat.MutableComponent withIcon(net.minecraft.network.chat.Component name, String player) {
+        return net.minecraft.network.chat.Component.empty().append(icon(player)).append(name);
     }
 
     /** Tab list: the icon sits one pixel further left (right at the player's head), the name stays where it is. */
-    public static net.minecraft.network.chat.MutableComponent withTabIcon(net.minecraft.network.chat.Component name, boolean owner) {
+    public static net.minecraft.network.chat.MutableComponent withTabIcon(net.minecraft.network.chat.Component name, String player) {
         return net.minecraft.network.chat.Component.empty().append(
-            net.minecraft.network.chat.Component.literal("").withStyle(icon(owner).getStyle())).append(name);
+            net.minecraft.network.chat.Component.literal("").withStyle(icon(player).getStyle())).append(name);
     }
 
-    /** owner = the golden head of the mod's owner, else the normal head. */
-    public static net.minecraft.network.chat.MutableComponent icon(boolean owner) {
+    /** The mod icon of this player as a little letter, ready to put in front of a name. */
+    public static net.minecraft.network.chat.MutableComponent icon(String player) {
         return net.minecraft.network.chat.Component.literal("").withStyle(net.minecraft.network.chat.Style.EMPTY
             .withColor(0xFFFFFF).withFont(de.xletxzx.visuals.V.font(
-                net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", de.xletxzx.visuals.ModLogo.font()))));
-    }
-
-    /** Name with the icon in front (for name tags and the tab list). */
-    public static net.minecraft.network.chat.MutableComponent withIcon(net.minecraft.network.chat.Component name) {
-        return net.minecraft.network.chat.Component.empty().append(icon()).append(name);   // same 2 pixel gap as above the head
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx", de.xletxzx.visuals.ModLogo.font(iconOf(player))))));
     }
 
     /** Minecraft names are letters, digits and _ only. */

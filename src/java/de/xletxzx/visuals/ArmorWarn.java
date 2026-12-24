@@ -82,7 +82,7 @@ public final class ArmorWarn {
             ItemStack st = mc.player.getItemBySlot(SLOTS[i]);
             int p = DurabilityGuard.percent(st);
             if (testing && rows.isEmpty() && i == 1) {   // example row for the test button
-                ItemStack ex = st.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE) : st;
+                ItemStack ex = st.isEmpty() ? V.stack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE) : st;
                 rows.add(new Object[]{ex, NAMES[i], 24, 528, 4});
                 continue;
             }

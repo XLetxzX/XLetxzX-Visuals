@@ -46,13 +46,14 @@ public final class NameAnim {
     /** Only the owner (Owner jar) can make an animated name - everyone else only sees the owner's one. */
     public static boolean canUse() { return OnlineCounter.ownerBuild(); }
 
-    /** The page Animated Names: the owner has everything, players with the role "Linked" only the Member gradient. */
-    public static boolean pageOpen() { return canUse() || linked(); }
+    /** The things for the role "Linked" (Member name, Linked textures) can be used: linked players and the owner. */
+    public static boolean unlocked() { return canUse() || linked(); }
 
     /** This account is linked with our Discord (the online server says so, see OnlineCounter). */
     public static boolean linked() { return Config.get().dcLinked; }
 
-    /** "Member" (user 2026-12-24): a calm gradient from light grey to nearly black. Nothing moves, nothing can be changed. */
+    /** "Member" (user 2026-12-24): a gradient from light grey to nearly black that glides slowly to one side and back
+     *  (all letters together, no wave, no jumping). Nothing can be changed. */
     static final int[] MEMBER_COLS = {0xFFDADCE0, 0xFF85888F, 0xFF33353B};
     private static final Config.Names MEMBER = new Config.Names();
     static { MEMBER.anim = true; setMember(MEMBER); }
@@ -71,6 +72,11 @@ public final class NameAnim {
     }
 
     static Config.Names memberLook() { return MEMBER; }
+
+    /** "Member": where in the gradient a letter is (f 0..1 = its place in the name). Six seconds there and back. */
+    private static double memberAt(double f, double t) {
+        return 0.62 * f + 0.38 * (0.5 - 0.5 * Math.cos(t * Math.PI / 3));
+    }
 
     /** The look of your own name right now, null = normal name. */
     static Config.Names selfCfg() {
@@ -169,6 +175,7 @@ public final class NameAnim {
                 return line(cs, f);
             }
             case 5:     // static gradient over the name, no movement
+                if (isMember(c)) return line(cs, memberAt(n <= 1 ? 0 : i / (double) (n - 1), t));
                 return line(cs, n <= 1 ? 0 : i / (double) (n - 1));
             default:    // wave (2026-12-22): calm first colour, the crest of the wave shines up to the last colour
                 return line(cs, crest(c, i, n, t));
@@ -332,15 +339,15 @@ public final class NameAnim {
     public static Component apply(Component text, String name, Config.Names c) {
         if (text == null || c == null) return text;
         try {
-            boolean still = (!c.animColors || c.animStyle == 5) && (!c.animMove || c.animHeight <= 0);
-            long step = still ? 0 : System.currentTimeMillis() / (c.animStyle == 0 ? 12 : STEP_MS);   // static + no wave: never again
+            boolean member = isMember(c), still = !member && (!c.animColors || c.animStyle == 5) && (!c.animMove || c.animHeight <= 0);
+            long step = still ? 0 : System.currentTimeMillis() / (c.animStyle == 0 ? 12 : member ? 50 : STEP_MS);   // static + no wave: never again
             String plain = text.getString();
             String key = plain + "\u0000" + name;
             int sk = settingsKey(c);
             Object[] e = CACHE.get(key);
             if (e != null && (Long) e[0] == step && (Integer) e[1] == sk) return (Component) e[3];
             Component out = apply0(text, plain, name, c);
-            if (CACHE.size() > 16) CACHE.clear();
+            if (CACHE.size() > 120) CACHE.clear();   // (many players can have the Member name)
             CACHE.put(key, new Object[]{step, sk, text, out});
             return out;
         } catch (Throwable t) {

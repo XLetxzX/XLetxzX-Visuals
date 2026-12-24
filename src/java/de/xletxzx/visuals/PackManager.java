@@ -74,6 +74,17 @@ final class PackManager {
 
     /** Finds all packs (slow: call it off the render thread). */
     static void scan() {
+        // TXT and the skies both search at the game start. Two at the same time destroyed each other's work while the
+        // textures of the mod were unpacked (first start after an update): the second one waits now.
+        if (Minecraft.getInstance().isSameThread()) {
+            if (!SCAN.tryLock()) return;   // never let the game wait: a search is running already
+        } else SCAN.lock();
+        try { scanNow(); } finally { SCAN.unlock(); }
+    }
+
+    private static final java.util.concurrent.locks.ReentrantLock SCAN = new java.util.concurrent.locks.ReentrantLock();
+
+    private static void scanNow() {
         List<Pack> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         scanDir(out, seen, dir(), "", 0, null);

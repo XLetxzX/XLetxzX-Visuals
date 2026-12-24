@@ -293,6 +293,13 @@ public final class Bridge {
     }
 
     public static void rescanPacks() { PacksPanel.rescanPacks(); }
+    /** A locked texture (role "Linked") was clicked in TXT: opens Extras > Link, true once. */
+    public static boolean openLink() {
+        if (!PacksPanel.wantLink) return false;
+        PacksPanel.wantLink = false;
+        openExtras(ExtrasPanel.LINK, "");
+        return true;
+    }
 
     // ---- data protection / online counter
     public static boolean privacyAsked() { return Config.get().privacy.asked; }

@@ -33,7 +33,7 @@ public final class ChatIcons {
             String self = mc.player == null ? "" : mc.player.getGameProfile().name();
             String who = writer(plain, self, star);
             if (who == null) return msg;
-            Component out = star ? OnlineCounter.withIcon(msg, OnlineCounter.isOwnerName(who)) : msg;
+            Component out = star ? OnlineCounter.withIcon(msg, who) : msg;
             if (ch.ownHead && who.equalsIgnoreCase(self) && mc.player != null) out = withHead(out, mc);
             return out;
         } catch (Throwable t) {

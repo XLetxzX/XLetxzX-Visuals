@@ -374,7 +374,7 @@ final class HudRenderer {
             case "xp": return lab(h, "XP: ") + "30";
             case "daycount": return lab(h, "Day: ") + "42";
             case "combo": return lab(h, "Combo: ") + "5";
-            case "hand": return new ItemStack(Items.DIAMOND_SWORD).getHoverName().getString();
+            case "hand": return V.stack(Items.DIAMOND_SWORD).getHoverName().getString();
             case "durability": return lab(h, "Durability: ") + "1200/1561";
             default: return null;   // the same with and without a world
         }
