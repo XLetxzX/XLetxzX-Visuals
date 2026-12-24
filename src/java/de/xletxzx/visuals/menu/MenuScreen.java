@@ -4467,6 +4467,7 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Extras > Names > Animated Names: everybody with the role \"Linked\" gets the Member gradient, a clean name from grey to black - others with the mod see it too",
                 "+ Extras > Link: link your Minecraft account with our Discord - write !link there, the bot sends you a code, put it in and you get the role \"Linked\"",
                 "! Extras > Performance: everything for more FPS is an own big card of the Extras now, not in the Settings any more",
                 "+ Extras > Items > Item Scale: every item bigger or smaller - on the ground, in the hotbar and in the inventory, each item on its own",
