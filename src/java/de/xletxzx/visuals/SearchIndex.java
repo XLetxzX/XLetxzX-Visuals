@@ -24,6 +24,7 @@ final class SearchIndex {
         o(FULLB, "Fullbright", "Strength", "Bright menus", "Darkness behind menus");
         o(SFIX, "Shield Fixes", "Fix stuck shields", "Shown down for", "Show missed blocks", "Shown up for");
         o(SKY, "Only one sky");
+        o(GAMES, "Auction", "Giveaway", "Start price", "Raise at least", "Anti-Snipe", "Stacking");
         o(LINK, "Link", "Discord", "Linked");
         o(ISCALE, "Item Scale", "On the ground", "Hotbar", "Inventory", "All items", "Single items");
         o(SWINGSP, "Swing speed", "Speed", "Custom FOV", "FOV");

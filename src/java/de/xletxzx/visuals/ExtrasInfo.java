@@ -63,7 +63,7 @@ final class ExtrasInfo {
         TEXT.put(ExtrasPanel.INVSEE, "Counts the items of a player when you use /invsee. For servers where you may use that command.");
         TEXT.put(ExtrasPanel.ZOOM, "Hold the zoom key to see far away. Use the mouse wheel to zoom further.");
         TEXT.put(ExtrasPanel.FREELOOK, "Hold the Freelook key to look around while you keep walking straight on.");
-        TEXT.put(ExtrasPanel.GAMES, "Auctions, giveaways and small games in the chat for you and other players.");
+        TEXT.put(ExtrasPanel.GAMES, "Auctions and giveaways: other players pay you with /pay, the mod reads it in the chat.");
         TEXT.put(ExtrasPanel.FEATURES, "Small switches: no view bobbing, no speed effect while sprinting, sliding buttons.");
         TEXT.put(ExtrasPanel.TWEAKS, "See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.");
         TEXT.put(ExtrasPanel.DROPT, "Locks items you pick, so you cannot throw them away by accident.");

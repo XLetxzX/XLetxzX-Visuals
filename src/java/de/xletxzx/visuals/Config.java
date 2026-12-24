@@ -281,15 +281,17 @@ public class Config {
         public long start = 1000, step = 1000;
         public int seconds = 60, snipe = 7;
         public boolean stack = true, hud = true;
-        // look of the window (gear button): colour theme, see-through, round corners, heads, dark behind
-        public int theme = 0, opacity = 62, round = 6;
-        public boolean heads = true, dim = true;
-        // giveaway: players write the keyword in the chat
-        public String keyword = "join";
         public int gaSeconds = 60;
-        // chat minigames
-        public int game = 0, gameSeconds = 60;
-        public boolean announce = true;
+        // own design for the auction and for the giveaway (null = not used yet, see GameView.look)
+        public GameLook look, gaLook;
+        // look of the old window (until 2026-12-24), taken over once
+        public int theme = 0, opacity = 70, round = 6;
+        public boolean heads = true;
+    }
+    /** The card of the auction / giveaway on the screen. x = -1: in the middle. */
+    public static class GameLook {
+        public int theme = 0, opacity = 70, round = 6, size = 100, x = -1, y = 4;
+        public boolean heads = true, hud = true;
     }
 
     /** Invsee Counter: how many of the picked items another player has (after /invsee). */

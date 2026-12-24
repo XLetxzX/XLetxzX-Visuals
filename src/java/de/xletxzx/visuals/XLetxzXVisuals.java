@@ -152,7 +152,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
     /** Everything the mod draws on the HUD (every frame). */
     private static void hud(net.minecraft.client.gui.GuiGraphics g) {
         try { Zoom.drawOverlay(g); } catch (Throwable ignored) {}
-        try { AuctionScreen.hud(g); } catch (Throwable ignored) {}
+        try { GameView.hud(g); } catch (Throwable ignored) {}
         Tone.begin(ExtrasPanel.WAYPOINTS);
         try { Waypoints.renderHud(g); } catch (Throwable ignored) {}
         try { if (Emotes.active()) Emotes.renderHud(g); } catch (Throwable ignored) {}
@@ -212,7 +212,6 @@ public class XLetxzXVisuals implements ClientModInitializer {
         try { WorldTest.tick(mc); } catch (Throwable ignored) {}
         try { Auction.tick(); } catch (Throwable ignored) {}
         try { Giveaway.tick(); } catch (Throwable ignored) {}
-        try { ChatGames.tick(); } catch (Throwable ignored) {}
         Tps.tick(mc);
         HitColor.tick(mc);
         Stats.tick(mc);
