@@ -10,7 +10,8 @@ import java.util.Locale;
 /**
  * Extras > Link. The bot of the Discord server shows a code (/link). With it the game tells Minecraft's own
  * session server "this is me" - the same call as when joining a server, the login token goes only to Mojang. The bot
- * then asks the session server for the name and this code and gives the role. Nothing goes through our counter server.
+ * then asks the session server for the name and this code and gives the role. The login never goes through our own server;
+ * the bot only tells it the Minecraft names of the linked players (Member gradient, OnlineCounter.readLink).
  */
 public final class DcLink {
     private DcLink() {}
@@ -48,11 +49,9 @@ public final class DcLink {
         set(1, "Checking your Minecraft account ...");
         Thread t = new Thread(() -> {
             try {
-                //#if MC >= 1.21.9
-                mc.services().sessionService().joinServer(user.getProfileId(), user.getAccessToken(), serverId(code));
-                //#else
-                //$$ mc.getMinecraftSessionService().joinServer(user.getProfileId(), user.getAccessToken(), serverId(code));
-                //#endif
+                join(mc, user, code);
+                System.out.println("[XLetxzX] Discord link: sent");
+                OnlineCounter.linkSoon();
                 set(2, "Sent! Look at Discord: the bot writes you a message when you are linked (a few seconds).");
             } catch (Throwable e) {
                 String n = e.getClass().getSimpleName();
@@ -63,5 +62,14 @@ public final class DcLink {
         }, "XLetxzX-Link");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** "This is me" for Minecraft's session server. */
+    private static void join(Minecraft mc, User user, String code) throws Exception {
+        //#if MC >= 1.21.9
+        mc.services().sessionService().joinServer(user.getProfileId(), user.getAccessToken(), serverId(code));
+        //#else
+        //$$ mc.getMinecraftSessionService().joinServer(user.getProfileId(), user.getAccessToken(), serverId(code));
+        //#endif
     }
 }

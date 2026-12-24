@@ -19,7 +19,8 @@ final class ExtrasPanel {
     /** The Extras: 12 cards, in each one 4 or 5 pages (user 2026-12-22). A new page goes into one of these groups. Performance and Link are cards that open their page at once (user 2026-12-24). */
     static final String[] GROUP = {"Screen", "View", "PvP", "Hand", "Armor and shield", "Items", "World", "Light and colours", "Motion", "Player", "Names", "Chat and server", "Performance", "Link"};
     private static final String[] GROUP_GLYPH = {"monitor", "eye", "swords", "hand", "shield", "box", "globe", "bulb", "wind", "cape", "tag", "chat", "rocket", "discord"};
-    private static final int[][] GROUP_TABS = {
+    private static int[][] GROUP_TABS = groups();
+    private static int[][] groups() { return new int[][]{
         visibleTabs(new int[]{HUD, SCORE, SPOTIFY, CLEANF3}),
         visibleTabs(new int[]{CROSS, ZOOM, FREELOOK, TWEAKS}),
         visibleTabs(new int[]{CPVP, POP, CHAMS, EFFECTS, SOUNDS}),
@@ -32,13 +33,23 @@ final class ExtrasPanel {
         visibleTabs(new int[]{COS, WAVY, AURA, EMOTES}),
         visibleTabs(new int[]{NICK, NAMES, FONTS, ICONT, ANAMES}),
         visibleTabs(new int[]{CHATK, CHATH, SCHAT, GAMES, DISC}),
-        {PERF}, {LINK}};
+        {PERF}, {LINK}}; }
     /** All pages in the order of the cards. */
-    static final int[] SIDE_TABS = java.util.Arrays.stream(GROUP_TABS).flatMapToInt(java.util.Arrays::stream).toArray();
+    static int[] SIDE_TABS = side();
+    private static int[] side() { return java.util.Arrays.stream(GROUP_TABS).flatMapToInt(java.util.Arrays::stream).toArray(); }
+    private static boolean namesShown = NameAnim.pageOpen();
 
-    /** Animated Names only in the Owner jar (everyone else only sees the owner's animated name). */
+    /** Linked or not linked any more: Animated Names comes to the cards or goes away. Only called before the cards are laid out. */
+    private static void refreshTabs() {
+        if (namesShown == NameAnim.pageOpen()) return;
+        namesShown = !namesShown;
+        GROUP_TABS = groups();
+        SIDE_TABS = side();
+    }
+
+    /** Animated Names: the owner (everything) and players with the role "Linked" (only the Member gradient). */
     private static int[] visibleTabs(int[] all) {
-        return java.util.Arrays.stream(all).filter(t -> (t != ANAMES || NameAnim.canUse()) && (t != CSKY || CustomSky.available())).toArray();
+        return java.util.Arrays.stream(all).filter(t -> (t != ANAMES || NameAnim.pageOpen()) && (t != CSKY || CustomSky.available())).toArray();
     }
     static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed", "Item Scale", "Link"};
     static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket","#box","#discord"};
@@ -328,13 +339,14 @@ final class ExtrasPanel {
     /** Back from a page to the extras next to it, with this page in the middle. */
     void goHome() {
         home = true; rebinding = 0;
+        refreshTabs();
         int g = groupOf(tab), at = 0;
         if (g >= 0) for (int k = 0; k < GROUP_TABS[g].length; k++) if (GROUP_TABS[g][k] == tab) at = k;
         if (g >= 0 && GROUP_TABS[g].length == 1) showRow(-1, g); else showRow(g, at);   // a card with one page has no row
     }
 
     /** Extras opened from the menu: the 12 cards. */
-    void startHome() { home = true; rebinding = 0; showRow(-1, Math.max(0, groupOf(tab))); }
+    void startHome() { home = true; rebinding = 0; refreshTabs(); showRow(-1, Math.max(0, groupOf(tab))); }
 
     /** g = -1: the 12 cards, else the extras of this card. at = the one in the middle. */
     private void showRow(int g, int at) { openGroup = g; target = at; pos = at; hold = false; wheel = 0; homeAt = 0; waitUp = true; }
@@ -1567,15 +1579,18 @@ private int featuresOn() {
             after = () -> V.confirmLink(V.screen(minecraft), "https://discord.gg/kwnCPZ4YKe");
         y += 24;
         y = para("2. Write !link or /link in the link channel there. The bot sends you a private message with your code.", x, y, w, Ui.text()) + 4;
+        y = para(Tr.t("The bot asks for your Minecraft name. Write exactly this:") + " " + minecraft.getUser().getName(), x, y, w, 0xFFFFC857) + 4;
         y = para("3. Put the code in here and click Link. The bot then gives you the role \"Linked\".", x, y, w, Ui.text()) + 4;
         int bw = 80, fw = Math.min(170, w - bw - 6);
         ctx("dclink", "Code from the bot", x, y, fw);
         if (Ui.button("Link", x + fw + 6, y, bw, 16, true)) DcLink.link(DcLink.typed);
         y += 24;
+        if (NameAnim.linked()) y = para("You are linked. You find your grey and black name in Extras > Names > Animated Names.", x, y, w, 0xFF3DDC84) + 6;
         int st = DcLink.state();
         if (st != 0) y = para(DcLink.text(), x, y, w, st == 1 ? Ui.muted() : st == 2 ? 0xFF3DDC84 : 0xFFFF6B6B) + 6;
+        if (st == 2 && !NameAnim.linked()) y = para("Nothing happened after a minute? Then the bot knows another name or another code. Write !link again and use the new code.", x, y, w, Ui.muted()) + 6;
         y = para("Only type a code that you got from the bot yourself. Never use a code from somebody else, it would link your Minecraft account to their Discord.", x, y, w, 0xFFFFC857) + 6;
-        y = para("Your game only tells Minecraft's own login server that it is really you, like when you join a server. The bot asks there and saves your Minecraft name and ID next to your Discord account. /unlink on Discord deletes it.", x, y, w, Ui.muted());
+        y = para("Your game only tells Minecraft's own login server that it is really you, like when you join a server. The bot asks there and saves your Minecraft name and ID next to your Discord account. It also tells the online server of the mod your Minecraft name, so others can see your Member name. !unlink on Discord deletes both.", x, y, w, Ui.muted());
         return y + 12;
     }
 
@@ -2194,28 +2209,45 @@ private int featuresOn() {
     // ================================================================ ANIMATED NAMES
     private static int animSel = 0;   // which wave colour is being edited
 
+    /** Your name (or nick) exactly as it is drawn, returns the y below it. */
+    private int namePreview(Config.Names look, int x, int y, int w) {
+        int ph = 40;
+        Ui.g.fillGradient(x, y, x + w, y + ph, 0xFF0B0E1E, 0xFF1A1530);
+        Ui.border(x, y, w, ph, 0x33FFFFFF);
+        String real = minecraft.player != null ? minecraft.player.getGameProfile().name() : minecraft.getUser().getName();
+        Config.Nick nk = Config.get().nick;
+        String shown = nk.on && nk.name != null && !nk.name.isBlank() ? nk.name : real;
+        net.minecraft.network.chat.Component pc = NameAnim.apply(net.minecraft.network.chat.Component.literal(shown), shown, look);
+        int pw = font.width(pc);
+        Ui.g.pose().pushMatrix();
+        Ui.g.pose().translate(x + w / 2f, y + ph / 2f);
+        Ui.g.pose().scale(2f, 2f);
+        Ui.g.drawString(font, pc, -pw / 2, -4, 0xFFFFFFFF, true);
+        Ui.g.pose().popMatrix();
+        return y + ph + 8;
+    }
+
+    /** Players with the role "Linked" (user 2026-12-24): only this one gradient, on or off, nothing else to set. */
+    private int memberTab(int x, int y, int w, Config.Names n) {
+        y = header(GLYPH[ANAMES], "Animated Names", "For everybody with the role \"Linked\" on our Discord", x, y, w);
+        if (!NameAnim.linked()) return para("Link your Minecraft account first: Extras > Link.", x, y, w, Ui.text()) + 12;
+        n.member = togD("Member", "Your name in a clean gradient from grey to black: above your head (F5), in the tab list and in the chat.", x, y, w, n.member); y += 32;
+        y = namePreview(NameAnim.memberLook(), x, y, w);
+        y = para("Others with the mod see it too, after a few minutes. For that the online counter must be on (Settings > Protection).", x, y, w, Config.get().privacy.online ? Ui.muted() : 0xFFFFC857);
+        return y + 12;
+    }
+
     private int animNamesTab(int x, int y, int w) {
         Config.Names n = Config.get().names;
+        if (!NameAnim.canUse()) return memberTab(x, y, w, n);
         java.util.List<Integer> cs = NameAnim.cols();
         Ui.text("Animated Names", x, y, Ui.text());
         y += 16;
         n.anim = togD("Enabled", "Your name in moving colours above your head (F5) and in the tab list.", x, y, w, n.anim); y += 30;
-        {   // live preview: your name (or nick) exactly as it is drawn
-            int ph = 40;
-            Ui.g.fillGradient(x, y, x + w, y + ph, 0xFF0B0E1E, 0xFF1A1530);
-            Ui.border(x, y, w, ph, 0x33FFFFFF);
-            String real = minecraft.player != null ? minecraft.player.getGameProfile().name() : "Player";
-            Config.Nick nk = Config.get().nick;
-            String shown = nk.on && nk.name != null && !nk.name.isBlank() ? nk.name : real;
-            net.minecraft.network.chat.Component pc = NameAnim.apply(net.minecraft.network.chat.Component.literal(shown), shown);
-            int pw = font.width(pc);
-            Ui.g.pose().pushMatrix();
-            Ui.g.pose().translate(x + w / 2f, y + ph / 2f);
-            Ui.g.pose().scale(2f, 2f);
-            Ui.g.drawString(font, pc, -pw / 2, -4, 0xFFFFFFFF, true);
-            Ui.g.pose().popMatrix();
-            y += ph + 8;
-        }
+        y = namePreview(n, x, y, w);
+        if (Ui.button("Member", x, y, Math.min(150, w), 16, NameAnim.isMember(n))) { NameAnim.setMember(n); n.anim = true; cs = NameAnim.cols(); animSel = 0; }
+        y += 20;
+        Ui.text(Ui.fit(Tr.t("The grey and black gradient of the players with the role \"Linked\"."), w), x, y, Ui.muted()); y += 16;
         // ---------------- animation
         y = section("Animation", x, y, w);
         // the colour style and the up / down wave can each be switched on and off

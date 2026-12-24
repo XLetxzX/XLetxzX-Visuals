@@ -46,20 +46,53 @@ public final class NameAnim {
     /** Only the owner (Owner jar) can make an animated name - everyone else only sees the owner's one. */
     public static boolean canUse() { return OnlineCounter.ownerBuild(); }
 
-    /** Your own animated name is on (Owner jar only). */
-    public static boolean selfOn() { return canUse() && cfg().anim; }
+    /** The page Animated Names: the owner has everything, players with the role "Linked" only the Member gradient. */
+    public static boolean pageOpen() { return canUse() || linked(); }
+
+    /** This account is linked with our Discord (the online server says so, see OnlineCounter). */
+    public static boolean linked() { return Config.get().dcLinked; }
+
+    /** "Member" (user 2026-12-24): a calm gradient from light grey to nearly black. Nothing moves, nothing can be changed. */
+    static final int[] MEMBER_COLS = {0xFFDADCE0, 0xFF85888F, 0xFF33353B};
+    private static final Config.Names MEMBER = new Config.Names();
+    static { MEMBER.anim = true; setMember(MEMBER); }
+
+    /** Gives these settings the look "Member" (the owner can pick it too). */
+    static void setMember(Config.Names n) {
+        n.animStyle = 5; n.animColors = true; n.animMove = false; n.animBold = false; n.animItalic = false;
+        n.animCols = new ArrayList<>();
+        for (int c : MEMBER_COLS) n.animCols.add(c);
+    }
+
+    static boolean isMember(Config.Names n) {
+        if (n.animStyle != 5 || !n.animColors || n.animMove || n.animCols == null || n.animCols.size() != MEMBER_COLS.length) return false;
+        for (int k = 0; k < MEMBER_COLS.length; k++) if (n.animCols.get(k) != MEMBER_COLS[k]) return false;
+        return true;
+    }
+
+    static Config.Names memberLook() { return MEMBER; }
+
+    /** The look of your own name right now, null = normal name. */
+    static Config.Names selfCfg() {
+        if (canUse()) return cfg().anim ? cfg() : null;
+        return linked() && cfg().member ? MEMBER : null;
+    }
+
+    /** Your own name is painted. */
+    public static boolean selfOn() { return selfCfg() != null; }
 
     /**
      * The animation settings for this player's name, or null = normal name. Yourself: your own settings (Owner jar).
      * The owner seen by others with the mod: the settings the owner's game sent to the online server.
+     * Players with the role "Linked" who switched it on: the Member gradient.
      */
     public static Config.Names forPlayer(String name, boolean self) {
-        if (self) return selfOn() ? cfg() : null;
+        if (self) return selfCfg();
         if (OnlineCounter.isOwnerName(name)) {
             Config.Names o = OnlineCounter.ownerAnim();
             return o != null && o.anim ? o : null;
         }
-        return null;
+        return OnlineCounter.isMember(name) ? MEMBER : null;
     }
 
     /** The colours of the wave (at least 2). */
@@ -186,35 +219,57 @@ public final class NameAnim {
 
     // ---------------------------------------------------------------- chat (2026-12-22)
     private static final int[] NONE = {};
-    /** finished chat line -> where the owner's name starts in it (letters); looked up once per line, forgotten with the line */
+    /** finished chat line -> {start of the name, whose name, ...}; looked up once per line, forgotten with the line */
     private static final Map<net.minecraft.util.FormattedCharSequence, int[]> CHAT = new java.util.WeakHashMap<>();
-    private static String chatName = "";
+    private static String chatNames = "";
+    private record Who(String name, Config.Names look) {}
+    private static List<Who> who = List.of();
+    private static long whoAt;
+
+    /** Whose names are painted in the chat: yourself, the owner and the players with the Member gradient. */
+    private static List<Who> who() {
+        long now = System.currentTimeMillis();
+        if (now - whoAt < 250) return who;
+        whoAt = now;
+        List<Who> l = new ArrayList<>();
+        Config.Names me = selfCfg(), owner = canUse() ? null : OnlineCounter.ownerAnim();
+        String my = net.minecraft.client.Minecraft.getInstance().getUser().getName();
+        if (me != null && my != null && !my.isEmpty()) l.add(new Who(my, me));
+        if (owner != null && owner.anim) l.add(new Who(OnlineCounter.OWNER_NAME, owner));
+        for (String m : OnlineCounter.members())
+            if (l.size() < 60 && !m.equalsIgnoreCase(my) && !OnlineCounter.isOwnerName(m)) l.add(new Who(m, MEMBER));
+        StringBuilder sb = new StringBuilder();
+        for (Who w : l) sb.append(w.name).append('\n');
+        if (!sb.toString().equals(chatNames)) { CHAT.clear(); chatNames = sb.toString(); }
+        return who = l;
+    }
 
     /**
-     * A line of the chat, called by GuiMessageLineMixin every time it is drawn: the owner's name in it is animated,
-     * for everybody with the mod. Lines without the name come back unchanged. The width stays the same (no bold here),
+     * A line of the chat, called by GuiMessageLineMixin every time it is drawn: the names of who() in it are painted,
+     * for everybody with the mod. Lines without such a name come back unchanged. The width stays the same (no bold here),
      * so line breaks and clicks still fit; at most 2 pixels high, so it never runs into the line above.
      */
     public static net.minecraft.util.FormattedCharSequence chatLine(net.minecraft.util.FormattedCharSequence line) {
         try {
             if (line == null) return null;
-            Config.Names c = canUse() ? (cfg().anim ? cfg() : null) : OnlineCounter.ownerAnim();
-            if (c == null || !c.anim) return line;
-            String name = canUse() ? net.minecraft.client.Minecraft.getInstance().getUser().getName() : OnlineCounter.OWNER_NAME;
-            if (name == null || name.isEmpty()) return line;
-            if (!name.equals(chatName)) { CHAT.clear(); chatName = name; }
-            int[] at = CHAT.get(line);
-            if (at == null) CHAT.put(line, at = find(line, name));
-            if (at.length == 0) return line;
-            final int[] from = at;
-            final int n = name.length(), h = c.animMove ? Math.max(0, Math.min(2, c.animHeight)) : 0;
-            final List<Integer> cs = cols(c);
+            final List<Who> names = who();
+            if (names.isEmpty()) return line;
+            int[] found = CHAT.get(line);
+            if (found == null) CHAT.put(line, found = find(line, names));
+            if (found.length == 0) return line;
+            final int[] at = found;
             final double t = System.currentTimeMillis() / 1000.0;
             return sink -> {
                 final int[] pos = {0};
                 return line.accept((index, style, cp) -> {
                     int p = pos[0]++;
-                    for (int f : from) if (p >= f && p < f + n) return sink.accept(index, letter(style, cp, p - f, n, t, c, cs, h), cp);
+                    for (int k = 0; k < at.length; k += 2) {
+                        Who w = names.get(at[k + 1]);
+                        int n = w.name.length();
+                        if (p < at[k] || p >= at[k] + n) continue;
+                        Config.Names c = w.look;
+                        return sink.accept(index, letter(style, cp, p - at[k], n, t, c, cols(c), c.animMove ? Math.max(0, Math.min(2, c.animHeight)) : 0), cp);
+                    }
                     return sink.accept(index, style, cp);
                 });
             };
@@ -223,11 +278,16 @@ public final class NameAnim {
         }
     }
 
-    /** Where the name stands in the line as a whole word ("XLetxzX2" is somebody else). */
-    private static int[] find(net.minecraft.util.FormattedCharSequence line, String name) {
+    private static int[] find(net.minecraft.util.FormattedCharSequence line, List<Who> names) {
         StringBuilder sb = new StringBuilder();
         line.accept((index, style, cp) -> { sb.append(cp < 0x10000 ? (char) cp : ' '); return true; });   // one char per letter
         String s = sb.toString();
+        List<Integer> l = new ArrayList<>();
+        for (int w = 0; w < names.size(); w++) for (int p : find(s, names.get(w).name)) { l.add(p); l.add(w); }
+        return l.isEmpty() ? NONE : l.stream().mapToInt(Integer::intValue).toArray();
+    }
+    /** Where the name stands in the line as a whole word ("XLetxzX2" is somebody else). */
+    private static int[] find(String s, String name) {
         List<Integer> l = new ArrayList<>();
         for (int k = 0; k + name.length() <= s.length(); k++) {
             if (!s.regionMatches(true, k, name, 0, name.length())) continue;
@@ -267,7 +327,7 @@ public final class NameAnim {
      * The same text, but the player's name in it is painted (rank / clan parts keep their style). When the name
      * is not in the text (nick ...), the whole text is painted. Made again at most every 40 ms.
      */
-    public static Component apply(Component text, String name) { return apply(text, name, cfg()); }
+    public static Component apply(Component text, String name) { return apply(text, name, selfCfg()); }
 
     public static Component apply(Component text, String name, Config.Names c) {
         if (text == null || c == null) return text;

@@ -103,6 +103,7 @@ final class SearchPanel {
         for (Map.Entry<Integer, String[]> e : SearchIndex.OPTIONS.entrySet()) {
             int p = e.getKey();
             if (p == ExtrasPanel.CSKY && !CustomSky.available()) continue;   // no pictures in this jar
+            if (p == ExtrasPanel.ANAMES && !NameAnim.pageOpen()) continue;   // only the owner and linked players
             for (String n : e.getValue()) if (seen.add(p + lowerCase(n))) add(0, n, pageName(p), pageIcon(p), "ex|" + p + "||" + n, words);
         }
         for (String[] it : ExtrasPanel.ITEMS) {

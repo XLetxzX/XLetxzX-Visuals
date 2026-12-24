@@ -49,13 +49,14 @@ public final class OnlineCounter {
         boolean world = mc.player != null && mc.level != null;
         // 2026-12-21 (user): joining a world sends NOTHING extra - report and mod-icon check stay in their 3-minute rhythm
         inWorld = world;
+        if (linkTries > 0 && now > linkAt) { linkTries--; linkAt = now + 35_000; checkLink(mc.getUser().getName()); }
         try { sendOwnerAnim(); } catch (Throwable ignored) {}
         try { if (Config.get().privacy.icons) pollEmote(mc); } catch (Throwable ignored) {}
         // online from the moment Minecraft is started (also in the main menu) until the game is closed
         if (p.online && now - lastPing > PING_MS) {
             lastPing = now;
             String name = mc.getUser().getName();
-            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"all\":true,\"list\":" + p.list + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
+            if (!async(() -> { if (ping("{\"name\":\"" + clean(name) + "\",\"version\":\"" + VERSION + " " + Updater.mcVersion() + "\",\"all\":true,\"list\":" + p.list + (Config.get().dcLinked ? ",\"member\":" + Config.get().names.member : "") + "}")) reported = true; else retrySoon(); })) lastPing = 0;   // busy: try again next tick
         }
     }
 
@@ -234,6 +235,43 @@ public final class OnlineCounter {
         return true;
     }
 
+    // ---------------------------------------------------------------- linked with our Discord (role "Linked")
+    /** Players on your server with the role "Linked" who switched the Member gradient on: lower case -> name. */
+    private static volatile java.util.Map<String, String> members = java.util.Map.of();
+    private static volatile int linkTries;
+    private static volatile long linkAt;
+
+    static boolean isMember(String name) { return name != null && Config.get().privacy.icons && members.containsKey(name.toLowerCase(java.util.Locale.ROOT)); }
+    static java.util.Collection<String> members() { return Config.get().privacy.icons ? members.values() : java.util.List.of(); }
+
+    /** Extras > Link was used: ask a few times (not longer) whether the bot has linked this account, so the page opens soon. */
+    static void linkSoon() { linkAt = System.currentTimeMillis() + 12_000; linkTries = 4; }
+
+    /** "link" in an answer of /check = this account is linked. An older server does not say it: nothing changes. */
+    private static void readLink(JsonObject o) {
+        if (!o.has("link")) return;
+        boolean l = o.get("link").getAsBoolean();
+        if (l) linkTries = 0;
+        if (l == Config.get().dcLinked) return;
+        Minecraft.getInstance().execute(() -> { Config.get().dcLinked = l; Config.save(); });
+    }
+
+    private static void checkLink(String name) {
+        String n = clean(name);
+        Thread t = new Thread(() -> {
+            try {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/check"))
+                    .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json")
+                    .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"names\":[],\"me\":\"" + n + "\"}", StandardCharsets.UTF_8)).build();
+                HttpResponse<String> r = CLIENT.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if (r.statusCode() == 200) readLink(JsonParser.parseString(r.body()).getAsJsonObject());
+            } catch (Exception ignored) {}
+        }, "XLetxzX-LinkCheck");
+        t.setDaemon(true);
+        t.start();
+    }
+
     // ---------------------------------------------------------------- mod icon next to names
     /** Names (lower case) of players on your server who use XLetxzX Visual´s (and allowed the online counter). */
     private static volatile java.util.Set<String> modUsers = java.util.Set.of();
@@ -263,16 +301,18 @@ public final class OnlineCounter {
         List<String> names = new ArrayList<>();
         for (String n : set) if (n.length() >= 3) names.add(n);
         if (names.isEmpty() || !checking.compareAndSet(false, true)) return;
+        String me = clean(mc.getUser().getName());
         Thread t = new Thread(() -> {
             try {
                 // asked in packs of 90 names (the database allows only 100 values per question)
                 java.util.Set<String> s = new java.util.HashSet<>();
+                java.util.Map<String, String> mem = new java.util.HashMap<>();
                 boolean ok = true;
                 for (int from = 0; from < names.size(); from += 90) {
                     List<String> part = names.subList(from, Math.min(names.size(), from + 90));
                     StringBuilder sb = new StringBuilder("{\"names\":[");
                     for (int i = 0; i < part.size(); i++) { if (i > 0) sb.append(','); sb.append('"').append(part.get(i)).append('"'); }
-                    sb.append("]}");
+                    sb.append("],\"me\":\"").append(me).append("\"}");
                     HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/check"))
                         .timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json")
                         .header("User-Agent", "XLetxzX-Visuals/" + VERSION)
@@ -283,6 +323,9 @@ public final class OnlineCounter {
                         JsonArray a = body.getAsJsonArray("users");
                         if (a != null) for (JsonElement e : a) s.add(e.getAsString().toLowerCase(java.util.Locale.ROOT));
                         readOwnerAnim(body.get("anim"));
+                        readLink(body);
+                        JsonArray ms = body.getAsJsonArray("members");
+                        if (ms != null) for (JsonElement e : ms) { String m = clean(e.getAsString()); if (m.length() >= 3) mem.put(m.toLowerCase(java.util.Locale.ROOT), m); }
                     } else {
                         ok = false;
                         System.out.println("[XLetxzX] mod icons: server answered " + r.statusCode());
@@ -292,6 +335,7 @@ public final class OnlineCounter {
                     if (!s.equals(modUsers) || !loggedOnce) System.out.println("[XLetxzX] mod icons: " + s.size() + " of " + names.size() + " players use XLetxzX Visual´s");
                     loggedOnce = true;
                     modUsers = s;
+                    members = mem;
                 }
             } catch (Exception e) {
                 System.out.println("[XLetxzX] mod icons: check failed - " + e);

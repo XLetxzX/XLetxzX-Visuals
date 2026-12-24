@@ -53,7 +53,7 @@ final class ExtrasInfo {
         TEXT.put(ExtrasPanel.NEA, "More natural movements, for example when eating, climbing or rowing a boat.");
         TEXT.put(ExtrasPanel.NICK, "Shows you with another name. Only you see it, others still see your real name.");
         TEXT.put(ExtrasPanel.NAMES, "Shows your own name above your head when you press F5.");
-        TEXT.put(ExtrasPanel.ANAMES, "Your name in moving colours above your head and in the tab list.");
+        TEXT.put(ExtrasPanel.ANAMES, NameAnim.canUse() ? "Your name in moving colours above your head and in the tab list." : "Your name in a clean grey and black gradient, for everybody with the role \"Linked\".");
         TEXT.put(ExtrasPanel.EFFECTS, "Plays an effect when someone dies, uses a totem or is hit with a mace.");
         TEXT.put(ExtrasPanel.SOUNDS, "Replaces the sounds for hits and other moments with ones you pick.");
         TEXT.put(ExtrasPanel.CHATK, "One key sends a message or command, for example Z sends /home.");

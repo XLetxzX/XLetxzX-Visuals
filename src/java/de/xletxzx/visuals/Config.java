@@ -194,6 +194,8 @@ public class Config {
         public int animHeight = 2;                         // letters go up and down in a wave: pixels (1 - 4)
         public boolean animColors = true;                  // the colour style is on (off = normal name colour)
         public boolean animMove = true;                    // the letters go up and down
+        /** Players with the role "Linked": the grey and black "Member" gradient on their own name is on. */
+        public boolean member = false;
     }
     public Names names = new Names();
 
@@ -468,6 +470,8 @@ public class Config {
     public boolean cleanTitle = true;
     /** Extras start page: the cards run from top to bottom instead of left to right ("Customize this menu"). */
     public boolean extrasDown = false;
+    /** The last answer of the online server: this Minecraft account is linked with our Discord (role "Linked"). */
+    public boolean dcLinked = false;
     /** Small XLetxzX Visual´s icon next to the inventory / creative inventory that opens the menu. */
     public boolean invIcon = true;
     /** Every button / slider in the whole game slides a little to the right on hover (WidgetSlideMixin). */

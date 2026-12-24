@@ -149,7 +149,7 @@ final class Previews {
         java.util.Map.entry(ExtrasPanel.CHIT, "A cleaner swing for the items you pick"),
         java.util.Map.entry(ExtrasPanel.FREELOOK, "Hold Left Alt: the camera turns, your player does not"),
         java.util.Map.entry(ExtrasPanel.WAVY, "Your cape waves like cloth - move the mouse to turn your skin"),
-        java.util.Map.entry(ExtrasPanel.ANAMES, "Your name in moving colours"));
+        java.util.Map.entry(ExtrasPanel.ANAMES, NameAnim.canUse() ? "Your name in moving colours" : "Your name in grey and black"));
 
     private static void generic(int tab, int x, int y, int w) {
         String desc = GENERIC.get(tab);
@@ -168,7 +168,7 @@ final class Previews {
             case ExtrasPanel.FREELOOK -> Config.get().freelook.on;
             case ExtrasPanel.WAVY -> Config.get().wavy.on;
             case ExtrasPanel.NAMES -> Config.get().names.own;
-            case ExtrasPanel.ANAMES -> Config.get().names.anim;
+            case ExtrasPanel.ANAMES -> NameAnim.selfOn();
             default -> null;
         };
         if (on != null) {
