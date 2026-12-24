@@ -812,3 +812,55 @@ Clean Grey White|Clean Grau-Weiß|||||
 Keys & language|Tasten & Sprache|||||
 Keys, language and protection.|Tasten, Sprache und Schutz.|||||
 Your language and all keys of the mod: Settings > Keybinds. More FPS: Extras > Performance.|Deine Sprache und alle Tasten der Mod: Einstellungen > Tasten. Mehr FPS: Extras > Leistung.|||||
+Auction|Auktion|||||
+Start|Starten|||||
+Start again|Neu starten|||||
+End now|Jetzt beenden|||||
+Draw the winner now|Jetzt Gewinner ziehen|||||
+Write it in the chat|In den Chat schreiben|||||
+Design|Design|||||
+Leads right now|Führt gerade|||||
+Winner|Gewinner|||||
+Copied:|Kopiert:|||||
+Draw somebody else|Jemand anderen ziehen|||||
+Start price|Startpreis|||||
+Raise at least|Mindestens erhöhen|||||
+Several payments of one player are added up. Off: only the biggest payment counts.|Mehrere Zahlungen von einem Spieler werden zusammengezählt. Aus: nur die größte zählt.|||||
+Colour|Farbe|||||
+Red|Rot|||||
+Blue|Blau|||||
+Purple|Lila|||||
+Green|Grün|||||
+White|Weiß|||||
+Mod colour|Mod-Farbe|||||
+Player heads|Spieler-Köpfe|||||
+The face of the player in front of the name.|Das Gesicht vom Spieler vor dem Namen.|||||
+Show on screen|Auf dem Bildschirm zeigen|||||
+The card while you play. Open the chat to move it with the mouse.|Die Karte beim Spielen. Öffne den Chat, dann kannst du sie mit der Maus verschieben.|||||
+Reset design|Design zurücksetzen|||||
+Design reset.|Design zurückgesetzt.|||||
+End the auction first.|Beende zuerst die Auktion.|||||
+End the giveaway first.|Beende zuerst das Giveaway.|||||
+Hold the item in your hand first.|Nimm zuerst das Item in die Hand.|||||
+Hold the prize in your hand and click Start. Whoever pays you 1 dollar with /pay is in, everybody once. At the end one of them wins.|Nimm den Preis in die Hand und klick auf Starten. Wer dir mit /pay 1 Dollar zahlt, ist dabei, jeder nur einmal. Am Ende gewinnt einer davon.|||||
+Hold the item in your hand and click Start. Players bid with /pay, the highest bid wins.|Nimm das Item in die Hand und klick auf Starten. Spieler bieten mit /pay, das höchste Gebot gewinnt.|||||
+Auctions and giveaways: other players pay you with /pay, the mod reads it in the chat.|Auktionen und Giveaways: andere Spieler zahlen dir mit /pay, die Mod liest es im Chat mit.|||||
+Auction and giveaway with /pay|Auktion und Giveaway mit /pay|||||
+You are linked|Du bist verlinkt|||||
+Not linked yet|Noch nicht verlinkt|||||
+Waiting for the bot ...|Warte auf den Bot ...|||||
+You have the role "Linked" and the Member name.|Du hast die Rolle "Linked" und den Member-Namen.|||||
+Three small steps and you get the role "Linked".|Drei kleine Schritte und du bekommst die Rolle "Linked".|||||
+Open Animated Names|Animated Names öffnen|||||
+Hide the steps|Schritte verstecken|||||
+Link again|Neu verlinken|||||
+Join our Discord|Komm auf unseren Discord|||||
+The bot and the link channel are there.|Da sind der Bot und der Link-Channel.|||||
+Get your code|Hol dir deinen Code|||||
+Write this in the link channel. The bot sends you the code.|Schreib das in den Link-Channel. Der Bot schickt dir den Code.|||||
+Put in the code|Code eingeben|||||
+Paste it here and click Link.|Füg ihn hier ein und klick auf Link.|||||
+Only use a code that the bot sent to you. A code from somebody else would link your account to their Discord.|Nimm nur einen Code, den der Bot dir geschickt hat. Ein Code von jemand anderem würde deinen Account mit dessen Discord verlinken.|||||
+Undo it: write !unlink in the link channel on Discord.|Rückgängig machen: schreib !unlink in den Link-Channel auf Discord.|||||
+Hide|Verstecken|||||
+What is saved?|Was wird gespeichert?|||||
