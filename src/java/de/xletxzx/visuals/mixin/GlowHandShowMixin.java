@@ -34,8 +34,14 @@ public abstract class GlowHandShowMixin {
         if (GlowHands.own()) cir.setReturnValue(entityOutlineTarget);
     }
 
-    @Inject(method = "doEntityOutline", at = @At("HEAD"), require = 0)
-    private void xletxzx$finish(CallbackInfo ci) { GlowHands.finish(); }
+    //#if MC >= 1.21.5
+    /** The line is shown and the picture is empty again: Minecraft need not lay an empty picture over the whole screen. */
+    @Inject(method = "doEntityOutline", at = @At("HEAD"), cancellable = true, require = 0)
+    private void xletxzx$finish(CallbackInfo ci) { if (GlowHands.finish()) ci.cancel(); }
+    //#else
+    //$$ @Inject(method = "doEntityOutline", at = @At("HEAD"), require = 0)
+    //$$ private void xletxzx$finish(CallbackInfo ci) { GlowHands.finish(); }
+    //#endif
 
     @Inject(method = "doEntityOutline", at = @At("RETURN"), require = 0)
     private void xletxzx$clean(CallbackInfo ci) { GlowHands.clean(); }

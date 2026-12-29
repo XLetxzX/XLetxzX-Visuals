@@ -909,7 +909,9 @@ final class PacksPanel {
     static void preBadge(int right, int y, int kind) {
         String s = kind == 2 ? "PREMIUM" : kind == 1 ? "LINKED" : "PREINSTALLED";   // linked = silver like the Member name, premium = violet
         float k = 0.6f;
-        int tw = Math.round(Ui.w(s) * k), bw = tw + 8, bh = 9, bx = right - bw;
+        // measured with the same font it is drawn with (Ui.w takes the menu font and the translation: the text stuck out of the plate); -1 = empty column after the last letter
+        float tw = (Minecraft.getInstance().font.width(s) - 1) * k;
+        int bw = (int) Math.ceil(tw) + 8, bh = 9, bx = right - bw;
         long now = System.currentTimeMillis();
         // gold gradient that moves from left to right, one column at a time
         for (int i = 0; i < bw; i++) {
@@ -933,7 +935,7 @@ final class PacksPanel {
         Ui.g.fill(bx + 1, y, bx + bw - 1, y + 1, 0x66FFFFFF);
         Ui.g.fill(bx + 1, y + bh - 1, bx + bw - 1, y + bh, 0x55000000);
         Ui.g.pose().pushMatrix();
-        Ui.g.pose().translate(bx + 4f, y + 2.1f);
+        Ui.g.pose().translate(bx + (bw - tw) / 2f, y + (bh - 7 * k) / 2f);
         Ui.g.pose().scale(k, k);
         Ui.g.drawString(Minecraft.getInstance().font, s, 0, 0, kind == 2 ? 0xFFFFFFFF : kind == 1 ? 0xFF17181B : 0xFF3A2600, false);
         Ui.g.pose().popMatrix();

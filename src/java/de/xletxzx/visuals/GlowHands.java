@@ -69,6 +69,8 @@ public final class GlowHands {
     private static boolean FAST = true;
     /** The world's outline picture must be emptied before the shapes go in (at the start and after the world used it). */
     private static boolean dirty = true;
+    /** The texture that was emptied. Minecraft makes a new one when the window size changes or packs are loaded again: old graphics memory is in it (coloured noise). */
+    private static Object seen;
     //#else
     //$$ private static final boolean FAST = false;
     //#endif
@@ -138,6 +140,7 @@ public final class GlowHands {
                     try { mc.levelRenderer.doEntityOutline(); } finally { inside = false; }
                     dirty = true;
                 }
+                if (seen != t.getColorTexture()) { seen = t.getColorTexture(); dirty = true; }   // a new texture: empty all of it, not only the boxes
                 if (dirty || pending) { clear(t, 0, 0, 0); dirty = false; }   // (pending: the last picture was never shown)
                 GlowFast.begin(t);
                 pending = true;
@@ -177,6 +180,9 @@ public final class GlowHands {
      */
     private static void show() {
         if (!pending || failed) return;
+        //#if MC >= 1.21.11 && MC < 26.1
+        if (FAST && GlowFast.direct) { clean(); return; }   // the line is already on the game
+        //#endif
         try {
             RenderTarget t = target();
             //#if MC >= 26.2
@@ -195,7 +201,7 @@ public final class GlowHands {
             Minecraft mc = Minecraft.getInstance();
             //#if MC >= 1.21.11 && MC < 26.1
             if (FAST) {
-                if (!GlowFast.run(target(), LINE, GLOW)) {
+                if (!GlowFast.run(target(), mc.getMainRenderTarget(), LINE, GLOW)) {
                     // shapes were drawn but no box was found: never show them as they are - from now on the old way
                     clear(target(), 0, 0, 0);
                     pending = false;

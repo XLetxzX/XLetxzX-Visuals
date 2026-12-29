@@ -41,7 +41,9 @@ final class GlowFast {
     /** The boxes that have to be emptied again after Minecraft showed the picture. */
     private static final int[][] SHOWN = new int[2][];
 
-    private static RenderPipeline pipeH, pipeV, pipeZero;
+    private static RenderPipeline pipeH, pipeV, pipeGame, pipeZero;
+    /** True = the last line went straight onto the game picture, nothing has to be laid over the whole screen any more. */
+    static boolean direct;
     private static TextureTarget swap;
     /** Line and glow of the left and the right half (each hand can have its own). */
     private static final GpuBuffer[] PARAMS = new GpuBuffer[2];
@@ -80,12 +82,14 @@ final class GlowFast {
         }
     }
 
-    private static RenderPipeline pipe(String name, boolean input) {
+    private static RenderPipeline pipe(String name, boolean input, boolean onGame) {
         RenderPipeline.Builder b = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("xletxzx_visuals", "pipeline/" + name))
+            .withLocation(Identifier.fromNamespaceAndPath("xletxzx_visuals", "pipeline/" + name + (onGame ? "_game" : "")))
             .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
             .withFragmentShader(Identifier.fromNamespaceAndPath("xletxzx_visuals", "post/" + name));
         if (input) b = b.withSampler("InSampler").withUniform("HandGlow", UniformType.UNIFORM_BUFFER);
+        // laid over the game exactly like Minecraft does it with its outline picture
+        if (onGame) b = b.withBlend(com.mojang.blaze3d.pipeline.BlendFunction.ENTITY_OUTLINE_BLIT).withColorWrite(true, false);
         return b.build();
     }
 
@@ -97,13 +101,14 @@ final class GlowFast {
     }
 
     /** Shapes -> line + glow, only inside the boxes. False = nothing was held. */
-    static boolean run(RenderTarget t, int[] line, int[] glow) {
+    static boolean run(RenderTarget t, RenderTarget game, int[] line, int[] glow) {
+        direct = false;
         int r = Math.max(line[0] + glow[0], line[1] + glow[1]), margin = r + 48;   // 48 pixels room: the boxes use the usual hand projection, an item may stick out a little
         int[] v0 = box(0, margin, 0), v1 = box(1, margin, 0);
         SHOWN[0] = v0; SHOWN[1] = v1;
         if (v0 == null && v1 == null) return false;
         int[] h0 = box(0, margin, r), h1 = box(1, margin, r);
-        if (pipeH == null) { pipeH = pipe("hand_glow2_h", true); pipeV = pipe("hand_glow2_v", true); pipeZero = pipe("hand_glow_zero", false); }
+        if (pipeH == null) { pipeH = pipe("hand_glow2_h", true, false); pipeV = pipe("hand_glow2_v", true, false); pipeGame = pipe("hand_glow2_v", true, true); pipeZero = pipe("hand_glow_zero", false, false); }
         if (swap == null) swap = new TextureTarget("xletxzx glow hands", t.width, t.height, false);
         else if (swap.width != t.width || swap.height != t.height) swap.resize(t.width, t.height);
         for (int s = 0; s < 2; s++) params(s, line[s], glow[s]);
@@ -115,12 +120,15 @@ final class GlowFast {
             p.bindTexture("InSampler", t.getColorTextureView(), sampler);
             draw(p, h0, h1);
         }
-        try (RenderPass p = enc.createRenderPass(() -> "xletxzx glow hands 2", t.getColorTextureView(), OptionalInt.empty())) {
-            p.setPipeline(pipeV);
+        // same size: straight onto the game, only inside the boxes (no picture over the whole screen)
+        boolean onGame = game != null && game.width == t.width && game.height == t.height;
+        try (RenderPass p = enc.createRenderPass(() -> "xletxzx glow hands 2", (onGame ? game : t).getColorTextureView(), OptionalInt.empty())) {
+            p.setPipeline(onGame ? pipeGame : pipeV);
             RenderSystem.bindDefaultUniforms(p);
             p.bindTexture("InSampler", swap.getColorTextureView(), sampler);
             draw(p, v0, v1);
         }
+        direct = onGame;
         return true;
     }
 

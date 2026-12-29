@@ -4474,6 +4474,12 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "! Chat command: /xv opens the menu now (before: /XLetxzXVisuals)",
+                "! Simply No Shading: works again when the pack of the mod was missing in the pack list, right pack number for 26.4, clouds in 1.21.4",
+                "! After an update the textures are not loaded a second time any more when nothing in them changed",
+                "! Glow Hands: needs less power, the line is only drawn around the items and not over the whole screen any more",
+                "! Glow Hands: no coloured noise in the middle of the screen any more after changing the window size or loading packs",
+                "! TXT: the PREINSTALLED, LINKED and PREMIUM badges fit their text now, nothing sticks out any more",
                 "* Shield Status: strong colours over the whole shield (also with a banner on it), only on your own shield, now also in 1.21.4 and 1.21.8",
                 "+ Premium: the menu shows now how you get it - just open a General Support ticket on our Discord",
                 "+ Title screen: when your launcher or another mod has its own start screen, ours goes off by itself (you can switch that)",

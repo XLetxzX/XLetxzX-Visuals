@@ -70,7 +70,9 @@ final class Tweaks {
 
     /** The pack number of this Minecraft version. 1.21.4 / 1.21.8 do not load a pack without "pack_format" at all. */
     private static final String FORMAT =
-        //#if MC >= 26.3
+        //#if MC >= 26.4
+        //$$ "\"min_format\":[104,0],\"max_format\":[104,0]";
+        //#elif MC >= 26.3
         //$$ "\"min_format\":[97,1],\"max_format\":[97,1]";
         //#elif MC >= 26.1
         //$$ "\"min_format\":[88,0],\"max_format\":[88,0]";
@@ -90,9 +92,33 @@ final class Tweaks {
     static void renewIfOld() {
         try {
             Path f = madeFile();
-            if (Files.exists(f) && Files.readString(f, StandardCharsets.UTF_8).equals(madeBy())) return;
-            if (any(Config.get().tweaks) || !PacksPanel.currentMix().isEmpty()) rebuild(true); else remember();
+            if (Files.exists(f) && Files.readString(f, StandardCharsets.UTF_8).equals(madeBy())) {
+                // something of it is switched on, but the pack fell out of the pack list (launcher, other version, failed loading): on again
+                if ((any(Config.get().tweaks) || !PacksPanel.currentMix().isEmpty())
+                    && !Minecraft.getInstance().getResourcePackRepository().getSelectedIds().contains(id())) PackManager.setEnabled(id(), true, false);
+                return;
+            }
+            if (!any(Config.get().tweaks) && PacksPanel.currentMix().isEmpty()) { remember(); return; }
+            // a new mod build mostly makes exactly the same files: then nothing is loaded again (that came right after joining a server)
+            java.util.Map<String, Long> before = files();
+            boolean on = write();
+            boolean same = before.equals(files()) && on == Minecraft.getInstance().getResourcePackRepository().getSelectedIds().contains(id());
+            if (!same) PackManager.setEnabled(id(), on, true);
         } catch (Throwable e) { System.err.println("[XLetxzX] Pack check failed: " + e); }
+    }
+
+    /** Every file of our pack with its checksum. */
+    private static java.util.Map<String, Long> files() throws Exception {
+        java.util.Map<String, Long> m = new java.util.TreeMap<>();
+        if (!Files.isDirectory(dir())) return m;
+        try (Stream<Path> s = Files.walk(dir())) {
+            for (Path p : (Iterable<Path>) s.filter(Files::isRegularFile)::iterator) {
+                java.util.zip.CRC32 c = new java.util.zip.CRC32();
+                c.update(Files.readAllBytes(p));
+                m.put(dir().relativize(p).toString(), c.getValue());
+            }
+        }
+        return m;
     }
 
     private static void remember() throws Exception {
@@ -139,6 +165,12 @@ final class Tweaks {
 
     /** Rebuilds the single generated pack "XLetxzX Visual´s" (tweaks + texture mix) and reloads. */
     static void rebuild(boolean reload) {
+        boolean on = write();
+        PackManager.setEnabled(id(), on, reload);
+    }
+
+    /** Writes the files of the pack, loads nothing. True = there is something in it. */
+    private static boolean write() {
         Minecraft mc = Minecraft.getInstance();
         Config.Tweaks t = Config.get().tweaks;
         boolean tw = any(t);
@@ -157,7 +189,7 @@ final class Tweaks {
         }
         dirty = false;
         lastSig = sig(t);
-        PackManager.setEnabled(id(), tw || mixOn, reload);
+        return tw || mixOn;
     }
 
     private static void generate(ResourceManager rm, Config.Tweaks t) throws Exception {
