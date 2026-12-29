@@ -16,11 +16,39 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
-/** Tints the held shield by its state and applies the Opacity Editor opacity. */
+/** Shield Status (a colour layer over the own shield), the size of the shield and the Opacity Editor opacity. */
 @Mixin(targets = "net.minecraft.client.renderer.special.ShieldSpecialRenderer")
 public abstract class ShieldMixin {
     private static int xletxzx$logs;
+    //#if MC >= 1.21.11
+    @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private net.minecraft.client.model.object.equipment.ShieldModel model;
+    //#else
+    //$$ @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private net.minecraft.client.model.ShieldModel model;
+    //#endif
 
+    /** Shield Status: the whole shield once more on top of itself, see-through in the colour of its state. */
+    private void xletxzx$status(ItemDisplayContext c, PoseStack p, SubmitNodeCollector n, int l, int o) {
+        int col = ShieldFx.layer(c);
+        if (col == 0) return;
+        p.pushPose();
+        try {
+            //#if MC < 26.1
+            p.scale(1f, -1f, -1f);   // like Minecraft itself does it for the shield (26.x: already done outside)
+            //#endif
+            net.minecraft.client.renderer.rendertype.RenderType rt = RenderTypes.entityTranslucent(ShieldFx.white());
+            //#if MC >= 26.3
+            //$$ n.order(50).submitModel(model, net.minecraft.util.Unit.INSTANCE, p, rt, l, o, col, null, 0);
+            //#elif MC >= 1.21.9
+            n.order(50).submitModel(model, net.minecraft.util.Unit.INSTANCE, p, rt, l, o, col, null, 0, null);
+            //#else
+            //$$ if (n instanceof net.minecraft.client.renderer.MultiBufferSource.BufferSource b) b.endBatch();   // the shield and its banner first
+            //$$ model.renderToBuffer(p, n.getBuffer(rt), l, o, col);
+            //#endif
+        } catch (Throwable ex) {
+            if (xletxzx$logs++ < 3) System.out.println("[XLetxzX] shield status error: " + ex);
+        }
+        p.popPose();
+    }
     /** Small shield: scales the shield model itself (works in hand and from outside). */
     //#if MC >= 26.1
     //$$ @Inject(method = "submit", at = @At("HEAD"), require = 0)
@@ -69,22 +97,12 @@ public abstract class ShieldMixin {
     //$$ @Inject(method = "render(Lnet/minecraft/core/component/DataComponentMap;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IIZ)V", at = @At("RETURN"), require = 0)
     //$$ private void xletxzx$smallTail(DataComponentMap m, ItemDisplayContext c, PoseStack p, SubmitNodeCollector n, int l, int o, boolean f, CallbackInfo ci) {
     //#endif
+        xletxzx$status(c, p, n, l, o);
         p.popPose();
     }
 
-    //#if MC >= 26.1
-    //$$ // shield colour (26.x: the whole shield model is handed over, opacity does not work there)
-    //#if MC >= 26.3
-    //$$ @org.spongepowered.asm.mixin.injection.ModifyArg(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;I)V"), index = 5, require = 0)
-    //$$ private int xletxzx$tint(int tint) { try { return ShieldFx.tint(tint); } catch (Throwable t) { return tint; } }
-    //$$ @org.spongepowered.asm.mixin.injection.ModifyArg(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"), index = 6, require = 0)
-    //$$ private int xletxzx$tint2(int tint) { try { return ShieldFx.tint(tint); } catch (Throwable t) { return tint; } }
-    //#else
-    //$$ @org.spongepowered.asm.mixin.injection.ModifyArg(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"), index = 5, require = 0)
-    //$$ private int xletxzx$tint(int tint) { try { return ShieldFx.tint(tint); } catch (Throwable t) { return tint; } }
-    //#endif
-    //#elif MC >= 1.21.9
-    // shield colour / opacity (1.21.9+: the model part is handed over as a submit node)
+    //#if MC >= 1.21.9 && MC < 26.1
+    // shield opacity (1.21.9+: the model part is handed over as a submit node; 26.x hands over the whole model, no opacity there)
     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "submit",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModelPart(Lnet/minecraft/client/model/geom/ModelPart;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZZILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;I)V"),
         require = 0)
@@ -96,7 +114,6 @@ public abstract class ShieldMixin {
         net.minecraft.client.renderer.rendertype.RenderType rt = type;
         boolean last = false;
         try {
-            col = ShieldFx.tint(tint);
             int al = ThirdItem.alpha;
             if (al < 100 && sprite != null) {
                 int a = Math.max(0, Math.min(255, al * 255 / 100));

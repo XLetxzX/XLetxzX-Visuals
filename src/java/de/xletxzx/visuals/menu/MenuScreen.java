@@ -4474,6 +4474,7 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "* Shield Status: strong colours over the whole shield (also with a banner on it), only on your own shield, now also in 1.21.4 and 1.21.8",
                 "+ Premium: the menu shows now how you get it - just open a General Support ticket on our Discord",
                 "+ Title screen: when your launcher or another mod has its own start screen, ours goes off by itself (you can switch that)",
                 "* Fonts: Galactic and Illager are gone, nobody could read them",

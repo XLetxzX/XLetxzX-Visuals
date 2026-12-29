@@ -1,53 +1,59 @@
 package de.xletxzx.visuals;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Computes the tint of the own shield from its state. */
+/**
+ * Shield Status: the colour of the own shield in first person. ShieldMixin draws it as a see-through layer over the whole
+ * shield (multiplying it into the brown wood made every colour nearly brown, and a banner on the shield stayed as it was).
+ */
 public final class ShieldFx {
     private ShieldFx() {}
 
-    private static int mix(int a, int b, float t) {
-        int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
-        int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
-        int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
-        return 0xFF000000 | (r << 16) | (g << 8) | bl;
-    }
+    /** How much of the shield the colour covers at 100 % opacity. */
+    private static final float COVER = 0.6f;
 
-    private static int toned(int col) { return mix(0xFFFFFFFF, Tone.c(ExtrasPanel.SHIELD, col), 0.7f * Tone.get(ExtrasPanel.SHIELD, 2) / 100f); }
-
-    /** Returns the ARGB tint to use, or {@code orig} when nothing should change. */
-    public static int tint(int orig) {
+    /** ARGB of the colour layer for the shield that is drawn right now, 0 = none (other players, inventory, F5 ...). */
+    public static int layer(ItemDisplayContext ctx) {
         try {
+            boolean right = ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+            if (!right && ctx != ItemDisplayContext.FIRST_PERSON_LEFT_HAND) return 0;
             Config.Shield c = Config.get().shield;
-            if (!c.on) return orig;
-            Minecraft mc = Minecraft.getInstance();
-            Player p = mc.player;
-            if (p == null || !mc.options.getCameraType().isFirstPerson()) return orig;
-            ItemStack st = p.getMainHandItem().is(Items.SHIELD) ? p.getMainHandItem() : p.getOffhandItem();
-            if (!st.is(Items.SHIELD)) return orig;
+            if (c == null || !c.on) return 0;
+            Player p = Minecraft.getInstance().player;
+            if (p == null) return 0;
+            InteractionHand hand = right == (p.getMainArm() == HumanoidArm.RIGHT) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+            ItemStack st = p.getItemInHand(hand);
+            if (!st.is(Items.SHIELD)) return 0;
             float cd = p.getCooldowns().getCooldownPercent(st, 0f);
-            int col;
-            if (cd > 0f) {
-                if (!c.tintDisabled) return orig;
-                col = c.fade ? mix(0xFFFFFFFF, c.disabled, 0.25f + 0.75f * cd) : c.disabled;
-                return toned(col);
-            }
-            if (p.isBlocking()) {
-                if (!c.tintBlock) return orig;
-                col = c.block;
-            } else if (p.isUsingItem() && p.getUseItem().is(Items.SHIELD)) {
-                if (!c.tintRaise) return orig;
-                col = c.raise;
-            } else {
-                if (!c.tintReady) return orig;
-                col = c.ready;
-            }
-            return toned(col);
+            boolean using = p.isUsingItem() && p.getUsedItemHand() == hand && p.getUseItem().is(Items.SHIELD);
+            return pick(c, cd, using, using && p.isBlocking(), Tone.c(ExtrasPanel.SHIELD, 0xFF000000) >>> 24, ThirdItem.alpha);
         } catch (Throwable t) {
-            return orig;
+            return 0;
         }
     }
+
+    /** The colour for one state; cd = 1 just disabled ... 0 ready again, tone 0-255 and alpha 0-100 = the opacity settings. */
+    static int pick(Config.Shield c, float cd, boolean using, boolean blocking, int tone, int alpha) {
+        boolean show;
+        int col;
+        float a = COVER;
+        if (cd > 0f) {
+            show = c.tintDisabled; col = c.disabled;
+            if (c.fade) a *= 0.3f + 0.7f * Math.min(1f, cd);
+        } else if (blocking) { show = c.tintBlock; col = c.block; }
+        else if (using) { show = c.tintRaise; col = c.raise; }
+        else { show = c.tintReady; col = c.ready; }
+        if (!show) return 0;
+        int al = Math.round(a * tone * Math.max(0, Math.min(100, alpha)) / 100f);
+        return al <= 0 ? 0 : al << 24 | Tone.rgb(ExtrasPanel.SHIELD, col & 0xFFFFFF);
+    }
+
+    public static Identifier white() { return Cosmetics3D.white(); }
 }
