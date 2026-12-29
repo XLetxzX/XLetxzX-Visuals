@@ -907,7 +907,6 @@ Type in your code first (step 1).|Gib zuerst deinen Code ein (Schritt 1).|||||
 The team looks at your ticket. If they say yes, your code and your icon come with one of the next updates.|Das Team schaut sich dein Ticket an. Wenn es Ja sagt, kommen dein Code und dein Icon mit einem der nächsten Updates.|||||
 More icons: Creator Code|Mehr Icons: Creator Code|||||
 Type in the code of a creator and get their icon. With the role Linked you can apply for your own code.|Gib den Code von einem Creator ein und bekomm sein Icon. Mit der Rolle Linked kannst du dich für einen eigenen Code bewerben.|||||
-Needs the role Premium|Braucht die Rolle Premium|||||
 Premium|Premium|||||
 Premium is on: every animated name, all overlays and 30 extra colours in TXT.|Premium ist an: alle animierten Namen, jedes Overlay und 30 Extra-Farben in TXT.|||||
 With Premium you can make every animated name yourself, wear all overlays and use 30 extra colours for crystals, totems, swords and more in TXT.|Mit Premium kannst du jeden animierten Namen selbst machen, jedes Overlay tragen und 30 Extra-Farben für Crystals, Totems, Schwerter und mehr in TXT benutzen.|||||
@@ -1002,11 +1001,16 @@ Only in singleplayer: press jump twice to fly. Never on servers.|Nur im Singlepl
 Robot|Roboter|||||
 Frog|Frosch|||||
 Penguin|Pinguin|||||
-Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics).|Auch mit Premium: Messer und andere Looks fÃ¼r dein Schwert, KostÃ¼me, vier besondere FlÃ¼gel, die groÃŸen bewegten Himmel, Spiegel-Wasser, Ketten, Regen und Schneesturm, Cyberspace, Mobs aus Glas und der Drache (Extras > Cosmetics).|||||
+Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics).|Auch mit Premium: Messer und andere Looks für dein Schwert, Kostüme, vier besondere Flügel, die großen bewegten Himmel, Spiegel-Wasser, Ketten, Regen und Schneesturm, Cyberspace, Mobs aus Glas und der Drache (Extras > Cosmetics).|||||
 Trident|Dreizack|||||
 Trident, elytra, fireworks and wind charges|Dreizack, Elytra, Feuerwerk und Windkugeln|||||
-Swords, axes, trident and the mace|Schwerter, Ã„xte, Dreizack und die Mace|||||
+Swords, axes, trident and the mace|Schwerter, Äxte, Dreizack und die Mace|||||
 Tools|Werkzeuge|||||
 Pickaxes, shovels, hoes, shears and the fishing rod|Spitzhacken, Schaufeln, Hacken, Schere und die Angel|||||
 Items & materials|Items & Materialien|||||
-Buckets, food, throwables, horse armour, ingots and gems|Eimer, Essen, Wurf-Items, PferderÃ¼stung, Barren und Edelsteine|||||
+Buckets, food, throwables, horse armour, ingots and gems|Eimer, Essen, Wurf-Items, Pferderüstung, Barren und Edelsteine|||||
+Premium: open a ticket|Premium: Ticket aufmachen|||||
+Do you want Premium? Just open a General Support ticket on our Discord.|Willst du Premium? Mach einfach ein General-Support-Ticket auf unserem Discord auf.|||||
+Make room for other start screens|Platz machen für andere Startbildschirme|||||
+When a launcher or another mod has its own start screen, ours goes off by itself.|Hat ein Launcher oder eine andere Mod einen eigenen Startbildschirm, geht unserer von selbst aus.|||||
+Off right now, this one has its own start screen:|Gerade aus, einen eigenen Startbildschirm hat:|||||

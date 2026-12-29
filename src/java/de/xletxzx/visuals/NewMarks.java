@@ -22,6 +22,7 @@ public final class NewMarks {
         OPTIONS.put(ExtrasPanel.EFFECTS, List.of("Own mace sound", "Lowest fall height", "Only players", "Only this close to me"));
         OPTIONS.put(ExtrasPanel.GLOWH, List.of("The shield too", "Own look for this item", "Glow placed blocks and crystals", "Glow size", "Glow strength", "Soft pulse"));
         OPTIONS.put(ExtrasPanel.POP, List.of("Higher / lower", "Jump on a new pop", "Second colour from", "Third colour from", "Totem size", "Left / right", "Up / down"));
+        OPTIONS.put(ExtrasPanel.TITLE, List.of("Make room for other start screens"));
         OPTIONS.put(ExtrasPanel.TWEAKS, List.of("Invisibility"));
         OPTIONS.put(ExtrasPanel.CHIT, List.of("1.8 hit", "Bedrock hit"));
         OPTIONS.put(ExtrasPanel.COS, List.of("Costumes", "Weapons", "Skies", "World"));

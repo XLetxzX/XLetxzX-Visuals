@@ -327,8 +327,14 @@ public final class Bridge {
     }
 
     /** Title screen: true = the XLetxzX one, false = Minecraft's own. */
-    public static boolean cleanTitle() { return Config.get().cleanTitle; }
-    public static void setCleanTitle(boolean on) { Config.get().cleanTitle = on; Config.save(); }
+    public static boolean cleanTitle() { return TitleGuard.on(); }
+    /** On while somebody else has a start screen: the player wants ours anyway. */
+    public static void setCleanTitle(boolean on) {
+        Config c = Config.get();
+        if (on && TitleGuard.madeRoom()) c.titleAuto = false;
+        c.cleanTitle = on;
+        Config.save();
+    }
 
     public static void setModIcons(boolean on) { Config.get().privacy.icons = on; Config.save(); }
 
@@ -453,16 +459,16 @@ public final class Bridge {
         PresetsPanel.render(x, y, w, h);
     }
 
-    public static String[] fontNames() { return Ui.FONTS; }
-    public static int fontIndex() { return Config.get().font; }
-    public static void setFont(int i) { Config.get().font = i; Config.save(); }
+    public static String[] fontNames() { return Ui.FONT_NAMES; }
+    public static int fontIndex() { return Ui.fontPos(Config.get().font); }
+    public static void setFont(int i) { Config.get().font = Ui.FONT_LIST[i]; Config.save(); }
     public static boolean fontFlag(int k) { Config c = Config.get(); return k == 0 ? c.fontBold : k == 1 ? c.fontItalic : c.fontUnderline; }
     public static void setFontFlag(int k, boolean v) {
         Config c = Config.get();
         if (k == 0) c.fontBold = v; else if (k == 1) c.fontItalic = v; else c.fontUnderline = v;
         Config.save();
     }
-    public static void drawFontSample(Object g, int i, String s, int x, int y, int color) { Ui.sample((GuiGraphics) g, i, s, x, y, color); }
+    public static void drawFontSample(Object g, int i, String s, int x, int y, int color) { Ui.sample((GuiGraphics) g, Ui.FONT_LIST[i], s, x, y, color); }
     public static int textColor() { int t = de.xletxzx.visuals.menu.Config.get().textCol; return t == 0 ? 0xFFFFFFFF : t; }
     public static void setTextColor(int c) { de.xletxzx.visuals.menu.Config.get().textCol = c == 0xFFFFFFFF ? 0 : c; de.xletxzx.visuals.menu.Config.save(); }
     public static void setMenuAlpha(int a) { Config.get().bgAlpha = Math.max(25, Math.min(255, a)); Config.save(); }

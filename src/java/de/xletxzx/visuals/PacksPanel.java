@@ -882,7 +882,7 @@ final class PacksPanel {
                 Emoji.draw(Ui.g, "lock", cx - 9, cy - 14, 18);
                 Ui.textC("Locked", cx, cy + 7, 0xFFFFFFFF);
                 Ui.text(Ui.fit(packName(f), cw - 12), px + 7, py + chh - 24, 0xFFB8BACB);
-                Ui.text(Ui.fit(Tr.t(Preinstalled.premiumOnly(f) && NameAnim.linked() ? "Needs the role Premium" : "Link to unlock"), cw - 12), px + 7, py + chh - 12, hv ? 0xFFFFFFFF : Ui.dim());
+                Ui.text(Ui.fit(Tr.t(Preinstalled.premiumOnly(f) && NameAnim.linked() ? "Premium: open a ticket" : "Link to unlock"), cw - 12), px + 7, py + chh - 12, hv ? 0xFFFFFFFF : Ui.dim());
                 if (hv && Ui.pressed) { Ui.pressed = false; if (!NameAnim.linked()) wantLink = true; }
                 continue;
             }

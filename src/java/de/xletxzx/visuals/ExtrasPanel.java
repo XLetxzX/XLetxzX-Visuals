@@ -2023,7 +2023,7 @@ private int featuresOn() {
         s.offsetMs = sl("lyo", "Timing (if they are early / late)", (s.offsetMs > 0 ? "+" : "") + s.offsetMs + " ms", x, y, w, s.offsetMs, -1500, 1500); y += 28;
 
         y = section("Font", x, y, w);
-        s.font = cycle("Font", Ui.FONTS, Math.max(0, Math.min(Ui.FONTS.length - 1, s.font)), x, y, w); y += 22;
+        s.font = Ui.FONT_LIST[cycle("Font", Ui.FONT_NAMES, Ui.fontPos(s.font), x, y, w)]; y += 22;
         {   // preview of the chosen font and style
             Ui.card(x, y, w, 22, false, false);
             String pv = s.upper ? "NEVER GONNA GIVE YOU UP" : "Never gonna give you up";
@@ -2236,11 +2236,11 @@ private int featuresOn() {
         Ui.text("Fonts", x, y, Ui.text());
         y += 16;
         y = section("Font", x, y, w);
-        int fn = Ui.FONTS.length, cols = Math.max(2, Math.min(4, w / 120)), fw = (w - 4 * (cols - 1)) / cols;
+        int fn = Ui.FONT_LIST.length, cols = Math.max(2, Math.min(4, w / 120)), fw = (w - 4 * (cols - 1)) / cols;
         for (int i = 0; i < fn; i++) {
             int fx = x + (i % cols) * (fw + 4), fy = y + (i / cols) * 22;
-            if (Ui.button("", fx, fy, fw, 18, c.font == i)) c.font = i;
-            Ui.sample(Ui.g, i, Ui.fit(Ui.FONTS[i], fw - 8), fx + 4, fy + 5, 0xFFFFFFFF);
+            int f = Ui.FONT_LIST[i]; if (Ui.button("", fx, fy, fw, 18, Ui.fontPos(c.font) == i)) c.font = f;
+            Ui.sample(Ui.g, f, Ui.fit(Ui.FONTS[f], fw - 8), fx + 4, fy + 5, 0xFFFFFFFF);
         }
         y += ((fn + cols - 1) / cols) * 22 + 6;
         c.fontBold = tog("Bold text", x, y, w, c.fontBold); y += 20;
@@ -2421,7 +2421,7 @@ private int featuresOn() {
         PacksPanel.preBadge(x + w - 5, top + 5, 2);
         y = para("With Premium you can make every animated name yourself, wear all overlays and use 30 extra colours for crystals, totems, swords and more in TXT.", x, y, w, Ui.text()) + 4;
         y = para("Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics).", x, y, w, Ui.text()) + 4;
-        y = para("Premium is a role on our Discord. Your Minecraft account must be linked too, then the mod sees it by itself.", x, y, w, Ui.muted());
+        y = para("Premium is a role on our Discord. Your Minecraft account must be linked too, then the mod sees it by itself.", x, y, w, Ui.muted()) + 4; if (!NameAnim.premium()) y = premiumTicket(x, y, w);
         return y + 12;
     }
 
@@ -3432,10 +3432,15 @@ private int featuresOn() {
         return cur;
     }
 
+    /** The way to get it: only a ticket, no price (user 2026-12-29). */
+    private int premiumTicket(int x, int y, int w) {
+        return para("Do you want Premium? Just open a General Support ticket on our Discord.", x, y, w, Ui.text());
+    }
+
     /** "These are for the role Premium" with the way to link the account. Nothing for whoever has it. */
     private int premiumNote(int x, int y, int w) {
         if (PremiumThings.can()) return y;
-        y = para(NameAnim.linked() ? "These are for the role Premium on our Discord." : "These are for the role Premium on our Discord. Your Minecraft account must be linked too.", x, y, w, 0xFFD9A0FF) + 6;
+        y = para(NameAnim.linked() ? "These are for the role Premium on our Discord." : "These are for the role Premium on our Discord. Your Minecraft account must be linked too.", x, y, w, 0xFFD9A0FF) + 4; y = premiumTicket(x, y, w) + 6;
         if (!NameAnim.linked()) { if (Ui.button("Link to unlock", x, y, w, 18, true)) after = () -> setTab(LINK); y += 26; }
         return y;
     }
@@ -3514,7 +3519,10 @@ private int featuresOn() {
     private int titleTab(int x, int y, int w) {
         Config c = Config.get();
         y = header("#monitor", "Title Screen", "The clean XLetxzX Visual´s main menu", x, y, w);
-        c.cleanTitle = togD("Clean title screen", "Big XLetxzX Visual´s title, Play / Options / Quit, Discord - instead of Minecraft's menu.", x, y, w, c.cleanTitle); y += 30;
+        boolean ours = togD("Clean title screen", "Big XLetxzX Visual´s title, Play / Options / Quit, Discord - instead of Minecraft's menu.", x, y, w, TitleGuard.on()); y += 30;
+        if (ours != TitleGuard.on()) Bridge.setCleanTitle(ours);
+        c.titleAuto = togD("Make room for other start screens", "When a launcher or another mod has its own start screen, ours goes off by itself.", x, y, w, c.titleAuto); y += 30;
+        if (TitleGuard.madeRoom()) { Ui.text(Ui.fit(Tr.t("Off right now, this one has its own start screen:") + " " + TitleGuard.who(), w), x, y, 0xFFFFC857); y += 16; }
         c.invIcon = togD("Mod icon in inventory and pause menu", "Your head left of the inventory, creative inventory and \"Back to Game\".", x, y, w, c.invIcon); y += 30;
         c.slideButtons = togD("Slide buttons everywhere", "Every button in Minecraft slides a little when the mouse goes over it.", x, y, w, c.slideButtons); y += 34;
         Ui.text(Ui.fit("Title colour: click the small colour button bottom left on the title screen.", w), x, y, Ui.muted()); y += 14;

@@ -84,7 +84,8 @@ final class LookPanel {
         // plain buttons, one click = the other choice
         int bw = (w - 6) / 2, bx = x + bw + 6, br = w - bw - 6;
         if (Ui.button(two("Extras cards", vc.extrasDown ? "Up / down" : "Left / right"), x, y, bw, 18, vc.extrasDown)) { vc.extrasDown = !vc.extrasDown; de.xletxzx.visuals.Config.save(); }
-        if (Ui.button(two("Title screen", vc.cleanTitle ? "XLetxzX" : "Minecraft"), bx, y, br, 18, vc.cleanTitle)) Bridge.setCleanTitle(!vc.cleanTitle);
+        boolean ours = TitleGuard.on();
+        if (Ui.button(two("Title screen", ours ? "XLetxzX" : TitleGuard.madeRoom() ? TitleGuard.who() : "Minecraft"), bx, y, br, 18, ours)) Bridge.setCleanTitle(!ours);
         y += 23;
         // MenuScreen makes the new size / look right after this
         if (Ui.button(two("Full screen", c.fullScreen ? "ON" : "OFF"), x, y, bw, 18, c.fullScreen)) { c.fullScreen = !c.fullScreen; Config.save(); }

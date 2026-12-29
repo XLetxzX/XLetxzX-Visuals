@@ -1,6 +1,6 @@
 package de.xletxzx.visuals.mixin;
 
-import de.xletxzx.visuals.Config;
+import de.xletxzx.visuals.TitleGuard;
 import de.xletxzx.visuals.XTitleScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,9 +19,10 @@ public abstract class TitleSwapMixin {
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true, require = 0)
     private Screen xletxzx$cleanTitle(Screen s) {
         try {
-            if (s != null && s.getClass() == TitleScreen.class && Config.get().cleanTitle) return new XTitleScreen();
+            // not when the launcher or another mod has its own start screen (TitleGuard)
+            if (s != null && s.getClass() == TitleScreen.class && TitleGuard.on()) { TitleGuard.opened(); return new XTitleScreen(); }
             // switched to Minecraft's own title screen in the settings: also when going back to the old one
-            if (s != null && s.getClass() == XTitleScreen.class && !Config.get().cleanTitle) return new TitleScreen();
+            if (s != null && s.getClass() == XTitleScreen.class && !TitleGuard.on()) return new TitleScreen();
         } catch (Throwable t) { System.err.println("[XLetxzX] title screen: " + t); }
         return s;
     }

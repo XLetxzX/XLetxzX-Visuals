@@ -52,10 +52,12 @@ public class XTitleScreen extends TitleScreen {
      * opened it in its own way) - then ours is shown now.
      */
     static void ensure(Minecraft mc) {
-        if (swapFailed || !Config.get().cleanTitle) return;
+        TitleGuard.watch(de.xletxzx.visuals.V.screen(mc));
+        if (swapFailed || !TitleGuard.on()) return;
         Screen s = de.xletxzx.visuals.V.screen(mc);
-        if (!(s instanceof TitleScreen) || s instanceof XTitleScreen) return;
+        if (s == null || s.getClass() != TitleScreen.class) return;   // the start screen of another mod stays (user 2026-12-29)
         try {
+            TitleGuard.opened();
             de.xletxzx.visuals.V.setScreen(mc, new XTitleScreen());
             System.out.println("[XLetxzX] title screen: " + s.getClass().getName() + " replaced");
         } catch (Throwable t) {

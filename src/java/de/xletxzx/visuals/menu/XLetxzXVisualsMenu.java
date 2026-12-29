@@ -103,20 +103,8 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
             if (id.equals("oneconfig") || id.equals("meteor-client") || id.contains("anubis") || id.equals("nrcclient") || id.equals("axiom")
                 || id.equals("feather") || id.startsWith("feather-") || id.equals("labymod") || id.equals("liquidbounce")) s.append(id).append(' ');
         }
-        // clients that are no Fabric mod: they are part of the start line or of the classes
-        String line = (System.getProperty("minecraft.launcher.brand", "") + " " + System.getProperty("sun.java.command", "") + " "
-            + System.getProperty("java.class.path", "")).toLowerCase(java.util.Locale.ROOT);
-        String[][] clients = {
-            {"lunar", "lunarclient", "moonsworth", "com/moonsworth/lunar/genesis/Genesis.class"},
-            {"feather", ".feather", "digitalingot", "net/digitalingot/feather/Feather.class"},
-            {"badlion", "badlion", "badlion", "net/badlion/client/Client.class"},
-            {"labymod", "labymod", "labymod", "net/labymod/api/Laby.class"}};
-        for (String[] c : clients) {
-            if (s.indexOf(c[0]) >= 0) continue;
-            boolean there = line.contains(c[1]) || line.contains(c[2]);
-            try { there |= XLetxzXVisualsMenu.class.getClassLoader().getResource(c[3]) != null; } catch (Throwable ignored) {}
-            if (there) s.append(c[0]).append(' ');
-        }
+        // clients that are no Fabric mod
+        for (String c : de.xletxzx.visuals.TitleGuard.clients().split(" ")) if (!c.isEmpty() && s.indexOf(c) < 0) s.append(c).append(' ');
         return s.toString();
     }
 

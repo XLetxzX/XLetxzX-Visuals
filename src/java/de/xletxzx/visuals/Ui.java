@@ -142,11 +142,16 @@ final class Ui {
         "Droid Sans", "Droid Sans Bold", "Droid Serif", "Droid Serif Bold", "Droid Serif Italic",
         "Fira Code", "Fira Code Bold", "JetBrains Mono", "JetBrains Mono ExtraBold", "JetBrains Mono Light", "Inter Tight Light",
         "Poppins Small", "Roboto Small", "Roboto Bold Small", "Fira Sans Small", "JetBrains Mono Small"};
-    private static final String[] FONT_IDS = {null, "uniform", "alt", "illageralt", "include/unifont", "xletxzx:poppins", "xletxzx:poppinsb", "xletxzx:fira", "xletxzx:comic", "xletxzx:mono", "xletxzx:anton", "xletxzx:archivo", "xletxzx:crimson",
+    private static final String[] FONT_IDS = {null, "uniform", null, null, "include/unifont", "xletxzx:poppins", "xletxzx:poppinsb", "xletxzx:fira", "xletxzx:comic", "xletxzx:mono", "xletxzx:anton", "xletxzx:archivo", "xletxzx:crimson",
         "xletxzx:roboto", "xletxzx:robotol", "xletxzx:robotom", "xletxzx:robotob", "xletxzx:robotobl", "xletxzx:robotoc", "xletxzx:robotoi",
         "xletxzx:droid", "xletxzx:droidb", "xletxzx:droidserif", "xletxzx:droidserifb", "xletxzx:droidserifi",
         "xletxzx:firacode", "xletxzx:firacodeb", "xletxzx:jbmono", "xletxzx:jbmonoxb", "xletxzx:jbmonol", "xletxzx:intertight",
         "xletxzx:poppinss", "xletxzx:robotos", "xletxzx:robotobs", "xletxzx:firas", "xletxzx:jbmonos"};
+    /** The fonts to choose from: numbers in FONTS. 2 and 3 (Galactic, Illager) are gone (user 2026-12-29), the others keep their saved number. */
+    static final int[] FONT_LIST = java.util.stream.IntStream.range(0, FONTS.length).filter(i -> i != 2 && i != 3).toArray();
+    static final String[] FONT_NAMES = java.util.Arrays.stream(FONT_LIST).mapToObj(i -> FONTS[i]).toArray(String[]::new);
+    /** Place of a saved font number in FONT_LIST, 0 (Minecraft) for one that is gone. */
+    static int fontPos(int font) { return Math.max(0, java.util.Arrays.binarySearch(FONT_LIST, font)); }
     private static final net.minecraft.network.chat.Style[] FONT_STYLES = new net.minecraft.network.chat.Style[FONTS.length * 8];
 
     /** Style for the chosen menu font, or null for the plain default. */

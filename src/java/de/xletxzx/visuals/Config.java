@@ -510,6 +510,10 @@ public class Config {
     public Cosmetics cos = new Cosmetics();
     /** Clean XLetxzX Visual´s title screen instead of Minecraft's (XTitleScreen). */
     public boolean cleanTitle = true;
+    /** Ours goes off by itself when the launcher or another mod has its own start screen (TitleGuard). */
+    public boolean titleAuto = true;
+    /** Classes of start screens that were seen while playing. */
+    public java.util.Set<String> titleSeen = new java.util.LinkedHashSet<>();
     /** Extras start page: the cards run from top to bottom instead of left to right ("Customize this menu"). */
     public boolean extrasDown = false;
     /** The last answer of the online server: this Minecraft account is linked with our Discord (role "Linked"). */
@@ -1110,7 +1114,7 @@ public class Config {
     static void restore(Config n) {
         Config o = get();
         n.mix = o.mix; n.installedPacks = o.installedPacks; n.favTiles = o.favTiles; n.editPack = o.editPack;
-        n.accent = o.accent; n.bg = o.bg; n.panel = o.panel; n.text = o.text; n.bgAlpha = o.bgAlpha; n.radius = o.radius; n.uiVer = o.uiVer; n.cleanTitle = o.cleanTitle; n.seenNew = o.seenNew; n.hudVer = Math.max(n.hudVer, o.hudVer);
+        n.accent = o.accent; n.bg = o.bg; n.panel = o.panel; n.text = o.text; n.bgAlpha = o.bgAlpha; n.radius = o.radius; n.uiVer = o.uiVer; n.cleanTitle = o.cleanTitle; n.titleAuto = o.titleAuto; n.titleSeen = o.titleSeen; n.seenNew = o.seenNew; n.hudVer = Math.max(n.hudVer, o.hudVer);
         n.snow = o.snow; n.bgIndex = o.bgIndex; n.font = o.font; n.fontItalic = o.fontItalic; n.fontUnderline = o.fontUnderline; n.fontBold = o.fontBold;
         n.packMerged = o.packMerged;
         n.presetStart = o.presetStart; n.presetLast = o.presetLast; n.presetDefault = o.presetDefault;

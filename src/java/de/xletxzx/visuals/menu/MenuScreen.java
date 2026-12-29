@@ -4474,6 +4474,9 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ Premium: the menu shows now how you get it - just open a General Support ticket on our Discord",
+                "+ Title screen: when your launcher or another mod has its own start screen, ours goes off by itself (you can switch that)",
+                "* Fonts: Galactic and Illager are gone, nobody could read them",
                 "+ The mod now also runs on Minecraft 26.4",
         "+ Premium: the big moving skies, costumes, looks for the sword, four special wings and everything under Extras > Cosmetics > World are for the role Premium - everybody can see them in the menu",
         "+ Extras > Cosmetics > Weapons: all knives, blades and the scythe are new - smooth and really bent, the claw knives have a ring and spin around your finger when you take them; right in both hands, with every size and view",
