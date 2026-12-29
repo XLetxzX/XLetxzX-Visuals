@@ -68,6 +68,38 @@ final class Tweaks {
     static Path dir() { return PackManager.dir().resolve(PACK); }
     static String id() { return "file/" + PACK; }
 
+    /** The pack number of this Minecraft version. 1.21.4 / 1.21.8 do not load a pack without "pack_format" at all. */
+    private static final String FORMAT =
+        //#if MC >= 26.3
+        //$$ "\"min_format\":[97,1],\"max_format\":[97,1]";
+        //#elif MC >= 26.1
+        //$$ "\"min_format\":[88,0],\"max_format\":[88,0]";
+        //#elif MC >= 1.21.9
+        "\"min_format\":[75,0],\"max_format\":[75,0]";
+        //#elif MC >= 1.21.8
+        //$$ "\"pack_format\":64";
+        //#else
+        //$$ "\"pack_format\":46";
+        //#endif
+
+    /** Which mod build and Minecraft version made the pack: launchers like OneClient use one folder for all versions. */
+    private static String madeBy() { return FORMAT + " " + PackManager.build(); }
+    private static Path madeFile() { return PackManager.cache().resolveSibling("pack_made_by.txt"); }
+
+    /** Once per start, after all packs were found: a pack from another version or an older build is made again. */
+    static void renewIfOld() {
+        try {
+            Path f = madeFile();
+            if (Files.exists(f) && Files.readString(f, StandardCharsets.UTF_8).equals(madeBy())) return;
+            if (any(Config.get().tweaks) || !PacksPanel.currentMix().isEmpty()) rebuild(true); else remember();
+        } catch (Throwable e) { System.err.println("[XLetxzX] Pack check failed: " + e); }
+    }
+
+    private static void remember() throws Exception {
+        Files.createDirectories(madeFile().getParent());
+        Files.writeString(madeFile(), madeBy(), StandardCharsets.UTF_8);
+    }
+
     /**
      * Puts the pack "XLetxzX Visual´s" into the resourcepacks folder (called at every game start), with the
      * description "by XLetxzX Visual´s" and the mod icon. Existing contents are kept.
@@ -77,9 +109,9 @@ final class Tweaks {
         try {
             Files.createDirectories(dir());
             Files.writeString(dir().resolve("pack.mcmeta"),
-                "{\"pack\":{\"description\":\"by XLetxzX Visual´s\",\"min_format\":[75,0],\"max_format\":[75,0]},"
+                "{\"pack\":{\"description\":\"by XLetxzX Visual´s\"," + FORMAT + "},"
                 // "Simply No Shading" changes light.glsl for entities only - tell Sodium that is fine (no warning)
-                + "\"sodium\":{\"ignored_shaders\":[\"light.glsl\",\"rendertype_clouds.vsh\"]}}");
+                + "\"sodium\":{\"ignored_shaders\":[\"light.glsl\",\"rendertype_clouds.vsh\",\"clouds.vsh\"]}}");
             if (!Files.exists(dir().resolve("pack.png"))) {
                 try (InputStream in = Tweaks.class.getResourceAsStream(ModLogo.path())) {
                     if (in != null) Files.write(dir().resolve("pack.png"), in.readAllBytes());
@@ -119,6 +151,7 @@ final class Tweaks {
                 if (tw) generate(mc.getResourceManager(), t);
                 if (mixOn) PacksPanel.copyMix(dir());
             }
+            remember();
         } catch (Throwable e) {
             System.err.println("[XLetxzX] Pack build failed: " + e);
         }
@@ -162,13 +195,14 @@ final class Tweaks {
             }
         } catch (Exception e) { System.err.println("[XLetxzX] no shading (entities): " + e); }
         try {
-            Resource clouds = vanilla(rm, "shaders/core/rendertype_clouds.vsh");
+            String cp = "shaders/core/rendertype_clouds.vsh";
+            Resource clouds = vanilla(rm, cp);
+            if (clouds == null) clouds = vanilla(rm, cp = "shaders/core/clouds.vsh");   // the name since 26.3
             if (clouds != null) {
                 String s = readString(clouds);
-                String flat = s.replace("vec4(0.7, 0.7, 0.7, 1.0)", "vec4(1.0, 1.0, 1.0, 1.0)")
-                               .replace("vec4(0.8, 0.8, 0.8, 1.0)", "vec4(1.0, 1.0, 1.0, 1.0)")
-                               .replace("vec4(0.9, 0.9, 0.9, 1.0)", "vec4(1.0, 1.0, 1.0, 1.0)");
-                if (!flat.equals(s)) Files.writeString(out("shaders/core/rendertype_clouds.vsh"), flat);
+                // the last number (how see-through) is 0.8 up to 1.21.8 and 1.0 later
+                String flat = s.replaceAll("vec4\\(0\\.([789]), 0\\.\\1, 0\\.\\1, ", "vec4(1.0, 1.0, 1.0, ");
+                if (!flat.equals(s)) Files.writeString(out(cp), flat);
             }
         } catch (Exception e) { System.err.println("[XLetxzX] no shading (clouds): " + e); }
     }

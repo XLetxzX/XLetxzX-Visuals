@@ -89,6 +89,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
         try {
             if (!SelfArmor.isMine(st) || st.isInvisible) return;
             Config.Cosmetics c = Config.get().cos;
+            try { costume(ps, col, light, st); } catch (Throwable ignored) {}
             try { effect(ps, col, light, st, c); } catch (Throwable ignored) {}
             try { shellFx(ps, col, light, st, c.bodyAura, c.bodyAuraColor, c.bodyAuraRainbow, c.bodyAuraStrength, c.bodyAuraSpeed); } catch (Throwable ignored) {}
             if (c.slot.isEmpty()) return;
@@ -96,7 +97,7 @@ public final class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerMo
                 String v = c.slot.get(slot);
                 if (v == null || v.isEmpty()) continue;
                 if ((slot.equals("hat") || slot.equals("bandana")) && c.hideUnderHelmet && st.headEquipment != null && !st.headEquipment.isEmpty()) continue;
-                Cosmetics3D.Shape s = Cosmetics3D.resolve(v);
+                Cosmetics3D.Shape s = PremiumThings.usable(Cosmetics3D.resolve(v));
                 if (s == null) continue;
                 Identifier pic = Cosmetics3D.picture(c.slotPic.get(slot));
                 ps.pushPose();

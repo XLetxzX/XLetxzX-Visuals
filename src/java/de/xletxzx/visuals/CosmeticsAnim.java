@@ -111,14 +111,14 @@ final class CosmeticsAnim {
     // ---------------------------------------------------------------- which thing moves how
     private static final Set<String> INSECTS = Set.of("w_prism", "w_monarch", "w_morpho", "w_luna", "w_rosefly", "w_nightfly", "butterfly"),
         FAIRIES = Set.of("w_dragonfly", "w_pixie", "w_forest", "w_frostfairy", "fairy", "beew"),
-        SKINS = Set.of("w_frostdragon", "w_voiddragon", "w_emberdragon", "w_nether", "w_emerald", "w_sapphire", "w_golddragon", "w_pumpkin", "w_vampire", "w_ghost", "w_ender", "w_bones", "devil", "dragon", "bat"),
+        SKINS = Set.of("w_prismdragon", "w_frostdragon", "w_voiddragon", "w_emberdragon", "w_nether", "w_emerald", "w_sapphire", "w_golddragon", "w_pumpkin", "w_vampire", "w_ghost", "w_ender", "w_bones", "devil", "dragon", "bat"),
         BLADES = Set.of("w_amethyst", "w_diamond", "w_neonblue", "w_neonred", "w_neonpink", "w_holo", "w_steel", "w_steam", "w_candy", "w_snow", "mecha"),
         FLAMES = Set.of("w_inferno", "w_soulfire"),
-        SOFTS = Set.of("w_hearts", "w_cloud", "w_leaf", "w_peacock"),
-        SHINES = Set.of("w_amethyst", "w_diamond", "w_steel", "w_golddragon", "w_snow", "mecha", "b_starshield", "b_iceshield", "b_goldshield", "b_jadeshield", "b_angeldisc", "b_demondisc", "b_samuraidisc",
+        SOFTS = Set.of("w_lightstrands", "w_soulstrands", "w_hearts", "w_cloud", "w_leaf", "w_peacock"),
+        SHINES = Set.of("w_prismfeather", "w_prismdragon", "k_shadowclaw", "k_glassclaw", "k_glassblade", "k_moonscythe", "w_amethyst", "w_diamond", "w_steel", "w_golddragon", "w_snow", "mecha", "b_starshield", "b_iceshield", "b_goldshield", "b_jadeshield", "b_angeldisc", "b_demondisc", "b_samuraidisc",
             "b_starkite", "b_starround", "b_runeplate", "b_dragonmantle", "b_steamsword", "b_steamhammer", "b_jadeblade", "b_katana", "b_battleaxe", "b_bamboo", "crown", "h_gearcrown", "h_crownblue", "h_crownrainbow",
             "h_crownwhite", "h_crowngold", "h_crownred", "h_crownmint", "f_goggles", "f_visor", "f_starshades", "f_goldshades"),
-        GLOWS = Set.of("w_neonblue", "w_neonred", "w_neonpink", "w_holo", "w_ghost", "w_pixie", "w_forest", "w_frostfairy", "b_energyblade"),
+        GLOWS = Set.of("w_lightstrands", "w_soulstrands", "k_lavaclaw", "k_voidblade", "w_neonblue", "w_neonred", "w_neonpink", "w_holo", "w_ghost", "w_pixie", "w_forest", "w_frostfairy", "b_energyblade"),
         SWAYS = Set.of("b_steamsword", "b_steamhammer", "b_jadeblade", "b_katana", "b_energyblade", "b_battleaxe", "b_bamboo");
 
     static void setup(List<Cosmetics3D.Shape> all) {

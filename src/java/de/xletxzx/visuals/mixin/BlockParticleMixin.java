@@ -21,10 +21,13 @@ public abstract class BlockParticleMixin {
     //#if MC >= 26.3
     //$$ @Inject(method = "addBreakingParticles", at = @At("HEAD"), cancellable = true, require = 0)
     //$$ private void xletxzx$noCrack(BlockPos pos, Direction dir, BlockState state, CallbackInfo ci) {
-    //#else
+    //#elif MC >= 1.21.9
     @Inject(method = "addBreakingBlockEffect", at = @At("HEAD"), cancellable = true, require = 0)
     private void xletxzx$noCrack(BlockPos pos, Direction dir, CallbackInfo ci) {
     //#endif
+    //#if MC >= 1.21.9
         if (Config.get().cpvp.noBreakParticles) ci.cancel();
     }
+    //#endif
+    // before 1.21.9 the particles while you mine come from ParticleEngine.crack: see BlockCrackMixin
 }

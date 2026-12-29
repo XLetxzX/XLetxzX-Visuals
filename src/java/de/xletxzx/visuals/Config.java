@@ -235,6 +235,8 @@ public class Config {
         public int speed = 100;         // percent: how fast the waves run down
     }
     public WavyCape wavy = new WavyCape();
+    /** 1 = the Owner jar set Wavy Capes back once: it was switched off at 29 % because of the old, broken cloth (2026-12-28). */
+    public int wavyVer = 0;
 
     /** Durability Guard: chosen items cannot be used any more when their durability is at or below the limit. */
     public static class DurGuard {
@@ -289,6 +291,8 @@ public class Config {
         // look of the window (gear button): colour theme, see-through, round corners, heads, dark behind
         public int theme = 0, opacity = 62, round = 6;
         public boolean heads = true, dim = true;
+        // the cards on the page and on the screen, own design for both (null = not used yet, see GameView.look)
+        public GameLook look, gaLook;
         // giveaway: players write the keyword in the chat
         public String keyword = "join";
         public int gaSeconds = 60;
@@ -297,11 +301,20 @@ public class Config {
         public boolean announce = true;
     }
 
+    /** The card of the auction / giveaway on the screen. x = -1: in the middle. */
+    public static class GameLook {
+        public int theme = 0, opacity = 70, round = 6, size = 100, x = -1, y = 4;
+        public boolean heads = true, hud = true;
+    }
+
     /** Invsee Counter: how many of the picked items another player has (after /invsee). */
     public static class Invsee {
         public boolean on = false;
         public java.util.Set<String> items = new java.util.LinkedHashSet<>(java.util.List.of("end_crystal", "totem_of_undying", "mace", "enchanted_golden_apple"));
-        public int size = 150;               // percent
+        public int place = 0;                // 0 = right on top of the window, 1 = on the left
+        public int topSize = 100;            // percent, at most (on top)
+        public boolean topBg = true, shortNames = true;
+        public int size = 150;               // percent (on the left)
         public int x = 10, y = 0;            // pixels from the left, from the middle (up = +)
         public boolean icons = true, names = true, shadow = true;
         public boolean zero = true;          // also items the player does not have
@@ -315,6 +328,18 @@ public class Config {
         public int nameColor = 0xFFFFFFFF, countColor = 0xFF3DDC84, zeroColor = 0xFFFF5C5C;
     }
     public Invsee invsee = new Invsee();
+
+    /** Shulker Box Tooltip: look into a shulker box in the inventory (see ShulkerTip). */
+    public static class Shulk {
+        public boolean on = true;
+        public boolean always = false;    // without a key
+        public boolean swap = false;      // the first key shows every slot
+        public boolean hints = true;      // the keys in the tooltip
+        public boolean colored = true;    // window in the colour of the box
+        public boolean shortNum = true;   // 1.7k instead of 1728
+        public int row = 9;               // items next to each other
+    }
+    public Shulk shulk = new Shulk();
 
     /** Zoom (own page since 13.12.2026, before: Features). Times in tenths of a second, amounts in tenths (40 = 4x). */
     public static class Zm {
@@ -351,6 +376,7 @@ public class Config {
     /** Extras > Cleaner Hit: the hit swing of Bedrock Edition in first person. */
     public static class CleanerHit {
         public boolean bedrock = false;   // "Bedrock hit": every item, the real swing of Bedrock, nothing to set
+        public boolean old = false;       // "1.8 hit": every item, the hit of Minecraft 1.8, nothing to set
         public boolean on = false;
         public int strength = 100;   // how far the item swings down, in percent
         public boolean all = true;   // every item; off = only the picked items
@@ -446,6 +472,15 @@ public class Config {
         public String bodyAura = "";
         public int bodyAuraColor = 0xFFFFD23D, bodyAuraSpeed = 100, bodyAuraStrength = 70;
         public boolean bodyAuraRainbow = false;
+        /** World: the Custom Sky is mirrored in water, chains around whoever you hit (and really held, only in your own world). */
+        public boolean mirror = false, chains = false, chainHold = true;
+        public int mirrorPower = 100, mirrorWaves = 50;
+        /** World: own weather ("" / "rain" / "snow"), dark blocks with shining lines, looks of the mobs ("" / "glass" / "skeleton"). */
+        public String weather = "", mobs = "";
+        public int weatherPower = 70;
+        public boolean frost = true, cyber = false;
+        /** World: a dragon under you. Flying only in the own closed world; mountFlew = it was given and must be taken back. */
+        public boolean mount = false, mountFly = true, mountFlew = false;
         /** Shoulder buddies move (breathe, look around, hop when you walk). */
         public boolean shoulderMove = true;
         /** Soft light around the shoulder buddies. */
@@ -455,6 +490,8 @@ public class Config {
         void fix() {
             if (fav == null) fav = new java.util.LinkedHashSet<>();
             if (bodyAura == null) bodyAura = "";
+            if (weather == null) weather = "";
+            if (mobs == null) mobs = "";
             if (pets == null) pets = new ArrayList<>();
             if (slot == null) slot = new java.util.HashMap<>(); else slot = new java.util.HashMap<>(slot);
             if (slotPic == null) slotPic = new java.util.HashMap<>(); else slotPic = new java.util.HashMap<>(slotPic);
@@ -1038,6 +1075,11 @@ public class Config {
             inst.defVer = OwnerDefaults.DEF_VER;
             save();
         }
+        if (inst.wavyVer < 1) {   // once, after that the choice of the player stays
+            if (OnlineCounter.ownerBuild()) inst.wavy = new WavyCape();
+            inst.wavyVer = 1;
+            save();
+        }
         if (inst.iconVer < 1) { inst.icon = 1; inst.iconVer = 1; save(); }   // once, after that the choice of the player stays
         // new players and everyone after this update: everything in Protection on. The online counter (sends the
         // Minecraft name) starts when the player presses Confirm on the tip that says so (see Bridge.confirmProtect).
@@ -1088,6 +1130,7 @@ public class Config {
         n.privacy = o.privacy;
         n.fx.discord = o.fx.discord; n.fx.forceEnglish = o.fx.forceEnglish; n.fx.englishSet = o.fx.englishSet;
         n.packMerged = o.packMerged;
+        n.wavyVer = 1;
         n.icon = 1; n.iconVer = 1; n.creatorCodes = o.creatorCodes; n.creatorAt = o.creatorAt;   // codes stay unlocked
         n.defVer = OwnerDefaults.DEF_VER;
         n.fix();
@@ -1204,6 +1247,7 @@ public class Config {
             zm.moved = true;
             if (fx.zoom) { zm.on = true; zm.amount = Math.max(11, Math.round(700f / Math.max(30, fx.zoomFov))); }
         }
+        if (shulk == null) shulk = new Shulk();
         if (invsee == null) invsee = new Invsee();
         if (invsee.items == null) invsee.items = new java.util.LinkedHashSet<>();
         if (glowH.items == null) glowH.items = new java.util.LinkedHashMap<>();

@@ -21,6 +21,13 @@ public abstract class CleanerHitMixin {
     private void xletxzx$bedrockSwing(PoseStack pose, HumanoidArm arm, float swing, CallbackInfo ci) {
         try {
             Config.CleanerHit c = Config.get().chit;
+            if (de.xletxzx.visuals.CleanerHit.old()) {   // the swing of 1.8 = the one of Minecraft
+                if (de.xletxzx.visuals.CleanerHit.swordBlock()) {
+                    ci.cancel();
+                    de.xletxzx.visuals.CleanerHit.blockHit(pose, arm == HumanoidArm.RIGHT ? 1 : -1, swing);
+                }
+                return;
+            }
             if (de.xletxzx.visuals.CleanerHit.bedrock()) {
                 ci.cancel();
                 de.xletxzx.visuals.CleanerHit.bedrockSwing(pose, arm == HumanoidArm.RIGHT ? 1 : -1, swing);
@@ -41,5 +48,11 @@ public abstract class CleanerHitMixin {
             pose.mulPose(Axis.ZP.rotationDegrees(i * 40f * mid));
             pose.mulPose(Axis.XP.rotationDegrees(12f * late));
         } catch (Throwable ignored) {}
+    }
+
+    /** 1.8 hit: a used item swings on (block hit). */
+    @Inject(method = "applyItemArmTransform", at = @At("RETURN"), require = 0)
+    private void xletxzx$usedHit(PoseStack pose, HumanoidArm arm, float equip, CallbackInfo ci) {
+        try { de.xletxzx.visuals.CleanerHit.usedHit(pose, arm == HumanoidArm.RIGHT ? 1 : -1); } catch (Throwable ignored) {}
     }
 }

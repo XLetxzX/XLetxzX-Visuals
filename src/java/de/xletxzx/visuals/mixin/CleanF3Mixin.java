@@ -1,3 +1,4 @@
+//#file MC < 26.4
 package de.xletxzx.visuals.mixin;
 
 import net.minecraft.client.gui.Font;

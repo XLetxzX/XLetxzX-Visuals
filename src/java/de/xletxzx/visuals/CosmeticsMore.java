@@ -33,6 +33,8 @@ final class CosmeticsMore {
         part(() -> bamboo(l));
         part(() -> petals(l));
         part(() -> CosmeticsHats.addAll(l));
+        part(() -> CosmeticsNova.addAll(l));
+        part(() -> Costumes.addAll(l));
         for (int i = n; i < l.size(); i++) NEW.add(l.get(i).key);
         part(() -> { for (CosmeticsArt.ArtCape a : CosmeticsArt.CAPES) NEW.add("cape:gen:" + a.key()); });
     }

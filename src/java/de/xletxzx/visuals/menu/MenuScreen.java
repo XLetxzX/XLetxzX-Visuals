@@ -98,7 +98,9 @@ public class MenuScreen extends Screen {
         "Clear Dark", "Clear Light", "Clear Blue", "Clear Purple", "Clear Red", "Clear Green",
         "Clear Fade", "Clear Vignette", "Clear Glow", "Clear Smoke", "Clear Gold", "Clear Pink",
         // 131: clean grey and white (user 2026-12-24)
-        "Clean Grey White"
+        "Clean Grey White",
+        // 132: dark winter night with icicles (user 2026-12-28)
+        "Frost Night"
     };
     private static final int NO_BG = 68;
     /** First see-through background (the game stays visible behind the menu). */
@@ -110,6 +112,8 @@ public class MenuScreen extends Screen {
     };
     /** Bright grey and white silk; the first tile of the list. */
     private static final int SILVER = 131;
+    /** Dark winter night with icicles; the second tile of the list. */
+    private static final int FROST = 132;
     private static boolean isClear(int bg) { return bg == NO_BG || bg >= CLEAR_BG && bg < SILVER; }
     /** 79 - 86: strong colour gradients {top, bottom} */
     private static final int[][] COLOR_BG = {
@@ -119,9 +123,10 @@ public class MenuScreen extends Screen {
     /** Order of the background tiles: "No background" comes last. */
     private static int bgOrder(int pos) {
         if (pos == 0) return SILVER;
-        pos--;
+        if (pos == 1) return FROST;
+        pos -= 2;
         if (pos < NO_BG) return pos;
-        return pos == BG_NAMES.length - 2 ? NO_BG : pos + 1;
+        return pos == BG_NAMES.length - 3 ? NO_BG : pos + 1;
     }
     private static final int[][] STATIC_BG2 = {
         {0xFFBFE6FF, 0xFF4C8DC8}, {0xFFF6D365, 0xFF8A5A12}, {0xFF4B1D8F, 0xFF12052B}, {0xFF050505, 0xFF000000},
@@ -321,7 +326,8 @@ public class MenuScreen extends Screen {
         0x5CFFB4, 0xD36BFF, 0xFFE6A0, 0x7FD3FF, 0x5CC8FF, 0x5CB8FF, 0xFFB45C, 0x5C9BFF, 0xCFE6FF, 0xFF6A3D,     // 103-112
         0xFF6AC8, 0xBFD0FF, 0xC88CFF, 0xBBBBBB, 0xFFC857, 0x00E5FF,                                             // 113-118
         0, 0, 0, 0, 0x5CFFC8, 0x9FB4FF, 0x39FF14, 0xFF7A2E, 0x3DA5FF, 0xFF4FD8, 0x5CD6FF, 0xFFE066,             // 119-130 see-through
-        0xC9CED8                                                                                                // 131 grey white
+        0xC9CED8,                                                                                                // 131 grey white
+        0xA9C6E6                                                                                                // 132 frost night
     };
 
     /** Button colours to choose from on the Look page (0 = automatic). */
@@ -2944,6 +2950,7 @@ public class MenuScreen extends Screen {
             return;
         }
         if (bg == SILVER) { drawSilver(ctx, sec); return; }
+        if (bg == FROST) { FrostNight.draw(W, H, sec, (x1, y1, x2, y2, a, b) -> { if (a == b) fa(ctx, x1, y1, x2, y2, a); else fg(ctx, x1, y1, x2, y2, a, b); }); return; }
         if (bg >= CLEAR_BG) { drawClear(ctx, sec, acc, bg); return; }
         if (bg > NO_BG) { drawThemed(ctx, sec, bg); return; }
         if (bg > 30) { drawMore(ctx, sec, acc, bg); return; }
@@ -4467,6 +4474,32 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 1.5",
+                "+ The mod now also runs on Minecraft 26.4",
+        "+ Premium: the big moving skies, costumes, looks for the sword, four special wings and everything under Extras > Cosmetics > World are for the role Premium - everybody can see them in the menu",
+        "+ Extras > Cosmetics > Weapons: all knives, blades and the scythe are new - smooth and really bent, the claw knives have a ring and spin around your finger when you take them; right in both hands, with every size and view",
+        "+ TXT: Trident, pickaxes, shovels, hoes, buckets, snowball, egg, chorus fruit, horse armour, ingots and more - with 30 colours for trident, arrows, potions, fishing rod, flint and steel, golden carrot, chorus fruit, ender chest and crying obsidian",
+        "+ Extras > Cosmetics > Costumes: be a robot, a frog or a penguin",
+        "+ Extras > Cosmetics > World: real rain, a blizzard, Cyberspace, mobs out of glass or as skeletons, and a dragon you ride - really flying only in singleplayer",
+        "+ Extras > Custom Sky: three skies that move - Living Aurora, Spiral Galaxy and Cyberspace",
+        "+ Extras > Cosmetics: nine big skies (silk, planets, jellyfish, fire bird, storm, eclipse, black hole), four new wings and six looks for your sword",
+        "+ Extras > Cosmetics > World: Mirror Water shows your Custom Sky in lakes, Chains wrap whoever you hit - they really hold mobs only in singleplayer",
+        "+ Extras > Shulker Box Tooltip: look into a shulker box in your inventory - Shift shows what is inside, Alt + Shift every slot, Ctrl holds the window; change the keys in Options > Controls > Key Binds",
+        "+ Extras > Wavy Capes: the preview shows the real cloth from the side and from behind, and the page tells you when you wear no cape",
+        "+ Look > Backgrounds: Frost Night - a dark winter night with icicles, a cold light, twinkling stars and fine snow",
+        "! Wavy Capes work in every version now (before only 1.21.11), move the same with few and many FPS, and the inventory no longer shakes your cape",
+        "+ Works with every launcher: when a mod or the launcher opens its own menu with Right Shift (OneClient, NoRisk, Feather, Lunar ...), our menu key becomes O by itself and the chat tells you",
+        "! TXT: in the crystal preview everything moves in a circle, the three crystals on obsidian turn together",
+        "+ Extras > Invsee Counter: the numbers stand right on top of the invsee window now, exactly as wide as it, like \"Crystal: 12x\" - and the page shows a real invsee inventory",
+        "! Extras > Games: auction and giveaway are clean again - right on the page, with a small card on the screen and an own design for each",
+                "! TXT: the preinstalled crystals and many other preinstalled textures (swords, totems, anchors ...) showed wrong pictures - all of them are right again",
+                "+ 1.8 hit: right click blocks with the sword like before 1.9 and you see your hits while you block, eat or draw a bow (only the look)",
+                "+ Extras > Cleaner Hit > 1.8 hit: every item hits like in Minecraft 1.8, it does not sink after a hit and is up at once when you change it",
+                "! 1.21.4 and 1.21.8: Motion Blur and Saturation work, Minecraft could not load them there and could even switch off your texture packs",
+                "! TXT works in every version: 1.21.4 and 1.21.8 did not load the chosen textures at all, in 26.2 and 26.3 shields stayed normal",
+                "! TXT: when you change the Minecraft version or update the mod, your textures are made again for that version by themselves",
+                "! 26.2 and 26.3: Freelook works, and Simply No Shading works for blocks too",
+                "! 1.21.4 and 1.21.8: No block break particles also hides the particles while you mine, and Shield Fixes works there now",
+                "+ TXT: the crystal preview always shows three crystals on obsidian side by side",
                 "+ Premium: with the role Premium on our Discord (and a linked account) you can make every animated name, wear all overlays and use 30 extra colours for crystals, totems, swords, armor and more in TXT - others with the mod see your name and your overlay",
                 "! TXT: the textures with the badge LINKED or PREMIUM are mixed in between all others now, always in the same order",
                 "! Extras > Games is like before again: auction, giveaway (a word in the chat) and the chat minigames in their own window",

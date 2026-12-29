@@ -108,6 +108,24 @@ final class CosmeticIcons {
         for (Part part : parts) {
             Cosmetics3D.Shape s = part.s;
             float[] at = part.at;
+            if (s.mesh != null) for (int f = 0; f < s.mesh.n; f++) {   // smooth model
+                KnifeMesh k = s.mesh; int e = f * 12;
+                n[0] = (k.nrm[e] + k.nrm[e + 6]) / 2; n[1] = (k.nrm[e + 1] + k.nrm[e + 7]) / 2; n[2] = (k.nrm[e + 2] + k.nrm[e + 8]) / 2;
+                view(n, cy, sy, cp, sp);
+                boolean see = part.pic == null && (k.col[f * 4] >>> 24) < 250;
+                if (n[2] > 0.3f && !see) continue;
+                Quad q = new Quad();
+                for (int i = 0; i < 4; i++) {
+                    for (int w = 0; w < 3; w++) p[w] = at == null ? k.pos[e + i * 3 + w] : (k.pos[e + i * 3 + w] - at[w]) * at[3] + at[4 + w];
+                    view(p, cy, sy, cp, sp);
+                    q.v[i * 5] = p[0]; q.v[i * 5 + 1] = p[1]; q.v[i * 5 + 2] = p[2]; q.v[i * 5 + 3] = k.uv[(f * 4 + i) * 2]; q.v[i * 5 + 4] = k.uv[(f * 4 + i) * 2 + 1];
+                    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+                }
+                q.bright = k.glow[f] ? 1.05f : 0.8f + 0.5f * Math.max(0, n[0] * LX + n[1] * LY + n[2] * LZ);
+                q.col = KnifeMesh.mix(KnifeMesh.mix(k.col[f * 4], k.col[f * 4 + 1], 0.5f), KnifeMesh.mix(k.col[f * 4 + 2], k.col[f * 4 + 3], 0.5f), 0.5f);
+                q.textured = part.pic != null; q.tex = part.pic;
+                (see ? glass : quads).add(q);
+            }
             for (Cosmetics3D.Box b : s.boxes) {
                 boolean own = s.mini && b.tex == 1, tx = s.imported || own;   // own = wears your skin
                 float[][] c = {
@@ -210,6 +228,7 @@ final class CosmeticIcons {
     private static float[] itemBounds(Part[] parts, float cy, float sy, float cp, float sp) {
         float top = Float.MAX_VALUE, left = Float.MAX_VALUE, right = -Float.MAX_VALUE;
         float[] p = new float[3];
+        for (int k = 1; k < parts.length; k++) if (parts[k].s.mesh != null) return new float[]{100, 0, 0};
         for (int k = 1; k < parts.length; k++) for (Cosmetics3D.Box b : parts[k].s.boxes) for (int i = 0; i < 8; i++) {
             p[0] = (i & 1) == 0 ? b.x0 : b.x1; p[1] = (i & 2) == 0 ? b.y0 : b.y1; p[2] = (i & 4) == 0 ? b.z0 : b.z1;
             Cosmetics3D.rotate(p, b.px, b.py, b.pz, b.rx, b.ry, b.rz);
@@ -295,13 +314,15 @@ final class CosmeticIcons {
     static int[] cardPixels(String slot, Cosmetics3D.Shape s, String picFile, int[] skin, boolean slim, float turn) {
         CosmeticsBuddies.slim(slim);
         float[] cam = camera(slot);
-        Part fig = new Part(figure(skin, slim), null, null);
+        int[] dress = slot.equals("costume") && s != null ? Costumes.card(s.key, slim) : null;
+        Part fig = new Part(figure(dress != null ? dress : skin, slim), null, null);
         int[] pic = picFile == null || picFile.isEmpty() ? null : Cosmetics.picPixels(picFile);
         float[] at = null;
         if (s != null && !slot.equals("cape")) {
             float[] f = Cosmetics3D.fit(slot, s), a = Cosmetics3D.anchor(slot);
             float up = s.floaty && slot.startsWith("shoulder") ? 2.2f : 0;
             at = new float[]{f[0], f[1], f[2], f[3], a[0], a[1] - up, a[2]};
+            if (s.mesh != null) at = new float[]{(s.minX + s.maxX) / 2, (s.minY + s.maxY) / 2, 0, Math.min(1.05f, 19 / (s.maxY - s.minY)), a[0], a[1], a[2]};   // in the middle in front of you
         }
         Part it = s == null ? null : new Part(s, at, pic);
         if (it != null && slot.startsWith("shoulder") && glows()) it.halo = s.halo;

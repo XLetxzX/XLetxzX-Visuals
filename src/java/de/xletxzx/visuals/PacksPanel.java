@@ -112,7 +112,11 @@ final class PacksPanel {
         t("golden_carrot", "Golden Carrot", Items.GOLDEN_CARROT, "item/golden_carrot");
         t("elytra", "Elytra", Items.ELYTRA, "item/elytra", "entity/equipment/wings/elytra", "item/elytra_broken");
         t("firework", "Firework", Items.FIREWORK_ROCKET, "item/firework_rocket");
+        //#if MC >= 26.1
+        //$$ t("shield", "Shield", Items.SHIELD, "entity/shield/shield_base", "entity/shield/shield_base_nopattern");
+        //#else
         t("shield", "Shield", Items.SHIELD, "entity/shield_base", "entity/shield_base_nopattern");
+        //#endif
         t("bow", "Bow", Items.BOW, "item/bow", "item/bow_pulling_0", "item/bow_pulling_1", "item/bow_pulling_2");
         t("crossbow", "Crossbow", Items.CROSSBOW, "item/crossbow_standby", "item/crossbow_pulling_0",
             "item/crossbow_pulling_1", "item/crossbow_pulling_2", "item/crossbow_arrow", "item/crossbow_firework");
@@ -192,6 +196,43 @@ final class PacksPanel {
         t("water_bucket", "Water Bucket", Items.WATER_BUCKET, "item/water_bucket");
         t("lava_bucket", "Lava Bucket", Items.LAVA_BUCKET, "item/lava_bucket");
         t("fishing_rod", "Fishing Rod", Items.FISHING_ROD, "item/fishing_rod", "item/fishing_rod_cast");
+        // trident and the other important items (user 2026-12-29)
+        //#if MC >= 26.1
+        //$$ t("trident", "Trident", Items.TRIDENT, "item/trident", "entity/trident/trident");
+        //#else
+        t("trident", "Trident", Items.TRIDENT, "item/trident", "entity/trident");
+        //#endif
+        t("netherite_pickaxe", "Netherite Pickaxe", Items.NETHERITE_PICKAXE, "item/netherite_pickaxe");
+        t("netherite_shovel", "Netherite Shovel", Items.NETHERITE_SHOVEL, "item/netherite_shovel");
+        t("netherite_hoe", "Netherite Hoe", Items.NETHERITE_HOE, "item/netherite_hoe");
+        t("diamond_pickaxe", "Diamond Pickaxe", Items.DIAMOND_PICKAXE, "item/diamond_pickaxe");
+        t("diamond_shovel", "Diamond Shovel", Items.DIAMOND_SHOVEL, "item/diamond_shovel");
+        t("diamond_hoe", "Diamond Hoe", Items.DIAMOND_HOE, "item/diamond_hoe");
+        t("iron_sword", "Iron Sword", Items.IRON_SWORD, "item/iron_sword");
+        t("iron_axe", "Iron Axe", Items.IRON_AXE, "item/iron_axe");
+        t("iron_pickaxe", "Iron Pickaxe", Items.IRON_PICKAXE, "item/iron_pickaxe");
+        t("shears", "Shears", Items.SHEARS, "item/shears");
+        t("spectral_arrow", "Spectral Arrow", Items.SPECTRAL_ARROW, "item/spectral_arrow");
+        t("tipped_arrow", "Tipped Arrow", Items.TIPPED_ARROW, "item/tipped_arrow_base", "item/tipped_arrow_head");
+        t("snowball", "Snowball", Items.SNOWBALL, "item/snowball");
+        t("egg", "Egg", Items.EGG, "item/egg");
+        t("ender_eye", "Eye of Ender", Items.ENDER_EYE, "item/ender_eye");
+        t("chorus_fruit", "Chorus Fruit", Items.CHORUS_FRUIT, "item/chorus_fruit");
+        t("apple", "Apple", Items.APPLE, "item/apple");
+        t("bread", "Bread", Items.BREAD, "item/bread");
+        t("milk_bucket", "Milk Bucket", Items.MILK_BUCKET, "item/milk_bucket");
+        t("bucket", "Bucket", Items.BUCKET, "item/bucket");
+        t("powder_snow_bucket", "Powder Snow Bucket", Items.POWDER_SNOW_BUCKET, "item/powder_snow_bucket");
+        t("diamond_horse_armor", "Diamond Horse Armor", Items.DIAMOND_HORSE_ARMOR, "item/diamond_horse_armor", "entity/equipment/horse_body/diamond");
+        //#if MC >= 1.21.11
+        t("netherite_horse_armor", "Netherite Horse Armor", Items.NETHERITE_HORSE_ARMOR, "item/netherite_horse_armor", "entity/equipment/horse_body/netherite");
+        //#endif
+        // materials
+        t("netherite_ingot", "Netherite Ingot", Items.NETHERITE_INGOT, "item/netherite_ingot");
+        t("diamond", "Diamond", Items.DIAMOND, "item/diamond");
+        t("emerald", "Emerald", Items.EMERALD, "item/emerald");
+        t("gold_ingot", "Gold Ingot", Items.GOLD_INGOT, "item/gold_ingot");
+        t("iron_ingot", "Iron Ingot", Items.IRON_INGOT, "item/iron_ingot");
     }
 
     static final Cat[] PVP = {
@@ -199,23 +240,33 @@ final class PacksPanel {
             "crystal", "obsidian", "crying_obsidian", "anchor", "glowstone", "bedrock", "cobweb",
             "explosion", "fire", "hit_particles", "crystal_beam", "totem", "gapple", "pearl", "xp"),
         new Cat("Totems & items", "Totems, gapples, pearls, potions and food", Items.TOTEM_OF_UNDYING,
-            "totem", "gapple", "egapple", "pearl", "xp", "potion", "wind_charge", "firework", "steak", "golden_carrot"),
+            "totem", "gapple", "egapple", "pearl", "xp", "potion", "wind_charge", "firework", "steak", "golden_carrot", "chorus_fruit", "snowball", "egg", "milk_bucket", "water_bucket", "lava_bucket", "fishing_rod"),
+        new Cat("Trident", "Trident, elytra, fireworks and wind charges", Items.TRIDENT,
+            "trident", "elytra", "firework", "wind_charge", "mace"),
         //#if MC >= 1.21.11
         new Cat("Spear PvP", "Spears, mace, axes, wind charges and shields", Items.NETHERITE_SPEAR,
             "netherite_spear", "diamond_spear", "iron_spear", "mace", "netherite_axe", "diamond_axe", "wind_charge", "shield", "elytra", "firework"),
         //#endif
-        new Cat("Swords & axes", "Swords, axes and the mace", Items.NETHERITE_SWORD,
-            "netherite_sword", "diamond_sword", "netherite_axe", "diamond_axe", "mace"),
+        new Cat("Swords & axes", "Swords, axes, trident and the mace", Items.NETHERITE_SWORD,
+            "netherite_sword", "diamond_sword", "iron_sword", "netherite_axe", "diamond_axe", "iron_axe", "trident", "mace"),
         new Cat("Armor", "Netherite, diamond, elytra, shield and glint", Items.NETHERITE_CHESTPLATE,
             "netherite_armor", "netherite_helmet", "netherite_chestplate", "netherite_leggings", "netherite_boots",
             "diamond_armor", "diamond_helmet", "diamond_chestplate", "diamond_leggings", "diamond_boots",
             "elytra", "shield", "glint_item", "glint_armor"),
         new Cat("Bows", "Bow, crossbow and arrows", Items.BOW,
-            "bow", "crossbow", "arrow"),
+            "bow", "crossbow", "arrow", "spectral_arrow", "tipped_arrow"),
         new Cat("Cart PvP", "TNT carts, rails and fire", Items.TNT_MINECART,
             "tnt_cart", "tnt", "rail", "activator_rail", "flint", "fire"),
     };
     static final Cat[] ALL = {
+        new Cat("Tools", "Pickaxes, shovels, hoes, shears and the fishing rod", Items.NETHERITE_PICKAXE,
+            "netherite_pickaxe", "netherite_shovel", "netherite_hoe", "diamond_pickaxe", "diamond_shovel", "diamond_hoe", "iron_pickaxe", "shears", "fishing_rod", "flint"),
+        new Cat("Items & materials", "Buckets, food, throwables, horse armour, ingots and gems", Items.ENDER_EYE,
+            "bucket", "water_bucket", "lava_bucket", "milk_bucket", "powder_snow_bucket", "snowball", "egg", "ender_eye", "chorus_fruit", "apple", "bread", "steak", "golden_carrot",
+            //#if MC >= 1.21.11
+            "netherite_horse_armor",
+            //#endif
+            "diamond_horse_armor", "netherite_ingot", "diamond", "emerald", "gold_ingot", "iron_ingot"),
         new Cat("Glints", "Item glint, armor glint and entity glint", Items.ENCHANTED_BOOK,
             "glint_item", "glint_armor", "glint_entity"),
         new Cat("Chests & shulkers", "Ender chest and shulker boxes", Items.ENDER_CHEST,
@@ -241,9 +292,9 @@ final class PacksPanel {
         new Cat("NethOP", "Netherite gear, potions, totems and gapples", Items.NETHERITE_SWORD,
             "netherite_sword", "netherite_armor", "potion", "totem", "gapple", "pearl", "xp", "golden_carrot"),
         new Cat("SMP", "Netherite gear, shield, totems, pearls and cobwebs", Items.NETHERITE_CHESTPLATE,
-            "netherite_sword", "netherite_axe", "netherite_armor", "shield", "totem", "gapple", "pearl", "xp", "potion", "cobweb", "wind_charge"),
+            "netherite_sword", "netherite_axe", "netherite_armor", "shield", "totem", "gapple", "pearl", "xp", "potion", "cobweb", "wind_charge", "trident", "netherite_pickaxe", "chorus_fruit"),
         new Cat("Diamond SMP", "Diamond gear, shield, gapples and pearls", Items.DIAMOND_CHESTPLATE,
-            "diamond_sword", "diamond_axe", "diamond_armor", "shield", "gapple", "pearl", "xp", "potion", "cobweb"),
+            "diamond_sword", "diamond_axe", "diamond_armor", "shield", "gapple", "pearl", "xp", "potion", "cobweb", "trident", "diamond_pickaxe"),
         new Cat("Mace", "Mace, wind charges, elytra and fireworks", Items.MACE,
             "mace", "wind_charge", "elytra", "firework", "netherite_sword", "netherite_armor", "shield", "totem", "pearl", "cobweb"),
         //#if MC >= 1.21.11
@@ -430,8 +481,8 @@ final class PacksPanel {
      */
     private static final Object[][] MODEL_FRONTS = {
         // shield plate: 12 x 22, front face starts at (1, 1)
-        {"shield", "entity/shield_base_nopattern.png", new int[]{1, 1, 12, 22, 0, 0}, 12, 22},
-        {"shield", "entity/shield_base.png", new int[]{1, 1, 12, 22, 0, 0}, 12, 22},
+        {"shield", "/shield_base_nopattern.png", new int[]{1, 1, 12, 22, 0, 0}, 12, 22},
+        {"shield", "/shield_base.png", new int[]{1, 1, 12, 22, 0, 0}, 12, 22},
         // chest: lid front (14 x 5) on top of the base front (14 x 10), lock (2 x 4) in the middle
         {"ender_chest", "entity/chest/ender.png", new int[]{14, 14, 14, 5, 0, 0, 14, 33, 14, 10, 0, 5, 1, 1, 2, 4, 6, 3}, 14, 15},
         // shulker: shell front (16 x 12) on top of the base front (16 x 8)
@@ -1114,7 +1165,7 @@ final class PacksPanel {
                 for (String q : new String[]{p, p + ".mcmeta"}) {
                     byte[] b = PackFiles.read(e.getValue(), "assets/minecraft/" + q);
                     if (b == null) continue;
-                    Path dst = out.resolve("assets/minecraft/" + q);
+                    Path dst = out.resolve("assets/minecraft/" + PackFiles.target(q));
                     Files.createDirectories(dst.getParent());
                     Files.write(dst, b);
                 }

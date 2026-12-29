@@ -24,12 +24,12 @@ final class SearchIndex {
         o(FULLB, "Fullbright", "Strength", "Bright menus", "Darkness behind menus");
         o(SFIX, "Shield Fixes", "Fix stuck shields", "Shown down for", "Show missed blocks", "Shown up for");
         o(SKY, "Only one sky");
-        o(GAMES, "Auction", "Giveaway", "Start price", "Raise at least", "Anti-Snipe", "Stacking");
+        o(GAMES, "Auction", "Giveaway", "Chat minigames", "Word to join", "Start price", "Raise at least", "Anti-Snipe", "Stacking");
         o(LINK, "Link", "Discord", "Linked");
         o(CCODE, "Creator Code", "Enter a code", "Your own code");
         o(ISCALE, "Item Scale", "On the ground", "Hotbar", "Inventory", "All items", "Single items");
         o(SWINGSP, "Swing speed", "Speed", "Custom FOV", "FOV");
-        o(CSKY, "Custom Sky", "Clear Blue", "Fluffy Clouds", "Anime Sky", "Tropical", "Pink Clouds", "Cotton Candy", "Peach", "Rose", "Sunset", "Golden Hour", "Crimson", "Purple Dream", "Lavender", "Ice Mint", "Emerald", "Northern Lights", "Pink Aurora", "Galaxy", "Nebula", "Midnight");
+        o(CSKY, "Custom Sky", "Clear Blue", "Fluffy Clouds", "Anime Sky", "Tropical", "Pink Clouds", "Cotton Candy", "Peach", "Rose", "Sunset", "Golden Hour", "Crimson", "Purple Dream", "Lavender", "Ice Mint", "Emerald", "Northern Lights", "Pink Aurora", "Galaxy", "Nebula", "Midnight", "Silk Night", "Neon Silk", "Giant Planet", "Lava Planet", "Jellyfish Night", "Fire Bird", "White Storm", "Eclipse", "Black Hole", "Living Aurora", "Spiral Galaxy", "Cyberspace");
         o(SPOTIFY, "Spotify HUD", "Cover", "Progress bar", "Background opacity", "Position X", "Position Y", "Spotify Lyrics", "Lyrics size", "Position", "Distance", "How far to the side", "Height", "Rainbow", "Words still to come", "Word by word", "Word speed", "Timing (if they are early / late)", "Font", "Bold", "Italic", "Underlined", "ALL CAPS", "Text shadow", "Outline around the letters", "Box behind the text", "Box opacity", "Box padding", "Box border", "Show the next line", "Next line size", "Next line visible", "Effect speed", "Effect strength", "New line comes in", "Come-in time", "Old line goes away", "Go-away time", "Karaoke");
         o(BLOCK, "Gradient (secondary color)", "Rainbow", "Enable mod rendering", "Show vanilla outline", "Pulse (breathing opacity)", "On players", "On mobs too", "Fill on players", "2nd / 3rd layer on players", "Speed", "Delay", "Saturation", "Brightness", "Opacity", "Mode", "Shape style", "Face mode", "Glide to the next block", "Grow in", "Fade in", "Animation speed");
         o(FONTS, "Bold text", "Italic text", "Underlined text", "Menu opacity", "Corner radius", "Snow in menu");
@@ -44,7 +44,7 @@ final class SearchIndex {
         o(ARMORT, "Enchantment glint", "Armor trims", "Side by side", "Warning at the top right", "Warn at", "Show the warning for", "Warning sound", "Sound volume");
         o(CHATK, "Enable Chat Hotkeys");
         o(WAYPOINTS, "Enable Waypoints", "Death Waypoints", "Remove when reached", "Show distance", "Show coordinates", "Keep death waypoints", "Marker size", "Hide when further than");
-        o(COS, "Rainbow colours", "Strength", "Speed", "Baby animals", "Distance behind you", "Own colour", "Rainbow", "Alive", "Size", "Higher / lower");
+        o(COS, "Weapons", "Skies", "Mirror Water", "Chains", "Chains really hold mobs", "Costumes", "Weather", "Real rain", "Blizzard", "Ice on the screen", "Cyberspace", "Mobs", "Glass", "Skeletons", "Ride a dragon", "Really fly on the dragon", "Rainbow colours", "Strength", "Speed", "Baby animals", "Distance behind you", "Own colour", "Rainbow", "Alive", "Size", "Higher / lower");
         o(AURA, "Aura trail", "Amount", "Size", "Spread", "Rises", "Colour speed", "Only while sprinting", "Also while standing");
         o(DURA, "Durability Guard", "Show a warning", "Warning sound", "Hitting and mining", "Using", "Limit for newly added items");
         o(SHIELD, "Fade over cooldown", "Tint when ready", "Tint while blocking", "Tint while raising", "Tint when disabled");
@@ -56,7 +56,8 @@ final class SearchIndex {
         o(CLEANF3, "Clean F3", "Colour bar", "Text shadow", "Compact", "Only the left side", "Size", "Background", "Rainbow");
         o(DISC, "Disconnect Cooldown", "Time for the second click", "Click sound", "Countdown");
         o(GLOWH, "Glow outline", "Main hand", "Other hand (totem ...)", "The shield too", "Own look for this item", "Line width", "Glow around the line", "Rainbow", "Rainbow speed", "Own colour for the other hand", "Glow placed blocks and crystals", "Respawn anchor", "End crystal", "Glow size", "Glow strength", "Soft pulse");
-        o(INVSEE, "Invsee Counter", "Size", "Left / right", "Up / down", "Item pictures", "Item names", "Also items with 0", "Show stacks", "Look into shulker boxes", "Ender chests too", "In every chest", "Never cover the window", "Background", "Text shadow");
+        o(SHULK, "Shulker Box Tooltip", "Always open", "Every slot first", "Colour of the box", "Show the keys", "Short numbers", "Items next to each other");
+        o(INVSEE, "Invsee Counter", "On top of the window", "Left of the window", "Short names", "Size", "Left / right", "Up / down", "Item pictures", "Item names", "Also items with 0", "Show stacks", "Look into shulker boxes", "Ender chests too", "In every chest", "Never cover the window", "Background", "Text shadow");
         o(DROPT, "Picked items cannot be dropped", "Also in an open inventory");
         o(SCHAT, "Width", "Lines", "Background", "Messages fade after", "Remove from normal chat", "Show time [12:34]");
         o(OPAC, "No fire on my body");

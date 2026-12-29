@@ -93,39 +93,117 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         }
     }
 
-    /** Mods that open their own menu with Right Shift ("" = none of them is there). */
+    /** Mods and launchers that open their own menu with Right Shift ("" = none of them is there). */
     private static final String SHIFT_MODS = shiftMods();
 
     private static String shiftMods() {
         StringBuilder s = new StringBuilder();
         for (net.fabricmc.loader.api.ModContainer m : net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods()) {
             String id = m.getMetadata().getId();
-            if (id.equals("oneconfig") || id.equals("meteor-client") || id.contains("anubis")) s.append(id).append(' ');
+            if (id.equals("oneconfig") || id.equals("meteor-client") || id.contains("anubis") || id.equals("nrcclient") || id.equals("axiom")
+                || id.equals("feather") || id.startsWith("feather-") || id.equals("labymod") || id.equals("liquidbounce")) s.append(id).append(' ');
+        }
+        // clients that are no Fabric mod: they are part of the start line or of the classes
+        String line = (System.getProperty("minecraft.launcher.brand", "") + " " + System.getProperty("sun.java.command", "") + " "
+            + System.getProperty("java.class.path", "")).toLowerCase(java.util.Locale.ROOT);
+        String[][] clients = {
+            {"lunar", "lunarclient", "moonsworth", "com/moonsworth/lunar/genesis/Genesis.class"},
+            {"feather", ".feather", "digitalingot", "net/digitalingot/feather/Feather.class"},
+            {"badlion", "badlion", "badlion", "net/badlion/client/Client.class"},
+            {"labymod", "labymod", "labymod", "net/labymod/api/Laby.class"}};
+        for (String[] c : clients) {
+            if (s.indexOf(c[0]) >= 0) continue;
+            boolean there = line.contains(c[1]) || line.contains(c[2]);
+            try { there |= XLetxzXVisualsMenu.class.getClassLoader().getResource(c[3]) != null; } catch (Throwable ignored) {}
+            if (there) s.append(c[0]).append(' ');
         }
         return s.toString();
     }
 
     private static int ocTicks;
     private static final int RIGHT_SHIFT = GLFW.GLFW_KEY_RIGHT_SHIFT;
+    private static boolean tellKey;
 
     /**
-     * Players who started OneClient with an older version have no menu key any more (OneConfig removed it) or share
-     * Right Shift with OneConfig. Once, they get a free key. A key somebody picked is never touched.
+     * Right Shift belongs to somebody else, too (OneConfig even removes it from us): the menu gets a free key, O if nobody
+     * has it. Every reason counts only once and a key somebody picked is never touched, so Right Shift can be set again.
      */
     private static void freeMenuKey(net.minecraft.client.Minecraft client) {
-        if (SHIFT_MODS.isEmpty() || SHIFT_MODS.equals(Config.get().menuKeyCheckedFor) || client.player == null || ++ocTicks < 60) return;
-        Config.get().menuKeyCheckedFor = SHIFT_MODS;
-        Config.save();
-        if (openKey.isUnbound() || KeyBindingHelper.getBoundKeyOf(openKey).getValue() == RIGHT_SHIFT) {
-            for (int code : new int[]{GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_J, GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_RIGHT_CONTROL}) {
-                setKey(openKey, code);
-                if (usedBy(openKey) == null) break;
+        if (++ocTicks >= 60 && ocTicks % 20 == 0 && client.player != null) {
+            Config c = Config.get();
+            if (!SHIFT_MODS.isEmpty() && !SHIFT_MODS.equals(c.menuKeyCheckedFor)) {
+                c.menuKeyCheckedFor = SHIFT_MODS;
+                Config.save();
+                if (openKey.isUnbound() || menuKeyCode() == RIGHT_SHIFT) moveMenuKey();
+                tellKey = true;   // told once, so everybody finds the menu
+            } else if (openKey.isUnbound()) {
+                if (learn("removed")) moveMenuKey();   // a mod or client we do not know took the key away
+            } else if (menuKeyCode() == RIGHT_SHIFT) {
+                for (KeyMapping o : client.options.keyMappings) if (o != openKey && openKey.same(o)) { if (learn("key:" + o.getName())) moveMenuKey(); break; }
             }
         }
-        // tell the key once, so everybody finds the menu
-        de.xletxzx.visuals.V.msg(client.player, net.minecraft.network.chat.Component.literal(
-            "XLetxzX Visual\u00b4s: " + Core.tr("Open the menu with this key:") + " " + openKey.getTranslatedKeyMessage().getString()), false);
+        watchShift(client);
+        if (tellKey && client.player != null) {
+            tellKey = false;
+            de.xletxzx.visuals.V.msg(client.player, net.minecraft.network.chat.Component.literal(
+                "XLetxzX Visual\u00b4s: " + Core.tr("Open the menu with this key:") + " " + openKey.getTranslatedKeyMessage().getString()), false);
+        }
     }
+
+    private static int menuKeyCode() { return KeyBindingHelper.getBoundKeyOf(openKey).getValue(); }
+
+    private static void moveMenuKey() {
+        for (int code : new int[]{GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_J, GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_RIGHT_CONTROL}) {
+            setKey(openKey, code);
+            if (usedBy(openKey) == null) break;
+        }
+        tellKey = true;
+    }
+
+    /** True the first time this reason comes up. */
+    static boolean learn(String reason) {
+        Config c = Config.get();
+        if (c.menuKeyLearned == null) c.menuKeyLearned = new java.util.LinkedHashSet<>();
+        if (!c.menuKeyLearned.add(reason)) return false;
+        Config.save();
+        return true;
+    }
+
+    private static boolean shiftWas;
+    private static int shiftWatch;
+
+    /**
+     * Mods and clients nobody knows here: when Right Shift was just pressed or let go and something else than Minecraft or
+     * this mod opens, Right Shift is theirs.
+     */
+    private static void watchShift(net.minecraft.client.Minecraft client) {
+        if (menuKeyCode() != RIGHT_SHIFT) { shiftWatch = 0; return; }
+        long w = de.xletxzx.visuals.V.window(client);
+        boolean down = w != 0 && client.isWindowActive() && GLFW.glfwGetKey(w, RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        net.minecraft.client.gui.screens.Screen s = de.xletxzx.visuals.V.screen(client);
+        boolean foreign = s != null && foreign(s.getClass().getName());
+        if (down != shiftWas) shiftWatch = 5;   // a quarter of a second
+        shiftWas = down;
+        if (shiftWatch > 0) {
+            shiftWatch--;
+            boolean overlay = s == null && client.player != null && wasGrabbed && client.isWindowActive() && !client.mouseHandler.isMouseGrabbed();
+            if (foreign && wasOurs || overlay) {
+                shiftWatch = 0;
+                if (learn(overlay ? "overlay" : "screen:" + s.getClass().getName())) moveMenuKey();
+            }
+        }
+        wasOurs = s == null || s instanceof TitleScreen || s.getClass().getName().startsWith("de.xletxzx.");
+        wasGrabbed = s == null && client.mouseHandler.isMouseGrabbed();
+    }
+
+    /** One tick ago: in the game, on the title screen or in our own menu / with the mouse caught by the game. */
+    private static boolean wasOurs, wasGrabbed;
+
+    /** A screen that is neither from Minecraft nor from this mod. */
+    static boolean foreign(String cls) {
+        return !cls.startsWith("net.minecraft.") && !cls.startsWith("com.mojang.") && !cls.startsWith("de.xletxzx.");
+    }
+
 
     private static volatile boolean openFromCommand;
 
@@ -158,6 +236,13 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.xletxzx.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, cat));
         Core.call("setEmoteMapping", emoteKey);
+        // Shulker Box Tooltip: Shift = look inside, Alt + Shift = every slot, Ctrl = hold the window
+        de.xletxzx.visuals.ShulkerTip.viewKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.xletxzx.shulker", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT, cat));
+        de.xletxzx.visuals.ShulkerTip.fullKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.xletxzx.shulkerfull", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, cat));
+        de.xletxzx.visuals.ShulkerTip.lockKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.xletxzx.shulkerlock", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL, cat));
         // chat command /XLetxzXVisuals opens the menu (only exactly this spelling)
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
             dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("XLetxzXVisuals")

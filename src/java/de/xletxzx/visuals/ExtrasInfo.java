@@ -25,7 +25,7 @@ final class ExtrasInfo {
         TEXT.put(ExtrasPanel.SHIELD, "Colours your shield, so you see at once if it is ready.");
         TEXT.put(ExtrasPanel.SFIX, "Shows other players' shields correctly: up only while they really block.");
         TEXT.put(ExtrasPanel.HIT, "Changes the red colour of players and mobs you hit to any colour you like.");
-        TEXT.put(ExtrasPanel.CHIT, "Items swing in your hand like in Bedrock Edition. Only the look changes, not your damage.");
+        TEXT.put(ExtrasPanel.CHIT, "Items swing in your hand like in Minecraft 1.8 or in Bedrock Edition. Only the look changes, not your damage.");
         TEXT.put(ExtrasPanel.CROSS, "Replaces the cross in the middle of the screen. Pick a shape, size and colour.");
         TEXT.put(ExtrasPanel.VIEWMODEL, "Moves the hand and the item you hold to another place on your screen.");
         TEXT.put(ExtrasPanel.OPAC, "Makes things see-through: fire, water, pumpkin, hotbar or single items.");
@@ -46,7 +46,7 @@ TEXT.put(ExtrasPanel.CCODE, "Type in the code of a creator and get their icon. W
         TEXT.put(ExtrasPanel.BLUR, "Makes fast movement look softer.");
         TEXT.put(ExtrasPanel.SATU, "Makes the colours of the game stronger or weaker.");
         TEXT.put(ExtrasPanel.FONTS, "Changes the writing in the game and in this menu.");
-        TEXT.put(ExtrasPanel.COS, "Capes, wings, hats and pets for your player. Only you can see them.");
+        TEXT.put(ExtrasPanel.COS, "Capes, wings, hats, pets, weapons and skies. Only you can see them.");
         TEXT.put(ExtrasPanel.EMOTES, "Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it. Players with the mod near you see it too, and you see theirs.");
         TEXT.put(ExtrasPanel.WAVY, "Capes move like real cloth when you walk, jump or turn.");
         TEXT.put(ExtrasPanel.ICONT, "Choose the icon of the mod: star, or star with hat.");
@@ -61,6 +61,7 @@ TEXT.put(ExtrasPanel.CCODE, "Type in the code of a creator and get their icon. W
         TEXT.put(ExtrasPanel.CHATH, "Shows small heads and the mod icon in front of chat messages.");
         TEXT.put(ExtrasPanel.SCHAT, "Extra chat windows, for example one only for private messages.");
         TEXT.put(ExtrasPanel.DISC, "Asks again before you leave a server, so you never leave by accident.");
+        TEXT.put(ExtrasPanel.SHULK, "Look into a shulker box without placing it. You choose the keys in the key binds of Minecraft.");
         TEXT.put(ExtrasPanel.INVSEE, "Counts the items of a player when you use /invsee. For servers where you may use that command.");
         TEXT.put(ExtrasPanel.ZOOM, "Hold the zoom key to see far away. Use the mouse wheel to zoom further.");
         TEXT.put(ExtrasPanel.FREELOOK, "Hold the Freelook key to look around while you keep walking straight on.");

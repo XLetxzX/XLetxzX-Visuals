@@ -94,6 +94,30 @@ final class PackFiles {
         ALIASES.put(m + "enchanted_glint_entity.png.mcmeta", new String[]{m + "enchanted_entity_glint.png.mcmeta"});
     }
 
+    static {
+        // the shield has its own folder since 26.1: both names are found in every version
+        String e = "assets/minecraft/textures/entity/";
+        for (String n : new String[]{"shield_base.png", "shield_base_nopattern.png", "shield_base.png.mcmeta", "shield_base_nopattern.png.mcmeta"}) {
+            ALIASES.put(e + n, new String[]{e + "shield/" + n});
+            ALIASES.put(e + "shield/" + n, new String[]{e + n});
+        }
+        // the trident too
+        for (String n : new String[]{"trident.png", "trident.png.mcmeta"}) {
+            ALIASES.put(e + n, new String[]{e + "trident/" + n});
+            ALIASES.put(e + "trident/" + n, new String[]{e + n});
+        }
+    }
+
+    /** The name this Minecraft version loads (path without "assets/minecraft/"). */
+    static String target(String path) {
+        //#if MC < 1.21.5
+        //$$ // the glint of worn armour still has its old name in 1.21.4
+        //$$ return path.replace("misc/enchanted_glint_armor.png", "misc/enchanted_glint_entity.png");
+        //#else
+        return path;
+        //#endif
+    }
+
     /** Other names the file can have in older packs (never null). */
     static String[] aliases(String path) { return ALIASES.getOrDefault(path, new String[0]); }
 

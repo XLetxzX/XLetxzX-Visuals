@@ -92,10 +92,17 @@ public final class SkyGl {
     //$$ public static RenderPass pass;
     //#endif
 
+    //#if MC >= 26.4
+    //$$ private static RenderPipelines.SkyParameters END;
+    //#endif
     //#if MC >= 26.3
     //$$ private static final com.mojang.renderpearl.api.pipeline.RenderPipeline[] PIPES = new com.mojang.renderpearl.api.pipeline.RenderPipeline[FACTORS.length];
     //$$ private static com.mojang.renderpearl.api.pipeline.RenderPipeline pipe(int blend) {
+    //#if MC >= 26.4
+    //$$     if (blend == ALPHA) return RenderPipelines.sky(END != null ? END : (END = new RenderPipelines.SkyParameters(net.minecraft.client.renderer.SkyRenderer.SkyElement.END_SKY)));
+    //#else
     //$$     if (blend == ALPHA) return RenderPipelines.END_SKY;
+    //#endif
     //$$     if (PIPES[blend] == null) PIPES[blend] = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
     //$$         .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.GLOBALS)
     //$$         .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION)
@@ -146,7 +153,9 @@ public final class SkyGl {
     static void ready(int quads, int blend) {
         //#if MC >= 26.3
         //$$ RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS).getBuffer(quads * 6);
+        //#if MC < 26.4
         //$$ RenderSystem.getCompiledPipeline(pipe(blend));
+        //#endif
         //#endif
     }
 
@@ -165,7 +174,11 @@ public final class SkyGl {
         //$$ var linear = com.mojang.renderpearl.api.textures.FilterMode.LINEAR;
         //$$ GpuBuffer ib = idx.getBuffer(n);
         //$$ RenderPass p = pass;
+        //#if MC >= 26.4
+        //$$ p.setPipeline(RenderSystem.getCompiledPipeline(pipe(blend), p.activeSubpass()));
+        //#else
         //$$ p.setPipeline(RenderSystem.getCompiledPipeline(pipe(blend)));
+        //#endif
         //$$ RenderSystem.bindDefaultUniforms(p);
         //$$ p.setUniform("DynamicTransforms", tr);
         //$$ p.setUniform("Sampler0", t.getTextureView(), repeat ? cache.getRepeat(linear) : cache.getClampToEdge(linear));

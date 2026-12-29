@@ -50,6 +50,7 @@ public final class SkyDraw {
                 starsOf = CustomSky.shown;
             }
             SkyGl.ready(Math.max(SLICES * STACKS, SkyArt.STARS), SkyGl.ALPHA);
+            SkyLive.prepare();
             return true;
         } catch (Throwable t) { return broken(t); }
     }
@@ -60,14 +61,15 @@ public final class SkyDraw {
         return false;
     }
 
+    /** The sky turns very slowly, so the clouds move (radians). */
+    static float turn() { return (float) (System.currentTimeMillis() % 86_400_000L / 1000.0 * 0.0018 % (Math.PI * 2)); }
+
     /** Instead of Minecraft's sky (after prepare). */
     public static boolean sky() {
         if (broken || ball == null) return false;
         try {
-            float night = CustomSky.night(), d = CustomSky.dim();
-            // the sky turns very slowly, so the clouds move
-            float turn = (float) (System.currentTimeMillis() % 86_400_000L / 1000.0 * 0.0018 % (Math.PI * 2));
-            Matrix4f m = SkyGl.view().rotateY(turn);
+            float night = SkyArt.scene(CustomSky.shown) ? 0 : CustomSky.night(), d = CustomSky.dim();
+            Matrix4f m = SkyGl.view().rotateY(turn());
             if (night < 1) SkyGl.draw(m, ball, CustomSky.DAY, true, d, d, d, 1, SkyGl.ALPHA);
             if (night > 0) SkyGl.draw(m, ball, CustomSky.NIGHT, true, d, d, d, night, SkyGl.ALPHA);
             float sa = 1 - CustomSky.rain;
@@ -75,6 +77,7 @@ public final class SkyDraw {
                 float a = Math.min(1, sa) * (n == 1 ? night : 1 - night);
                 if (stars[n] != null && a > 0.01f) SkyGl.draw(m, stars[n], LIGHTS, false, 1, 1, 1, a, SkyGl.ALPHA);
             }
+            SkyLive.draw(LIGHTS, d);
             CustomSky.drawn();
             return true;
         } catch (Throwable t) { return broken(t); }
@@ -82,7 +85,7 @@ public final class SkyDraw {
 
     /** Round sun and moon at the place where Minecraft has them. */
     public static void sunAndMoon(float sunAngle, float moonAngle) {
-        if (broken || sun == null) return;
+        if (broken || sun == null || SkyArt.scene(CustomSky.shown)) return;
         try {
             float a = 1 - 0.85f * Math.max(0, Math.min(1, CustomSky.rain));
             // only above the horizon, and the moon only at night (user 2026-12-22: no moon by day)

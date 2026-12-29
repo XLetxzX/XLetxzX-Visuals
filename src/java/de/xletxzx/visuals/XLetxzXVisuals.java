@@ -88,6 +88,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClientSide()) lastFight = System.currentTimeMillis();
+            if (world.isClientSide()) try { Chains.hit(entity); } catch (Throwable ignored) {}
             if (world.isClientSide()) try { KillFx.onMaceHit(Minecraft.getInstance(), entity); } catch (Throwable ignored) {}
             if (world.isClientSide() && entity instanceof LivingEntity le) {
                 lastTarget = le;
@@ -105,13 +106,18 @@ public class XLetxzXVisuals implements ClientModInitializer {
             try { if (!overlay) onChat(msg.getString()); } catch (Throwable ignored) {}
         });
         ClientTickEvents.END_CLIENT_TICK.register(XLetxzXVisuals::tick);
+        // only your own closed singleplayer world: the chains really hold a mob there
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> { try { Chains.hold(s); } catch (Throwable ignored) {} try { Mount.fly(s); } catch (Throwable ignored) {} });
         // Cosmetics: 3D hats, wings, shoulder animals ... on your own player
         try { registerCosmeticLayer(); } catch (Throwable t) { System.out.println("[XLetxzX] cosmetics layer not available: " + t); }
         // save everything once more when the game closes, so nothing you changed is lost
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             try { Waypoints.save(); } catch (Throwable ignored) {}
             try { Config.save(); System.out.println("[XLetxzX] settings saved on exit - " + Config.handInfo()); } catch (Throwable ignored) {}        });
-        //#if MC >= 26.1
+        //#if MC >= 26.4
+        //$$ net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+        //$$     net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx_visuals", "hud"), g -> hud(g));
+        //#elif MC >= 26.1
         //$$ net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
         //$$     net.minecraft.resources.Identifier.fromNamespaceAndPath("xletxzx_visuals", "hud"), (g, delta) -> hud(g));
         //#else
@@ -121,6 +127,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         ItemHighlighter.register();
         DropLock.register();
         InvseeCounter.register();
+        ShulkerTip.register();
         ChatMove.register();
         InvIcon.register();
         DisconnectGuard.register();
@@ -128,13 +135,17 @@ public class XLetxzXVisuals implements ClientModInitializer {
         //#if MC >= 26.1
         //$$ net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE
         //$$     .register((wctx, st) -> BlockHighlight.render(wctx, st.pos(), st.shape()));
+        //#if MC >= 26.4
+        //$$ net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS
+        //#else
         //$$ net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.AFTER_SOLID_FEATURES
-        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
+        //#endif
+        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} try { MirrorWater.render(ctx); Chains.render(ctx); } catch (Throwable ignored) {} try { Mount.render(ctx); } catch (Throwable ignored) {} try { WorldFx.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
         //#elif MC >= 1.21.11
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE
             .register((wctx, st) -> BlockHighlight.render(wctx, st.pos(), st.shape()));
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES
-            .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
+            .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} try { MirrorWater.render(ctx); Chains.render(ctx); } catch (Throwable ignored) {} try { Mount.render(ctx); } catch (Throwable ignored) {} try { WorldFx.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
         //#else
         //$$ net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((wctx, hit) -> {
         //$$     Minecraft mc = Minecraft.getInstance();
@@ -145,13 +156,15 @@ public class XLetxzXVisuals implements ClientModInitializer {
         //$$     return BlockHighlight.render(wctx, pos, shape);
         //$$ });
         //$$ net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES
-        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
+        //$$     .register(ctx -> { try { PopChams.render(ctx); } catch (Throwable ignored) {} try { GlowPlaced.render(ctx); } catch (Throwable ignored) {} try { MirrorWater.render(ctx); Chains.render(ctx); } catch (Throwable ignored) {} try { Mount.render(ctx); } catch (Throwable ignored) {} try { WorldFx.render(ctx); } catch (Throwable ignored) {} BlockHighlight.renderEntity(ctx); });
         //#endif
     }
 
     /** Everything the mod draws on the HUD (every frame). */
     private static void hud(net.minecraft.client.gui.GuiGraphics g) {
+        try { WorldFx.hud(g); } catch (Throwable ignored) {}
         try { Zoom.drawOverlay(g); } catch (Throwable ignored) {}
+        try { GameView.hud(g); } catch (Throwable ignored) {}
         try { AuctionScreen.hud(g); } catch (Throwable ignored) {}
         Tone.begin(ExtrasPanel.WAYPOINTS);
         try { Waypoints.renderHud(g); } catch (Throwable ignored) {}
@@ -224,6 +237,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         try { Waypoints.tick(mc); } catch (Throwable ignored) {}
         try { AuraTrail.tick(mc); } catch (Throwable ignored) {}
         PostFx.tick(mc);
+        CleanerHit.tick(mc);
         Cpvp.tick(mc);
         Glow.tick(mc);
         OnlineCounter.tick(mc);
@@ -262,6 +276,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
             packScanStarted = true;
             PacksPanel.rescanPacks();   // find every resource pack - now that Minecraft has finished loading
         }
+        if (!packChecked && PackManager.found && de.xletxzx.visuals.V.overlay(mc) == null) { packChecked = true; Tweaks.renewIfOld(); }
         if (!c.packMerged && mc.level != null) { c.packMerged = true; Config.save(); Tweaks.rebuild(true); }
         if (c.legacyTweaks && mc.level != null) { c.legacyTweaks = false; if (c.fx != null) { Tweaks.apply(); } Config.save(); }
         // (no automatic FPS boost any more: Minecraft's video settings stay exactly as the player set them)
@@ -626,7 +641,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
     // ---------------------------------------------------------------- performance
     private static boolean autoDone;
 
-    private static boolean startDone, packScanStarted, worldFps;
+    private static boolean startDone, packScanStarted, packChecked, worldFps;
 
     private static final int OWNER_FPS = 120;
 

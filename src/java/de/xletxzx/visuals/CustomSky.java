@@ -27,7 +27,7 @@ public final class CustomSky {
         return SkyArt.COUNT > 0;
     }
 
-    public static boolean on() { return Config.get() != null && Config.get().csky.on && available(); }
+    public static boolean on() { return Config.get() != null && Config.get().csky.on && available() && (PremiumThings.can() || !PremiumThings.sky(chosen())); }
 
     /** Sky packs pause while Custom Sky is on (not in the Nether and the End, there it does nothing). */
     public static boolean first() {
@@ -103,8 +103,9 @@ public final class CustomSky {
         if (wanted != id) return;   // clicked on already
         NativeImage day = null, night = null;
         try {
-            day = image(id + "d.jpg");
-            night = image(id + "n.jpg");
+            boolean scene = SkyArt.scene(id);
+            day = image(id + (scene ? "p.jpg" : "d.jpg"));
+            night = scene ? new NativeImage(1, 1, true) : image(id + "n.jpg");
             ready = new Object[]{id, day, night};
         } catch (Throwable t) {
             if (day != null) day.close();
@@ -117,7 +118,7 @@ public final class CustomSky {
 
     private static NativeImage image(String name) throws java.io.IOException {
         java.awt.image.BufferedImage b;
-        try (InputStream in = name.endsWith("t.jpg") ? SkyArt.open(name) : SkyFiles.open(name)) {
+        try (InputStream in = name.endsWith("t.jpg") || name.endsWith("p.jpg") ? SkyArt.open(name) : SkyFiles.open(name)) {
             if (in == null) throw new java.io.FileNotFoundException(name);
             b = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(in.readAllBytes()));
         }

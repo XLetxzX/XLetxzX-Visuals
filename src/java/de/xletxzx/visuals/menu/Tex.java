@@ -280,7 +280,7 @@ public final class Tex {
     }
 
     // ---------------------------------------------------------------- crystal on obsidian (animated 3D scene)
-    private static final double YAW = Math.toRadians(45), PITCH = Math.toRadians(30);
+    private static final double YAW = Math.toRadians(13), PITCH = Math.toRadians(26);
 
     /** Orthographic camera: returns {screenX, screenY, depth} (depth grows towards the viewer). */
     private static double[] project(double[] p) {
@@ -341,7 +341,8 @@ public final class Tex {
     private static double[] add(double[] a, double[] b) { return new double[]{a[0] + b[0], a[1] + b[1], a[2] + b[2]}; }
 
     /**
-     * Obsidian block (normal texture) with an end crystal floating and turning above it, like in the game.
+     * Three obsidian blocks (normal texture) side by side, each with an end crystal floating and turning above it, like in
+     * the game (user 2026-12-28: always three, and everything moves in a circle: the row turns around its middle).
      * crystalKey = entity skin (64x32), obsidianKey = 16x16 block texture.
      */
     public static boolean crystalScene(Object c, String crystalKey, String obsidianKey, int cx, int cy, int size) {
@@ -350,25 +351,36 @@ public final class Tex {
         GuiGraphics ctx = (GuiGraphics) c;
         double ticks = System.currentTimeMillis() / 50.0;
         double spin = Math.toRadians(ticks * 3.0);
-        double bob = Math.sin(ticks * 0.2) * 0.12;
         double tilt = Math.toRadians(60);
-
-        List<Face> faces = new ArrayList<>();
-        // obsidian: block from y -1 to 0 (16x16 texture, same on every side)
-        int obSize = ob.w;
-        for (Face f : cubeList(ob, 0.5, new double[]{0, -0.5, 0}, p -> p, obSize)) faces.add(f);
-        // crystal: outer glass, inner glass, core - each turned once more
-        double[] centre = {0, 0.62 + bob, 0};
         java.util.function.UnaryOperator<double[]> r1 = p -> rotY(rotDiag(p, tilt), spin);
         java.util.function.UnaryOperator<double[]> r2 = p -> r1.apply(rotDiag(rotY(p, spin), tilt));
         java.util.function.UnaryOperator<double[]> r3 = p -> r2.apply(rotDiag(rotY(p, spin), tilt));
-        cube(faces, cr, 0.36, centre, r1, 0, 0, 8, false);
-        cube(faces, cr, 0.36 * 0.875, centre, r2, 0, 0, 8, false);
-        cube(faces, cr, 0.36 * 0.875 * 0.875, centre, r3, 32, 0, 8, true);
-        faces.sort((a, b) -> Double.compare(a.depth, b.depth));
 
-        double scale = size / 2.3;
-        double oy = cy + size * 0.06;   // world y 0 sits a little below the middle
+        // the whole row turns, once around in 8 seconds
+        double round = (System.currentTimeMillis() % 8000L) / 8000.0 * 2 * Math.PI;
+        java.util.function.UnaryOperator<double[]> turn = p -> rotY(p, round);
+        // from the back to the front: first the row of blocks, then the crystals above it
+        int[] order = project(turn.apply(new double[]{1, 0, 0}))[2] >= 0 ? new int[]{-1, 0, 1} : new int[]{1, 0, -1};
+        List<Face> faces = new ArrayList<>();
+        for (int i : order) {
+            // obsidian: block from y -1 to 0 (same texture on every side), only the sides that look at you
+            double[] mid = turn.apply(new double[]{i, -0.5, 0});
+            double depth = project(mid)[2];
+            for (Face f : cubeList(ob, 0.5, mid, turn, ob.w)) if (f.depth > depth + 1e-6) faces.add(f);
+        }
+        for (int i : order) {
+            // crystal: outer glass, inner glass, core - each turned once more
+            double[] centre = turn.apply(new double[]{i, 0.60 + Math.sin(ticks * 0.2 + i * 0.9) * 0.10, 0});
+            List<Face> one = new ArrayList<>();
+            cube(one, cr, 0.33, centre, r1, 0, 0, 8, false);
+            cube(one, cr, 0.33 * 0.875, centre, r2, 0, 0, 8, false);
+            cube(one, cr, 0.33 * 0.875 * 0.875, centre, r3, 32, 0, 8, true);
+            one.sort((a, b) -> Double.compare(a.depth, b.depth));
+            faces.addAll(one);
+        }
+
+        double scale = size / 3.2;   // the turning row is about 3.2 wide and 3.1 high
+        double oy = cy;
         for (Face f : faces) {
             double[] s0 = project(f.p0), su = project(f.pu), sv = project(f.pv);
             float ox = (float) (cx + s0[0] * scale), oyy = (float) (oy + s0[1] * scale);

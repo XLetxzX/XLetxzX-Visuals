@@ -65,6 +65,7 @@ final class Previews {
                 case ExtrasPanel.TITLE -> title(x, y, w);
                 case ExtrasPanel.CLEANF3 -> f3(x, y, w);
                 case ExtrasPanel.ZOOM -> zoom(x, y, w);
+                case ExtrasPanel.WAVY -> wavy(x, y, w);
                 default -> generic(tab, x, y, w);
             }
         } catch (Throwable ignored) {}
@@ -180,12 +181,6 @@ final class Previews {
             int ex = x + w - 60, ey = cy + 6;
             Ui.rrect(ex - 16, ey - 9, 32, 18, 9, 0xFFEFF3FF);
             Ui.rrect(ex - 6 + Math.round((float) Math.sin(t * 1.3) * 9), ey - 6, 12, 12, 6, 0xFF2B6FE0);
-        } else if (tab == ExtrasPanel.WAVY) {
-            int bx = x + w - 80;
-            for (int i = 0; i < 16; i++) {
-                int off = Math.round((float) Math.sin(t * 3 - i * 0.5f) * 3 * (i / 16f));
-                Ui.fill(bx + off, cy - 10 + i * 2, 26, 2, Ui.mix(0xFFB07CFF, 0xFF4A2BFF, i / 16f));
-            }
         }
     }
 
@@ -286,6 +281,56 @@ final class Previews {
         Ui.fill(tx - 1, gy - 8, 2, 8, 0xFF5A3A22);
         Ui.fill(tx - 5, gy - 16, 10, 9, 0xFF2F7A2A);
         tag(f.noBob ? "No bobbing" : "Bobbing", sx + sw - 70, sy + 3, f.noBob ? 0xFF3DDC84 : 0xFFAAAAAA);
+    }
+
+    private static final Cloth CLOTH = new Cloth();
+    private static long clothAt;
+
+    /** The real cloth with your settings, from the side and from behind: runs 3 seconds, then stands 3 seconds. */
+    private static void wavy(int x, int y, int w) {
+        Config.WavyCape c = Config.get().wavy;
+        WavyCape.showing = System.nanoTime();   // the cape on your skin flies here too
+        long now = System.nanoTime();
+        double sec = now / 1.0e9 % 6;
+        boolean run = c.on && sec < 3;
+        float dt = Math.min(0.1f, (now - clothAt) / 1.0e9f);
+        clothAt = now;
+        if (c.on) CLOTH.move(dt, 0, 0, run ? -5.6f * dt : 0, 0, 0, Math.max(0, c.strength) / 100f, Math.max(10, c.speed) / 100f);
+        else CLOTH.reset();
+        float s = (H - 34) / 2f;   // pixels per block
+        int top = y + 18, dark = 0xFF3B4160, light = 0xFF565E86;
+        net.minecraft.resources.Identifier tex = WavyCape.myCape();
+        // from the side, looking to the left
+        int cx = x + w * 30 / 100, neck = top + Math.round(s * 0.5f), hip = top + Math.round(s * 1.25f), foot = top + Math.round(s * 2f);
+        double swing = run ? Math.sin(sec * 11) * s * 0.28 : 0;
+        for (int k = 0; k < foot - hip; k++) {
+            int off = (int) Math.round(swing * k / (foot - hip));
+            Ui.fill(cx - 3 + off, hip + k, 6, 1, dark);
+            Ui.fill(cx - 3 - off, hip + k, 6, 1, light);
+        }
+        Ui.fill(cx - Math.round(s * 0.125f), neck, Math.round(s * 0.25f), hip - neck, light);
+        Ui.fill(cx - Math.round(s * 0.25f), top, Math.round(s * 0.5f), neck - top, dark);
+        for (int i = 0; i < Cloth.N; i++) for (int q = 0; q < 6; q++) {
+            float f = q / 6f, z = CLOTH.dz[i] + (CLOTH.dz[i + 1] - CLOTH.dz[i]) * f, v = CLOTH.dy[i] + (CLOTH.dy[i + 1] - CLOTH.dy[i]) * f;
+            Ui.fill(cx + Math.round(s * (0.125f + z)), neck - Math.round(s * v), 2, 2, Ui.mix(0xFFB07CFF, 0xFF4A2BFF, (i + f) / Cloth.N));
+        }
+        // from behind, with the picture of your cape
+        int bx = x + w * 72 / 100, body = Math.round(s * 0.25f), arm = Math.round(s * 0.25f);
+        Ui.fill(bx - body, top, body * 2, neck - top, dark);
+        Ui.fill(bx - body - arm, neck, body * 2 + arm * 2, hip - neck, light);
+        Ui.fill(bx - body, hip, body * 2, foot - hip, dark);
+        for (int i = 0; i < Cloth.N; i++) {
+            float ya = neck - s * CLOTH.dy[i], yb = neck - s * CLOTH.dy[i + 1];
+            if (yb <= ya) continue;
+            float wide = s * 0.625f * (1 + 0.12f * CLOTH.dz[i]), left = bx - wide / 2 + s * CLOTH.dx[i];
+            if (tex == null) { Ui.fill(Math.round(left), Math.round(ya), Math.round(wide), Math.max(1, Math.round(yb) - Math.round(ya)), Ui.mix(0xFFB07CFF, 0xFF4A2BFF, i / 16f)); continue; }
+            Ui.g.pose().pushMatrix();
+            Ui.g.pose().translate(left, ya);
+            Ui.g.pose().scale(wide / 10f, yb - ya + 0.02f);
+            Ui.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, 0, 0, 1, 1 + i, 10, 1, 64, 32);
+            Ui.g.pose().popMatrix();
+        }
+        tag(!c.on ? "Wavy Capes is off" : run ? "Running" : "Standing", x + 6, y + 4, c.on ? 0xFFFFFFFF : 0xFFAAAAAA);
     }
 
     private static final Zoom.Glide ZOOM = new Zoom.Glide();

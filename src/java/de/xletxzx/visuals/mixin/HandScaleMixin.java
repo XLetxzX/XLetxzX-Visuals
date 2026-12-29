@@ -45,6 +45,7 @@ public abstract class HandScaleMixin {
         ThirdItem.ctx = ctx;
         ThirdItem.shield = ThirdItem.isShield(st);
         ThirdItem.item = st;
+        de.xletxzx.visuals.WeaponSkin.next = de.xletxzx.visuals.WeaponSkin.wants(st, true);
     }
 
     //#if MC >= 26.3
@@ -61,6 +62,7 @@ public abstract class HandScaleMixin {
         ThirdItem.ctx = null;
         ThirdItem.shield = false;
         ThirdItem.item = null;
+        de.xletxzx.visuals.WeaponSkin.next = false;
         ThirdItem.alpha = 100;
     }
 }

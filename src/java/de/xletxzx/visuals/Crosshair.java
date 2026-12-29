@@ -8,7 +8,12 @@ public final class Crosshair {
     private Crosshair() {}
 
     static void register() {
-        //#if MC >= 1.21.6
+        //#if MC >= 26.4
+        //$$ net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.replaceElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR, orig -> new net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement() {
+        //$$     @Override public void update(net.minecraft.client.DeltaTracker t) { orig.update(t); }
+        //$$     @Override public void extractRenderState(GuiGraphics ctx) { if (!replace(ctx)) orig.extractRenderState(ctx); }
+        //$$ });
+        //#elif MC >= 1.21.6
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.replaceElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR, orig -> (ctx, tc) -> {
             if (!replace(ctx)) orig.render(ctx, tc);
         });

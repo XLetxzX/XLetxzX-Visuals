@@ -22,6 +22,9 @@ public abstract class SelfStateMixin {
     private void xletxzx$mark(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
         boolean self = entity == Minecraft.getInstance().player;
         SelfArmor.mark(state, self);
+        de.xletxzx.visuals.MobLook.mark(state, entity);   // Cosmetics: mobs out of glass or bones
+        // Cosmetics: you sit on the dragon
+        if (self && !Bridge.menuPreview && state instanceof AvatarRenderState rider && de.xletxzx.visuals.Mount.on()) rider.isPassenger = true;
         SelfArmor.preview(state, self && Bridge.menuPreview && !Bridge.glintPreview);
         if (self && Bridge.menuPreview) {
             de.xletxzx.visuals.Emotes.tagPreview(state);   // emote menu: this skin plays an emote

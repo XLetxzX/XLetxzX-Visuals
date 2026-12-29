@@ -99,10 +99,20 @@ final class PackManager {
         byId = m;
         pre = own;
         packs = out;
+        found = true;
     }
 
     /** The textures that come with the mod (see Preinstalled). */
     static volatile List<Pack> pre = new ArrayList<>();
+    /** All packs were found once since the start (then Tweaks.renewIfOld looks at our own pack). */
+    static volatile boolean found;
+
+    /** The build number of the mod. */
+    static String build() {
+        try (java.io.InputStream in = PackManager.class.getResourceAsStream("/xletxzx_build.txt")) {
+            return in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+        } catch (Exception e) { return ""; }
+    }
 
     /** Other resourcepacks folders: the normal .minecraft and the other profiles / instances of this launcher. */
     private static List<Path[]> extraRoots() {

@@ -30,6 +30,23 @@ public final class CleanF3 {
         return true;
     }
 
+    /** 26.4: one group of the debug screen at y; returns its height, -1 = draw Minecraft's own. */
+    public static int group(GuiGraphics g, Font font, List<String> lines, boolean left, int y) {
+        Config.F3 c = Config.get().f3;
+        if (c == null || !c.on) return -1;
+        if (!left && c.onlyLeft) return 0;
+        float sc = Math.max(0.5f, Math.min(1.5f, c.scale / 100f));
+        int end, top = Math.round(y / sc);
+        g.pose().pushMatrix();
+        g.pose().scale(sc, sc);
+        try {
+            end = draw(g, font, lines, left, (int) (g.guiWidth() / sc), top, c);
+        } finally {
+            g.pose().popMatrix();
+        }
+        return Math.max(0, (int) Math.ceil(end * sc) - y);
+    }
+
     /** Groups = runs of lines between empty lines. */
     static List<List<String>> groups(List<String> lines) {
         List<List<String>> out = new ArrayList<>();
@@ -49,7 +66,7 @@ public final class CleanF3 {
     }
 
     /** Draws all groups of one side. Also used by the preview on the Extras page. */
-    static void draw(GuiGraphics g, Font font, List<String> lines, boolean left, int screenW, int top, Config.F3 c) {
+    static int draw(GuiGraphics g, Font font, List<String> lines, boolean left, int screenW, int top, Config.F3 c) {
         int[] old = Tone.begin(ExtrasPanel.CLEANF3);
         int lh = c.compact ? 9 : 10, gap = c.compact ? 3 : 5, pad = c.style == 0 ? 4 : 1;
         int bg = ((int) (255 * Math.max(0, Math.min(100, c.bgOpacity)) / 100f) << 24) | (c.bgColor & 0xFFFFFF);
@@ -84,6 +101,7 @@ public final class CleanF3 {
             gi++;
         }
         Tone.end(old);
+        return y;
     }
 
     /** One line: "Name: value" in two colours; the very first line (version) in the accent colour. */

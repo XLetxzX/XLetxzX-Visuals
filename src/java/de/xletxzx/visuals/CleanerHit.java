@@ -11,6 +11,10 @@ public final class CleanerHit {
     /** The item of the hand that is drawn right now (set by ViewModelMixin before every hand). */
     public static ItemStack hand = ItemStack.EMPTY;
 
+    /** Is the main hand drawn right now, and how far is its swing (0..1)? Set together with hand. */
+    public static boolean mainHand;
+    public static float swing;
+
     /** The own swing (strength + picked items). */
     public static boolean use() {
         Config.CleanerHit c = Config.get().chit;
@@ -23,6 +27,85 @@ public final class CleanerHit {
     public static boolean bedrock() {
         Config.CleanerHit c = Config.get().chit;
         return c != null && c.bedrock;
+    }
+
+    /**
+     * "1.8 hit" is on. The swing path of Minecraft is still the one of 1.8 (same numbers), new since 1.9 is only how the
+     * item comes up: see BedrockHitMixin. So here the own swings are just left out.
+     */
+    public static boolean old() {
+        Config.CleanerHit c = Config.get().chit;
+        return c != null && c.old && !c.bedrock;
+    }
+
+    // ---- 1.8 hit: the old sword block, and hits that go on while an item is used (block hit) ----
+
+    /** The turn of a swing, the same numbers in 1.7, 1.8 and today. */
+    private static void turn(PoseStack pose, int i, float t) {
+        float f = sin(t * t * 180f), g = sin((float) Math.sqrt(t) * 180f);
+        pose.mulPose(Axis.YP.rotationDegrees(i * (45f - f * 20f)));
+        pose.mulPose(Axis.ZP.rotationDegrees(-i * g * 20f));
+        pose.mulPose(Axis.XP.rotationDegrees(-g * 80f));
+        pose.mulPose(Axis.YP.rotationDegrees(-i * 45f));
+    }
+
+    private static boolean usable(ItemStack s) {   // what could be used while hitting in the old versions
+        if (s.getItem() instanceof net.minecraft.world.item.ShieldItem) return false;
+        return switch (s.getUseAnimation()) { case EAT, DRINK, BLOCK, BOW -> true; default -> false; };
+    }
+
+    /**
+     * Right click with a sword: it blocks like before 1.9. Only a picture, it protects from nothing and nothing is sent.
+     * Not when the other hand holds something that right click would use.
+     */
+    public static boolean swordBlock() {
+        if (!old() || !mainHand || hand == null || !hand.is(net.minecraft.tags.ItemTags.SWORDS)) return false;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null || V.screen(mc) != null || !mc.options.keyUse.isDown() || mc.player.isUsingItem()) return false;
+        ItemStack off = mc.player.getOffhandItem();
+        return off.isEmpty() || off.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
+    }
+
+    /** Instead of the swing while the sword blocks: no way to the side, only the turn, then the old block pose. */
+    public static void blockHit(PoseStack pose, int i, float t) {
+        float root = (float) Math.sqrt(t) * 180f;
+        pose.translate(i * 0.4f * sin(root), -0.2f * sin(root * 2f), 0.2f * sin(t * 180f));   // the path off
+        turn(pose, i, t);
+        pose.translate(i * -0.14142136f, 0.08f, 0.14142136f);
+        pose.mulPose(Axis.XP.rotationDegrees(-102.25f));
+        pose.mulPose(Axis.YP.rotationDegrees(i * 13.365f));
+        pose.mulPose(Axis.ZP.rotationDegrees(i * 78.05f));
+    }
+
+    /** The item is at its resting place: a used item (food, bow, a sword the server lets block) swings on. */
+    public static void usedHit(PoseStack pose, int i) {
+        if (!old() || swing <= 0f || hand == null || hand.isEmpty()) return;
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        if (p == null || !p.isUsingItem() || (p.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND) != mainHand || !usable(hand)) return;
+        turn(pose, i, swing);
+    }
+
+    /** Hitting a block while an item is used: before 1.8 the hand swung then. Only your own picture, nothing is sent or broken. */
+    static void tick(net.minecraft.client.Minecraft mc) {
+        if (!old() || mc.player == null || V.screen(mc) != null || !mc.player.isUsingItem() || !mc.options.keyAttack.isDown()) return;
+        if (mc.hitResult == null || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || !usable(mc.player.getUseItem())) return;
+        //#if MC >= 26.3
+        //$$ mc.player.swing(mc.player.getUsedItemHand(), net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+        //#else
+        mc.player.swing(mc.player.getUsedItemHand(), false);
+        //#endif
+    }
+
+    /**
+     * How far the item in the hand is up again (0..1) after a hit or a change of the item. 1.8 has no attack cooldown:
+     * the item stays up after a hit and comes up at once after a change. Only the look, the cooldown itself stays.
+     */
+    public static float raise(float scale) {
+        if (old()) return 1f;
+        //#if MC < 1.21.9
+        //$$ if (bedrock()) return 1f;   // here the item would sink after every hit
+        //#endif
+        return scale;
     }
 
     private static float sin(float degrees) { return (float) Math.sin(Math.toRadians(degrees)); }

@@ -178,7 +178,11 @@ public final class V {
      * (WorldRenderContext / LevelRenderContext - its type is different in every version).
      */
     public static void drawWorld(Object ctx, net.minecraft.client.renderer.rendertype.RenderType rt, Geo g) {
-        //#if MC >= 26.1
+        //#if MC >= 26.4
+        //$$ var c = (net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext) ctx;
+        //$$ if (c.poseStack() == null || c.submitNodeCollector() == null) return;
+        //$$ c.submitNodeCollector().submitCustomGeometry(c.poseStack(), rt, g::draw);
+        //#elif MC >= 26.1
         //$$ var c = (net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext) ctx;
         //$$ if (c.poseStack() == null || c.submitNodeCollector() == null) return;
         //$$ c.submitNodeCollector().submitCustomGeometry(c.poseStack(), rt, g::draw);
@@ -214,8 +218,13 @@ public final class V {
         g.pose().pushMatrix();
         try {
             if (z != 1f) g.pose().scale(1f / z, 1f / z);
+            //#if MC >= 26.4
+            //$$ net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(   // (it takes the mouse from g)
+            //$$     g, mz(x1), mz(y1), mz(x2), mz(y2), Math.max(1, mz(size)), yOff, e);
+            //#else
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
                 g, mz(x1), mz(y1), mz(x2), mz(y2), Math.max(1, mz(size)), yOff, mx * z, my * z, e);
+            //#endif
         } finally { g.pose().popMatrix(); }
     }
 

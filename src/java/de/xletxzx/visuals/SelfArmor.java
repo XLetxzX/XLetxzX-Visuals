@@ -23,6 +23,8 @@ public final class SelfArmor {
         if (noArmor) PREVIEW.add(state); else PREVIEW.remove(state);
     }
 
+    public static boolean isPreview(Object state) { return PREVIEW.contains(state); }
+
     public static boolean hide(Object state) {
         // 2026-12-21: emptying the equipment in extractRenderState was not enough - the player renderer fills it
         // again after that, so the armour layer itself is skipped for preview states

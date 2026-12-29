@@ -50,6 +50,7 @@ public final class Cosmetics3D {
             case "back": case "wings": return new float[]{0, 5, 2.1f};
             case "body": return new float[]{0, 2, -2.1f};
             case "aura": return new float[]{0, 12, 0};
+            case "weapon": return new float[]{-1, 7.5f, -4.6f};   // only for the picture on the card (WeaponSkin draws it in your hand)
             default: return new float[]{0, -8, 0};
         }
     }
@@ -93,6 +94,7 @@ public final class Cosmetics3D {
         int wing, fx;       // how it moves and shines, see CosmeticsAnim (0 = not)
         boolean add;        // its colours are added like light (menu cards)
         boolean sway;       // swings a little on the back (swords)
+        KnifeMesh mesh;     // smooth model instead of boxes (looks for the sword)
         boolean mini;       // little figure: boxes with tex = 1 wear your own skin
         int halo;           // colour of the soft light around it (0 = none)
         float minX, minY, minZ, maxX, maxY, maxZ;
@@ -105,6 +107,10 @@ public final class Cosmetics3D {
             for (Box b : boxes) {
                 minX = Math.min(minX, b.x0); minY = Math.min(minY, b.y0); minZ = Math.min(minZ, b.z0);
                 maxX = Math.max(maxX, b.x1); maxY = Math.max(maxY, b.y1); maxZ = Math.max(maxZ, b.z1);
+            }
+            if (mesh != null) for (int i = 0; i < mesh.n * 12; i += 3) {
+                minX = Math.min(minX, mesh.pos[i]); minY = Math.min(minY, mesh.pos[i + 1]); minZ = Math.min(minZ, mesh.pos[i + 2]);
+                maxX = Math.max(maxX, mesh.pos[i]); maxY = Math.max(maxY, mesh.pos[i + 1]); maxZ = Math.max(maxZ, mesh.pos[i + 2]);
             }
         }
     }
@@ -1298,7 +1304,7 @@ public final class Cosmetics3D {
                 case "body": rz = s.maxZ; break;
                 default: break;
             }
-        } else if (kind(slot).equals("shoulder") || slot.equals("above")) {
+        } else if (kind(slot).equals("shoulder") || slot.equals("above") || slot.equals("weapon")) {
             // shoulder animals and "above head" things are built around their own (0,0,0): move that point to the place
             rx = 0; ry = 0; rz = 0;
         } else { rx = a[0]; ry = a[1]; rz = a[2]; }
@@ -1459,6 +1465,23 @@ public final class Cosmetics3D {
                     vc.addVertex(v[q], v[q + 1], v[q + 2], col, i == 0 || i == 3 ? u0 : u1, i < 2 ? v0 : v1, OverlayTexture.NO_OVERLAY, li, nx, ny, nz);
                 }
             }
+        }
+    }
+
+    /** A smooth model (KnifeMesh). pic = the picture instead of its own colours, alpha = percent. */
+    static void drawMesh(PoseStack.Pose pose, VertexConsumer vc, KnifeMesh k, boolean pic, int light, int alpha) {
+        var pm = pose.pose(); var nm = pose.normal();
+        org.joml.Vector3f p = new org.joml.Vector3f(), n = new org.joml.Vector3f();
+        int[] tone = Tone.of(ExtrasPanel.COS);
+        float t = (System.currentTimeMillis() % 1_000_000L) / 1000f;
+        for (int q = 0; q < k.n; q++) for (int i = 0; i < 4; i++) {
+            int v = q * 4 + i, e = v * 3, col = pic ? 0xFFFFFFFF : k.col[v];
+            pm.transformPosition(k.pos[e] / 16f, k.pos[e + 1] / 16f, k.pos[e + 2] / 16f, p);
+            nm.transform(k.nrm[e], k.nrm[e + 1], k.nrm[e + 2], n).normalize();
+            if (k.glow[q] && !pic) col = col & 0xFF000000 | Ui.mix(0xFF000000, col | 0xFF000000, 0.84f + 0.16f * (float) Math.sin(t * 3.2f - k.uv[v * 2] * 7)) & 0xFFFFFF;   // the heat runs along the blade
+            if (tone != null) col = Tone.c(ExtrasPanel.COS, col);
+            if (alpha < 100) col = Math.round((col >>> 24) * alpha / 100f) << 24 | col & 0xFFFFFF;
+            vc.addVertex(p.x, p.y, p.z, col, k.uv[v * 2], k.uv[v * 2 + 1], OverlayTexture.NO_OVERLAY, k.glow[q] ? 15728880 : light, n.x, n.y, n.z);
         }
     }
 

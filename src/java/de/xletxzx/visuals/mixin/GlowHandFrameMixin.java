@@ -18,7 +18,11 @@ public abstract class GlowHandFrameMixin {
     //$$ private void xletxzx$done(CallbackInfo ci) {
     //$$     GlowHands.flush(() -> {
     //$$         try (com.mojang.renderpearl.api.commands.RenderPass pass = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+    //#if MC >= 26.4
+    //$$                 () -> "XLetxzX glow hands", net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY, GlowHands.target().getColorTextureView(), java.util.Optional.empty())) {
+    //#else
     //$$                 () -> "XLetxzX glow hands", GlowHands.target().getColorTextureView(), java.util.Optional.empty(), null, java.util.OptionalDouble.empty())) {
+    //#endif
     //$$             com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);
     //$$             ((FeatureRenderDispatcher.PreparedFrame) (Object) this).executeOutline(pass);
     //$$         }

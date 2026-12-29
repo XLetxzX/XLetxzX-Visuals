@@ -39,6 +39,8 @@ public class Config {
     public int bgShade = 50;     // soft shade at the top and the bottom edge
     /** The menu key was checked once for these mods (OneConfig, Meteor, Anubis use Right Shift as well). */
     public String menuKeyCheckedFor = "";
+    /** Why the menu key was moved away from Right Shift before (another key, screen or client on it); every reason counts once. */
+    public java.util.Set<String> menuKeyLearned = new java.util.LinkedHashSet<>();
     public int bgBlur = 0;       // blur of the game behind the menu (0 - 10)
     public int bgFx = 0;         // 0 nothing, 1 squares, 2 snow, 3 stars, 4 rain
     public int bgFxAmount = 40;
@@ -75,6 +77,7 @@ public class Config {
         n.defVer = de.xletxzx.visuals.OwnerDefaults.DEF_VER;
         n.tutoDone = instance.tutoDone;
         n.menuKeyCheckedFor = instance.menuKeyCheckedFor;
+        n.menuKeyLearned = instance.menuKeyLearned;
         instance = n;
         save();
     }

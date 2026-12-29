@@ -11,7 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Extras > Games: the Auction / Giveaway window. Clean see-through look, big timer, big item, player heads,
+ * Extras > Games > Chat minigames. (Auction and giveaway are on the page itself since 2026-12-28, see GameView; the window can
+ * still show them with tab 0 / 1, but nothing opens it that way.) Clean see-through look, big timer, big item, player heads,
  * TPA / HERE / Copy, "advertise" in the chat and a gear button with design choices (colour theme, see-through,
  * corners, heads, dark background).
  */
@@ -103,12 +104,7 @@ public class AuctionScreen extends Screen {
         Ui.text(bl, x0 + 14, y0 + 12, 0xFFC9CBDA);
         Ui.text(bv, x0 + 14, y0 + 24, GOLD);
 
-        String t3 = L("Games", "Spiele");
-        int tabW1 = Ui.w(L("Auction", "Auktion")) + 18, tabW2 = Ui.w("Giveaway") + 18, tabW3 = Ui.w(t3) + 18;
-        int tx = x0 + W - 8 - tabW3 - 4 - tabW2 - 4 - tabW1;
-        if (tabPill(L("Auction", "Auktion"), tx, y0 + 12, tabW1, tab == 0)) { tab = 0; listScroll = 0; }
-        if (tabPill("Giveaway", tx + tabW1 + 4, y0 + 12, tabW2, ga)) { tab = 1; listScroll = 0; }
-        if (tabPill(t3, tx + tabW1 + 4 + tabW2 + 4, y0 + 12, tabW3, gm)) { tab = 2; listScroll = 0; }
+        int tx = x0 + W - 8;
 
         String title = me + (gm ? "'s " + ChatGames.name(st == Auction.State.OFF ? c.game : ChatGames.game) : ga ? "'s Giveaway" : L("'s Auction", "'s Auktion"));
         int midL = x0 + 8 + ew + 6, midR = tx - 6;
@@ -508,14 +504,6 @@ public class AuctionScreen extends Screen {
         ring(x, y, w, h, r(8), 0x22FFFFFF);
     }
 
-    private boolean tabPill(String label, int x, int y, int w, boolean sel) {
-        boolean hv = Ui.hover(x, y, w, 16);
-        Ui.rrect(x, y, w, 16, 8, sel ? 0xFFFFFFFF : hv ? 0x40FFFFFF : 0x26FFFFFF);
-        Ui.textC(label, x + w / 2, y + 4, sel ? 0xFF101218 : 0xFFE8E8F0);
-        if (hv && Ui.pressed) { Ui.pressed = false; return true; }
-        return false;
-    }
-
     /** Grey flat button (TPA / HERE / Copy). */
     private boolean flat(String label, int x, int y, int w, int h) {
         boolean hv = Ui.hover(x, y, w, h);
@@ -589,26 +577,15 @@ public class AuctionScreen extends Screen {
         Ui.g.pose().popMatrix();
     }
 
-    /** Small line at the top while an auction / giveaway runs and the window is closed. */
+    /** Small line at the top while a chat minigame runs and the window is closed. */
     public static void hud(GuiGraphics g) {
         if (!Config.get().auction.hud) return;
         Minecraft mc = Minecraft.getInstance();
         if (V.screen(mc) instanceof AuctionScreen || V.hideGui(mc)) return;
         int y = 4;
-        if (Auction.state == Auction.State.RUNNING) {
-            long left = Auction.left();
-            String lead = Auction.leader();
-            String s = L("Auction ", "Auktion ") + String.format("%02d:%02d", left / 60000, (left / 1000) % 60) + "  ·  "
-                + (lead == null ? L("no bid yet", "noch kein Gebot") : lead + " " + Auction.money(Auction.highest()));
-            line(g, mc, s, y, left / (float) Math.max(1, Auction.durationMs));
-            y += 18;
-        }
-        if (Giveaway.state == Auction.State.RUNNING) {
-            long left = Giveaway.left();
-            String s = "Giveaway " + String.format("%02d:%02d", left / 60000, (left / 1000) % 60) + "  ·  "
-                + Giveaway.PLAYERS.size() + L(" joined", " machen mit");
-            line(g, mc, s, y, left / (float) Math.max(1, Giveaway.durationMs));
-            y += 18;
+        for (boolean ga : new boolean[]{false, true}) if (GameView.shown(ga)) {   // below the card of the auction / giveaway
+            int[] r = GameView.rect(ga, g.guiWidth(), g.guiHeight());
+            if (r[1] < 30) y = Math.max(y, r[1] + r[3] + 4);
         }
         if (ChatGames.state == Auction.State.RUNNING) {
             long left = ChatGames.left();

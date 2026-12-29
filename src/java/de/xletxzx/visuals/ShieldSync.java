@@ -57,7 +57,7 @@ public final class ShieldSync {
     }
 
     /** Every tick: works out for every other player whether his shield is really up. */
-    private static boolean swinging(Player p) {
+    static boolean swinging(Player p) {
         //#if MC >= 26.3
         //$$ return p.isSwinging();
         //#else
@@ -66,7 +66,7 @@ public final class ShieldSync {
     }
 
     /** Only compared with the value of the last tick: smaller = a new swing has started. */
-    private static int swingTime(Player p) {
+    static int swingTime(Player p) {
         //#if MC >= 26.3
         //$$ return (int) (p.getSwingAnimation(1f) * 1000f);
         //#else

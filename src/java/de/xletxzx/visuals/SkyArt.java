@@ -14,6 +14,7 @@ final class SkyArt {
     static final int COUNT;
     private static final int[][] HORIZON;
     private static final float[][] STAR_AMOUNT;
+    private static final boolean[] SCENE;
 
     static {
         String[] lines = {};
@@ -31,10 +32,15 @@ final class SkyArt {
                 for (int k = 0; k < 2; k++) { hor[i][k] = Integer.parseInt(p[1 + k], 16); st[i][k] = Float.parseFloat(p[3 + k]); }
             }
         } catch (Throwable t) { n = 0; }
+        SCENE = new boolean[n];
+        for (int i = 0; i < n; i++) SCENE[i] = SkyArt.class.getResource("/assets/xletxzx/skies/" + i + "p.jpg") != null;
         NAMES = names; HORIZON = hor; STAR_AMOUNT = st; COUNT = n;
     }
 
     static InputStream open(String name) { return SkyArt.class.getResourceAsStream("/assets/xletxzx/skies/" + name); }
+
+    /** A big scene (planet, black hole ...): one picture for day and night, it lies in the jar (tools/SceneBake). No sun and no moon. */
+    static boolean scene(int id) { return id >= 0 && id < COUNT && SCENE[id]; }
 
     static float starAmount(int id, boolean night) { return STAR_AMOUNT[id][night ? 1 : 0]; }
 
