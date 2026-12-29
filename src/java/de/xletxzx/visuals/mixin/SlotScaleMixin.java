@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Extras > Item Scale: items in the inventory, in chests and at the mouse (number and durability bar keep their size). */
 @Mixin(AbstractContainerScreen.class)
 public abstract class SlotScaleMixin {
+    //#if MC < 26.4
     //#if MC >= 26.1
     //$$ @WrapOperation(method = "extractSlot", at = {
     //$$     @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"),
@@ -27,6 +28,7 @@ public abstract class SlotScaleMixin {
         original.call(ctx, stack, x, y, seed);
         if (f != 1f) ItemScale.pop(ctx);
     }
+    //#endif
 
     //#if MC >= 26.1
     //$$ @WrapOperation(method = "extractFloatingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;II)V"), require = 0)

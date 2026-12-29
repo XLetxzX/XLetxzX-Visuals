@@ -45,8 +45,13 @@ public abstract class SkyMixin {
     //$$ // 26.3 draws everything in one go, so new things are made before it is opened
     //$$ @Unique private boolean xletxzx$own;
     //$$
+    //#if MC >= 26.4
+    //$$ @Inject(method = "prepare", at = @At("HEAD"), require = 0)
+    //$$ private void xletxzx$before(SkyRenderState state, CallbackInfo ci) {
+    //#else
     //$$ @Inject(method = "render", at = @At("HEAD"), require = 0)
     //$$ private void xletxzx$before(GpuBufferSlice fog, SkyRenderState state, CallbackInfo ci) {
+    //#endif
     //$$     xletxzx$own = CustomSky.first() && SkyDraw.prepare();
     //$$     if (!xletxzx$own) SkyPacks.prepare();
     //$$ }
@@ -76,7 +81,11 @@ public abstract class SkyMixin {
     //$$ private void xletxzx$stars(RenderPass pass, float a, PoseStack pose, CallbackInfo ci) { if (CustomSky.active() || SkyPacks.active()) ci.cancel(); }
     //$$
     //$$ @Inject(method = "renderDarkDisc", at = @At("HEAD"), cancellable = true, require = 0)
+    //#if MC >= 26.4
+    //$$ private void xletxzx$dark(RenderPass pass, org.joml.Vector4f fog, CallbackInfo ci) { if (CustomSky.active()) ci.cancel(); }
+    //#else
     //$$ private void xletxzx$dark(RenderPass pass, CallbackInfo ci) { if (CustomSky.active()) ci.cancel(); }
+    //#endif
     //$$
     //$$ @Inject(method = "renderEndSky", at = @At("TAIL"), require = 0)
     //$$ private void xletxzx$end(RenderPass pass, CallbackInfo ci) { SkyGl.pass = pass; SkyPacks.draw(); }

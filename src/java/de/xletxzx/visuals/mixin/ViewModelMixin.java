@@ -30,6 +30,8 @@ public abstract class ViewModelMixin {
                                 float pitch, InteractionHand hand, float swing, ItemStack st,
                                 float equip, PoseStack pose, SubmitNodeCollector nodes, int light, CallbackInfo ci) {
         de.xletxzx.visuals.CleanerHit.hand = st;
+        de.xletxzx.visuals.CleanerHit.mainHand = hand == InteractionHand.MAIN_HAND;
+        de.xletxzx.visuals.CleanerHit.swing = swing;
         pose.pushPose();
         try {
             Config.ViewModel vm = Config.get().vm;

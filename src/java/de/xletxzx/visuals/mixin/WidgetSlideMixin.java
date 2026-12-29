@@ -27,7 +27,12 @@ public abstract class WidgetSlideMixin {
     //#else
     @Inject(method = "render", at = @At("HEAD"), require = 0)
     //#endif
+    //#if MC >= 26.4
+    //$$ private void xletxzx$slideStart(GuiGraphics g, CallbackInfo ci) {
+    //$$     int mx = g.mouseX(), my = g.mouseY();
+    //#else
     private void xletxzx$slideStart(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
+    //#endif
         xletxzx$pushed = false;
         AbstractWidget w = (AbstractWidget) (Object) this;
         if (!(w instanceof AbstractButton || w instanceof AbstractSliderButton) || !w.visible) return;
@@ -52,7 +57,11 @@ public abstract class WidgetSlideMixin {
     //#else
     @Inject(method = "render", at = @At("RETURN"), require = 0)
     //#endif
+    //#if MC >= 26.4
+    //$$ private void xletxzx$slideEnd(GuiGraphics g, CallbackInfo ci) {
+    //#else
     private void xletxzx$slideEnd(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
+    //#endif
         if (!xletxzx$pushed) return;
         xletxzx$pushed = false;
         AbstractWidget w = (AbstractWidget) (Object) this;

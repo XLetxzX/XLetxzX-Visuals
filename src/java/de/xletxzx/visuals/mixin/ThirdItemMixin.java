@@ -33,6 +33,7 @@ public abstract class ThirdItemMixin {
         ThirdItem.ctx = a == HumanoidArm.LEFT ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         ThirdItem.scale = ThirdItem.of(st, me);   // "Me in F5" sizes for you, "Other players" sizes for everyone else
         ThirdItem.alpha = ThirdItem.alphaOf(st);
+        de.xletxzx.visuals.WeaponSkin.next = de.xletxzx.visuals.WeaponSkin.wants(st, me);
     }
 
     //#if MC >= 1.21.9
@@ -45,6 +46,7 @@ public abstract class ThirdItemMixin {
         ThirdItem.scale = 1f;
         ThirdItem.alpha = 100;
         ThirdItem.self = false;
+        de.xletxzx.visuals.WeaponSkin.next = false;
         ThirdItem.ctx = null;
     }
 

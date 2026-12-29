@@ -580,7 +580,7 @@ When a player uses a totem, a coloured ghost stays at that spot for a moment.|We
 Colours your shield, so you see at once if it is ready.|Färbt deinen Schild, damit du sofort siehst, ob er bereit ist.|||||
 Shows other players' shields correctly: up only while they really block.|Zeigt die Schilde anderer Spieler richtig an: nur oben, wenn sie wirklich blocken.|||||
 Changes the red colour of players and mobs you hit to any colour you like.|Ändert das Rot von getroffenen Spielern und Mobs in deine Lieblingsfarbe.|||||
-Items swing in your hand like in Bedrock Edition. Only the look changes, not your damage.|Items schwingen in deiner Hand wie in der Bedrock Edition. Nur das Aussehen ändert sich, nicht dein Schaden.|||||
+Items swing in your hand like in Minecraft 1.8 or in Bedrock Edition. Only the look changes, not your damage.|Items schwingen in deiner Hand wie in Minecraft 1.8 oder in der Bedrock Edition. Nur das Aussehen ändert sich, nicht dein Schaden.|||||
 Replaces the cross in the middle of the screen. Pick a shape, size and colour.|Ersetzt das Fadenkreuz in der Bildmitte. Wähl Form, Größe und Farbe.|||||
 Moves the hand and the item you hold to another place on your screen.|Verschiebt deine Hand und das gehaltene Item auf dem Bildschirm.|||||
 Makes things see-through: fire, water, pumpkin, hotbar or single items.|Macht Dinge durchsichtig: Feuer, Wasser, Kürbis, Hotbar oder einzelne Items.|||||
@@ -764,6 +764,9 @@ See more in first person: lower fire, shield and totem, hide your own armour, or
 Drag = move   Mouse wheel or corner = size|Ziehen = bewegen   Mausrad oder Ecke = Größe|||||
 Totems above the hotbar|Totems über der Hotbar|||||
 You|Du|||||
+1.8 hit|1.8-Schlag|||||
+Hit like in 1.8 or in Bedrock, or your own swing|Schlag wie in der 1.8 oder in Bedrock, oder dein eigener|||||
+Like in 1.8: right click blocks with the sword, hit while you block or eat, no sinking.|Wie in der 1.8: Rechtsklick blockt mit dem Schwert, schlagen beim Blocken oder Essen, kein Absacken.|||||
 Bedrock hit|Bedrock-Schlag|||||
 Every item swings like in Minecraft Bedrock Edition. Just switch it on, nothing to set.|Jedes Item schlägt wie in der Minecraft Bedrock Edition. Einfach anmachen, nichts einstellen.|||||
 Your own soft swing: you pick the items and how strong it is.|Dein eigener weicher Schlag: Du wählst die Items und wie stark er ist.|||||
@@ -808,6 +811,7 @@ Minecraft's login server does not answer. Try again in a minute.|Der Login-Serve
 Minecraft did not accept your login. Close the game, start it again with your launcher and try once more.|Minecraft hat deinen Login nicht angenommen. Schließ das Spiel, starte es neu über deinen Launcher und versuch es noch mal.|||||
 More FPS with one click: Low, Middle or Hard. Below you can switch every single thing on and off.|Mehr FPS mit einem Klick: Low, Middle oder Hard. Darunter kannst du alles einzeln an- und ausschalten.|||||
 Clean Grey White|Clean Grau-Weiß|||||
+Frost Night|Frostnacht|||||
 Keys & language|Tasten & Sprache|||||
 Keys, language and protection.|Tasten, Sprache und Schutz.|||||
 Your language and all keys of the mod: Settings > Keybinds. More FPS: Extras > Performance.|Deine Sprache und alle Tasten der Mod: Einstellungen > Tasten. Mehr FPS: Extras > Leistung.|||||
@@ -911,3 +915,98 @@ Premium is a role on our Discord. Your Minecraft account must be linked too, the
 These are for the role Premium on our Discord.|Die sind für die Rolle Premium auf unserem Discord.|||||
 These are for the role Premium on our Discord. Your Minecraft account must be linked too.|Die sind für die Rolle Premium auf unserem Discord. Dein Minecraft-Account muss auch verlinkt sein.|||||
 Others with the mod see it too, a few minutes later. For that the online counter must be on (Settings > Protection).|Andere mit der Mod sehen es auch, ein paar Minuten später. Dafür muss der Online-Zähler an sein (Settings > Protection).|||||
+Type /invsee <player> and the numbers stand right on top of the window.|Schreib /invsee <Spieler> und die Zahlen stehen direkt oben am Fenster.|||||
+On top of the window|Oben am Fenster|||||
+Left of the window|Links vom Fenster|||||
+As wide as the window. It gets smaller by itself when there is not enough room.|So breit wie das Fenster. Wird von selbst kleiner, wenn zu wenig Platz ist.|||||
+Short names|Kurze Namen|||||
+Crystal instead of End Crystal, Totem instead of Totem of Undying.|Crystal statt Endkristall, Totem statt Totem der Unsterblichkeit.|||||
+130x (2x64 + 2) instead of 130x.|130x (2x64 + 2) statt 130x.|||||
+Pick items below|Wähl unten Items aus|||||
+Chat minigames|Chat-Minispiele|||||
+Word to join|Wort zum Mitmachen|||||
+Hold the prize in your hand and click Start. Whoever writes the word in the chat is in, everybody once. At the end one of them wins.|Nimm den Preis in die Hand und klick auf Starten. Wer das Wort in den Chat schreibt, ist dabei, jeder nur einmal. Am Ende gewinnt einer davon.|||||
+Real cloth: it stays behind when you walk, jump or turn and swings after you.|Echter Stoff: Er bleibt zurück, wenn du läufst, springst oder dich drehst, und schwingt nach.|||||
+Cloth movement|Bewegung vom Stoff|||||
+Breeze|Wind|||||
+Also other players|Auch andere Spieler|||||
+Off: only your own cape waves.|Aus: Nur dein eigener Umhang weht.|||||
+Works with every cape Minecraft shows, also your Cosmetics cape.|Geht mit jedem Umhang, den Minecraft zeigt, auch mit deinem aus Cosmetics.|||||
+You wear no cape right now, so nothing can wave. Choose one here:|Du trägst gerade keinen Umhang, also kann nichts wehen. Such dir hier einen aus:|||||
+Your cape is hidden: Minecraft Options > Skin Customization > Cape.|Dein Umhang ist versteckt: Minecraft Optionen > Skinanpassung > Umhang.|||||
+Choose a cape|Umhang aussuchen|||||
+Wavy Capes is off|Wavy Capes ist aus|||||
+Running|Rennt|||||
+Standing|Steht|||||
+Empty|Leer|||||
+Contains 1 stack|Enthält 1 Stack|||||
+Contains {n} stacks|Enthält {n} Stacks|||||
+view contents|Inhalt ansehen|||||
+view every slot|jeden Slot ansehen|||||
+hold the window|Fenster festhalten|||||
+without a key|ohne Taste|||||
+Red Shulker Box|Rote Shulkerkiste|||||
+Shulker Box Tooltip|Shulker Box Tooltip|||||
+Point at a shulker box in your inventory and look inside|Zeig im Inventar auf eine Shulkerkiste und schau hinein|||||
+You also have the mod Shulker Box Tooltip. It does the same, so this page takes a break.|Du hast auch die Mod Shulker Box Tooltip. Die macht dasselbe, darum macht diese Seite Pause.|||||
+Shows what is in a shulker box without placing it.|Zeigt, was in einer Shulkerkiste ist, ohne sie hinzustellen.|||||
+Keys|Tasten|||||
+Look inside|Reinschauen|||||
+See every slot (hold both)|Jeden Slot sehen (beide halten)|||||
+Hold the window and point at the items|Fenster festhalten und auf die Items zeigen|||||
+Change the keys|Tasten ändern|||||
+Always open|Immer offen|||||
+The window is there at once, without a key.|Das Fenster ist sofort da, ohne Taste.|||||
+Every slot first|Zuerst jeden Slot|||||
+The first key shows every slot, both keys show the items put together.|Die erste Taste zeigt jeden Slot, beide Tasten zeigen die Items zusammengefasst.|||||
+Colour of the box|Farbe der Kiste|||||
+A red shulker box has a red window.|Eine rote Shulkerkiste hat ein rotes Fenster.|||||
+Show the keys|Tasten anzeigen|||||
+The tooltip tells you which key to press.|Der Tooltip sagt dir, welche Taste du drücken musst.|||||
+Short numbers|Kurze Zahlen|||||
+1.7k instead of 1728.|1.7k statt 1728.|||||
+Items next to each other|Items nebeneinander|||||
+Look into a shulker box without placing it. You choose the keys in the key binds of Minecraft.|Schau in eine Shulkerkiste, ohne sie hinzustellen. Die Tasten stellst du in der Tastenbelegung von Minecraft ein.|||||
+Weapons|Waffen|||||
+Skies|Himmel|||||
+All skies|Alle Himmel|||||
+Mirror Water|Spiegelwasser|||||
+Chains|Ketten|||||
+Chains really hold mobs|Ketten halten Mobs wirklich fest|||||
+How strong|Wie stark|||||
+Waves|Wellen|||||
+Big skies for your world. Works on every server, only you see it.|Große Himmel für deine Welt. Geht auf jedem Server, nur du siehst es.|||||
+Lakes and seas mirror your Custom Sky. Works on every server.|Seen und Meere spiegeln deinen Custom Sky. Geht auf jedem Server.|||||
+Choose a sky first: section "Skies". Without it there is nothing to mirror.|Wähl zuerst einen Himmel bei "Himmel". Ohne ihn gibt es nichts zu spiegeln.|||||
+Whoever you hit is wrapped in chains for a moment. Only you see it.|Wen du schlägst, der wird kurz in Ketten gewickelt. Nur du siehst es.|||||
+Only in singleplayer: the mob cannot walk away. Never on servers.|Nur im Singleplayer: Der Mob kann nicht weglaufen. Nie auf Servern.|||||
+Your sword looks like this in your hand. Only you see it, it stays the same sword.|So sieht dein Schwert in deiner Hand aus. Nur du siehst es, es bleibt dasselbe Schwert.|||||
+Capes, wings, hats, pets, weapons and skies. Only you can see them.|Capes, Flügel, Hüte, Tiere, Waffen und Himmel. Nur du siehst sie.|||||
+Costumes|Kostüme|||||
+Weather|Wetter|||||
+Your own weather under the open sky. Only you see it, also on servers.|Dein eigenes Wetter unter freiem Himmel. Nur du siehst es, auch auf Servern.|||||
+Normal|Normal|||||
+Real rain|Echter Regen|||||
+Blizzard|Schneesturm|||||
+Ice on the screen|Eis am Bildschirm|||||
+Ice at the edges of your screen while you stand in the blizzard.|Eis am Rand vom Bildschirm, wenn du im Schneesturm stehst.|||||
+Cyberspace|Cyberspace|||||
+Dark blocks with shining lines around you. Looks best with the sky "Cyberspace".|Dunkle Blöcke mit leuchtenden Linien um dich. Am besten mit dem Himmel "Cyberspace".|||||
+Mobs|Mobs|||||
+Animals and monsters out of glass or as skeletons. Only you see it.|Tiere und Monster aus Glas oder als Skelette. Nur du siehst es.|||||
+Skeletons|Skelette|||||
+Ride a dragon|Drachen reiten|||||
+A small dragon carries you. Only a picture: you walk as fast as before.|Ein kleiner Drache trägt dich. Nur ein Bild: Du läufst so schnell wie vorher.|||||
+Really fly on the dragon|Wirklich fliegen|||||
+Only in singleplayer: press jump twice to fly. Never on servers.|Nur im Singleplayer: zweimal Springen drücken zum Fliegen. Nie auf Servern.|||||
+Robot|Roboter|||||
+Frog|Frosch|||||
+Penguin|Pinguin|||||
+Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics).|Auch mit Premium: Messer und andere Looks fÃ¼r dein Schwert, KostÃ¼me, vier besondere FlÃ¼gel, die groÃŸen bewegten Himmel, Spiegel-Wasser, Ketten, Regen und Schneesturm, Cyberspace, Mobs aus Glas und der Drache (Extras > Cosmetics).|||||
+Trident|Dreizack|||||
+Trident, elytra, fireworks and wind charges|Dreizack, Elytra, Feuerwerk und Windkugeln|||||
+Swords, axes, trident and the mace|Schwerter, Ã„xte, Dreizack und die Mace|||||
+Tools|Werkzeuge|||||
+Pickaxes, shovels, hoes, shears and the fishing rod|Spitzhacken, Schaufeln, Hacken, Schere und die Angel|||||
+Items & materials|Items & Materialien|||||
+Buckets, food, throwables, horse armour, ingots and gems|Eimer, Essen, Wurf-Items, PferderÃ¼stung, Barren und Edelsteine|||||

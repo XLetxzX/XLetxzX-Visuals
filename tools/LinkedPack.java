@@ -44,7 +44,12 @@ public class LinkedPack {
         {"elytra", 0.95f, false, "item/elytra", "entity/equipment/wings/elytra", "item/elytra_broken"}, {"wind charge", 1f, false, "item/wind_charge", "entity/projectiles/wind_charge"},
         {"bow", 0.9f, false, "item/bow", "item/bow_pulling_0", "item/bow_pulling_1", "item/bow_pulling_2"},
         {"crossbow", 0.9f, false, "item/crossbow_standby", "item/crossbow_arrow", "item/crossbow_firework", "item/crossbow_pulling_0", "item/crossbow_pulling_1", "item/crossbow_pulling_2"},
-        {"shield", 0.9f, false, "entity/shield_base_nopattern", "entity/shield_base"}};
+        {"shield", 0.9f, false, "entity/shield_base_nopattern", "entity/shield_base"},
+        // 2026-12-29 (user): trident and the other important items; these are there for everybody too (third part)
+        {"trident", 1f, false, "item/trident", "entity/trident"}, {"arrow", 0.95f, false, "item/arrow", "entity/projectiles/arrow"}, {"fishing rod", 0.95f, false, "item/fishing_rod", "item/fishing_rod_cast"},
+        {"potion", 1f, false, "item/splash_potion", "item/potion", "item/lingering_potion"}, {"flint and steel", 0.95f, false, "item/flint_and_steel"}, {"golden carrot", 1f, false, "item/golden_carrot"},
+        {"chorus fruit", 0.95f, false, "item/chorus_fruit"}, {"ender chest", 0.8f, false, "entity/chest/ender"}, {"crying obsidian", 0.75f, false, "block/crying_obsidian"}};
+    static final int FREE_FROM = 17;
     static final int LINKED_ITEMS = 8;
 
     static int rgb(float h, float s, float v, int a) { return (a << 24) | (Color.HSBtoRGB(((h % 360) + 360) % 360 / 360f, Math.max(0, Math.min(1, s)), Math.max(0, Math.min(1, v))) & 0xFFFFFF); }
@@ -83,10 +88,20 @@ public class LinkedPack {
     public static void main(String[] arg) throws Exception {
         Path zip = Paths.get(arg[2]);
         Map<String, byte[]> all = new LinkedHashMap<>();
-        try (ZipInputStream z = new ZipInputStream(Files.newInputStream(zip), StandardCharsets.UTF_8)) { for (ZipEntry e; (e = z.getNextEntry()) != null; ) if (!e.isDirectory()) all.put(e.getName(), z.readAllBytes()); }
+        // Old zips have names like f\00001.png. Always turn them round here: on 2026-12-24 they were not recognised, the new pictures
+        // got the same numbers as the old ones and 1525 preinstalled textures showed a wrong picture. The f\ ones are the originals: they win.
+        Set<String> orig = new HashSet<>();
+        try (ZipInputStream z = new ZipInputStream(Files.newInputStream(zip), StandardCharsets.UTF_8)) {
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                if (e.isDirectory()) continue;
+                String n = e.getName().replace('\\', '/');
+                byte[] b = z.readAllBytes();
+                if (e.getName().indexOf('\\') >= 0) { orig.add(n); all.put(n, b); } else if (!orig.contains(n)) all.put(n, b);
+            }
+        }
         List<String> names = new ArrayList<>(), files = new ArrayList<>();
         Set<String> old = new HashSet<>();
-        for (String l : new String(all.get("names.txt"), StandardCharsets.UTF_8).split("\n")) { if (l.isBlank()) continue; if (l.split("\t")[2].startsWith("Linked ") || l.split("\t")[2].startsWith("Premium ")) old.add(l.split("\t")[0]); else names.add(l); }
+        for (String l : new String(all.get("names.txt"), StandardCharsets.UTF_8).split("\n")) { if (l.isBlank()) continue; if (l.split("\t")[2].startsWith("Linked ") || l.split("\t")[2].startsWith("Premium ") || l.startsWith("n")) old.add(l.split("\t")[0]); else names.add(l); }
         Set<String> used = new HashSet<>();
         for (String l : new String(all.get("files.txt"), StandardCharsets.UTF_8).split("\n")) { if (l.isBlank() || l.startsWith("#") || old.contains(l.substring(0, l.indexOf('/')))) continue; files.add(l); used.add(l.trim().split("\t")[1]); }
         all.keySet().removeIf(k -> k.startsWith("f/") && !used.contains(k));
@@ -97,12 +112,13 @@ public class LinkedPack {
         int id = 0, pics = 0;
         try (ZipFile mc = new ZipFile(arg[0])) {
             for (int k = 0; k < COL.length + PREMIUM.length; k++) sheet.add(new ArrayList<>());
-            for (int part = 0; part < 2; part++) for (int it = -1; it < (part == 0 ? LINKED_ITEMS : ITEMS.length); it++) for (int k0 = 0; k0 < (part == 0 ? COL : PREMIUM).length; k0++) {
+            for (int part = 0; part < 3; part++) for (int it = part == 2 ? FREE_FROM : -1; it < (part == 0 ? LINKED_ITEMS + 1 : ITEMS.length); it++) for (int k0 = 0; k0 < (part == 0 ? COL : PREMIUM).length; k0++) {
                 Object[] cl = (part == 0 ? COL : PREMIUM)[k0];
+                int at = part == 0 && it == LINKED_ITEMS ? FREE_FROM : it;   // Linked: the first eight and the trident
                 int k = part == 0 ? k0 : COL.length + k0;
-                if (part == 1 && it == -1 && k0 == 0) id = 0;
-                String p = String.format(part == 0 ? "l%03d" : "m%03d", id++), item = it < 0 ? "crystal" : (String) ITEMS[it][0];
-                names.add(p + "\t" + item + (part == 0 ? "\tLinked " : "\tPremium ") + cl[0]);
+                if (part > 0 && it == (part == 2 ? FREE_FROM : -1) && k0 == 0) id = 0;
+                String p = String.format(part == 0 ? "l%03d" : part == 1 ? "m%03d" : "n%03d", id++), item = it < 0 ? "crystal" : (String) ITEMS[at][0];
+                names.add(p + "\t" + item + (part == 0 ? "\tLinked " : part == 1 ? "\tPremium " : "\t" + item.substring(0, 1).toUpperCase() + item.substring(1) + " ") + cl[0]);
                 Map<String, byte[]> out = new LinkedHashMap<>();
                 if (it < 0) {
                     BufferedImage icon = crystal(read(mc, "item/end_crystal"), cl, false), ent = crystal(own, cl, true);
@@ -111,18 +127,20 @@ public class LinkedPack {
                     sheet.get(k).add(icon); sheet.get(k).add(ent);
                 } else {
                     List<BufferedImage> in = new ArrayList<>();
-                    for (int q = 3; q < ITEMS[it].length; q++) in.add(read(mc, (String) ITEMS[it][q]));
-                    List<BufferedImage> done = paint(in, cl, (Float) ITEMS[it][1], (Boolean) ITEMS[it][2]);
+                    for (int q = 3; q < ITEMS[at].length; q++) in.add(read(mc, (String) ITEMS[at][q]));
+                    List<BufferedImage> done = paint(in, cl, (Float) ITEMS[at][1], (Boolean) ITEMS[at][2]);
                     for (int q = 0; q < done.size(); q++) {
-                        out.put(ITEMS[it][q + 3] + ".png", png(done.get(q)));
-                        ZipEntry m = mc.getEntry("assets/minecraft/textures/" + ITEMS[it][q + 3] + ".png.mcmeta");
-                        if (m != null) out.put(ITEMS[it][q + 3] + ".png.mcmeta", mc.getInputStream(m).readAllBytes());
-                        if (q < 2) sheet.get(k).add(done.get(q));
+                        out.put(ITEMS[at][q + 3] + ".png", png(done.get(q)));
+                        ZipEntry m = mc.getEntry("assets/minecraft/textures/" + ITEMS[at][q + 3] + ".png.mcmeta");
+                        if (m != null) out.put(ITEMS[at][q + 3] + ".png.mcmeta", mc.getInputStream(m).readAllBytes());
+                        if (q < 2 && part < 2) sheet.get(k).add(done.get(q));
                     }
                 }
                 for (Map.Entry<String, byte[]> e : out.entrySet()) {
                     String f = String.format("f/%05d.%s", next++, e.getKey().endsWith("mcmeta") ? "mcmeta" : "png");
-                    all.put(f, e.getValue()); files.add(p + "/textures/" + e.getKey() + "\t" + f); pics++;
+                    if (all.put(f, e.getValue()) != null) throw new IOException("number used twice: " + f);
+                    files.add(p + "/textures/" + e.getKey() + "\t" + f); pics++;
+                    if (e.getKey().equals("entity/trident.png")) files.add(p + "/textures/entity/trident/trident.png\t" + f);   // its place since 26.1
                 }
             }
         }

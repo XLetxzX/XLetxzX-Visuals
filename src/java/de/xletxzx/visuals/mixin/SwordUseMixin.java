@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * First person: a sword (or any other non-shield item that "blocks") stays in its normal place while right click
  * is held. Minecraft would turn it into the old block pose, which together with the View Model looked broken.
- * Shields still go up as normal.
+ * Shields still go up as normal. With Cleaner Hit > 1.8 hit the old block pose is wanted.
  */
 @Mixin(ItemInHandRenderer.class)
 public abstract class SwordUseMixin {
@@ -20,7 +20,7 @@ public abstract class SwordUseMixin {
     //#endif
         target = "Lnet/minecraft/world/item/ItemStack;getUseAnimation()Lnet/minecraft/world/item/ItemUseAnimation;"), require = 0)
     private ItemUseAnimation xletxzx$noSwordBlock(ItemUseAnimation an) {
-        return an == ItemUseAnimation.BLOCK ? xletxzx$shieldOrNone() : an;
+        return an == ItemUseAnimation.BLOCK && !de.xletxzx.visuals.CleanerHit.old() ? xletxzx$shieldOrNone() : an;
     }
 
     private static ItemUseAnimation xletxzx$shieldOrNone() {

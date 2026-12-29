@@ -56,3 +56,4 @@ com/mojang/blaze3d/textures/ => com/mojang/renderpearl/api/textures/
 \.mulPose\((com\.mojang\.math\.)?Axis\. => .rotate($1Axis.
 # the hands in first person
 \bItemInHandRenderer\b => FirstPersonHandsAndItemsRenderer
+renderer/state/CameraRenderState; => renderer/state/level/CameraRenderState;

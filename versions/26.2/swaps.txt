@@ -40,3 +40,4 @@ ScreenEvents\.afterRender\( => ScreenEvents.afterExtract(
 "renderItemHotbar" => "extractItemHotbar"
 # F3 screen (Clean F3)
 "renderLines\( => "extractLines(
+renderer/state/CameraRenderState; => renderer/state/level/CameraRenderState;

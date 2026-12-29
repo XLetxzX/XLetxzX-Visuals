@@ -38,7 +38,11 @@ public abstract class SkyFogMixin {
 
     @Unique private static void xletxzx$fog(Camera camera, Vector4f color) {
         try {
+            //#if MC >= 26.4
+            //$$ if (!CustomSky.active() || camera.getFogType() != FogType.NONE && camera.getFogType() != FogType.ATMOSPHERIC) return;
+            //#else
             if (!CustomSky.active() || camera.getFluidInCamera() != FogType.NONE) return;
+            //#endif
             //#if MC >= 1.21.11
             var who = camera.entity();
             //#else
