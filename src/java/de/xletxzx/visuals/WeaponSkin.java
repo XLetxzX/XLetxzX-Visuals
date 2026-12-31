@@ -40,49 +40,34 @@ public final class WeaponSkin {
     }
 
     // ---------------------------------------------------------------- how it moves
-    /** Per hand (0 = right, 1 = left): seen the last time, taken into the hand, last hit, last spin after a fight. */
-    private static final long[] SEEN = new long[2], TAKEN = new long[2], HIT = new long[2], SPUN = new long[2];
+    /** Per hand (0 = right, 1 = left). The moves themselves are in KnifeMoves. */
+    private static final KnifeMoves.Track[] HANDS = {new KnifeMoves.Track(), new KnifeMoves.Track()};
     private static boolean swung;
-    private static int swingAt;
+    private static int swingAt, slot = -1;
+    /** Key "Look at your knife" (H, can be changed). */
+    public static net.minecraft.client.KeyMapping lookKey;
+    private static long lookAt;
+    public static void look() { lookAt = System.currentTimeMillis(); }
 
-    /** Degrees around the finger ring (claw knives) or around the grip. */
-    private static float move(int hand, boolean claw) {
+    /** Where the knife is right now, see KnifeMoves.X ... */
+    private static float[] moves(int hand, KnifeMesh m) {
+        KnifeMoves.Track k = HANDS[hand];
+        if (!Config.get().cos.animate) { k.still(); return k.out; }
         long now = System.currentTimeMillis();
-        if (now - SEEN[hand] > 300) { TAKEN[hand] = now; HIT[hand] = 0; SPUN[hand] = now; }
-        SEEN[hand] = now;
-        var p = Minecraft.getInstance().player;
-        boolean main = (Minecraft.getInstance().options.mainHand().get() == HumanoidArm.LEFT) == (hand == 1);
+        var mc = Minecraft.getInstance(); var p = mc.player;
+        boolean main = (mc.options.mainHand().get() == HumanoidArm.LEFT) == (hand == 1), fresh = false;
+        if (p != null && main) { int s = V.selectedSlot(p.getInventory()); fresh = s != slot; slot = s; }
+        k.see(m.moves, now, fresh);
         if (p != null && main) {
             boolean s = ShieldSync.swinging(p); int at = ShieldSync.swingTime(p);
-            if (s && (!swung || at < swingAt)) HIT[hand] = now;
+            if (s && (!swung || at < swingAt)) k.hit(m.moves, now, !p.onGround() && p.fallDistance > 0);
             swung = s; swingAt = at;
         }
-        if (!Config.get().cos.animate) return 0;
-        float a = 0;
-        // taken into the hand: it spins around the finger and comes to rest
-        float t = (now - TAKEN[hand]) / (claw ? 750f : 480f);
-        if (t < 1) a -= (claw ? 720 : 360) * (float) Math.pow(1 - t, 3);
-        if (claw) {
-            float h = (now - HIT[hand]) / 260f;   // a hit: the claw hooks forward
-            if (h < 1) a += 46 * (float) Math.sin(Math.PI * Math.pow(h, 0.7));
-            if (HIT[hand] > SPUN[hand] && now - HIT[hand] > 1100) SPUN[hand] = now;   // the fight is over: one more spin
-            float e = (now - SPUN[hand]) / 520f;
-            if (HIT[hand] != 0 && e < 1) a -= 360 * (float) Math.pow(1 - e, 2.4);
-            a += 2.4f * (float) Math.sin(now % 1_000_000L / 1000.0 * 1.7);   // hangs loosely
-        }
-        return a;
+        if (now - lookAt < 200) { if (main || !swordInMain(p)) lookAt = 0; k.look(m.moves, now); }
+        k.step(m.moves, now);
+        return k.out;
     }
-
-    /** Butterfly knife: how far the blade is turned (0 = open, -180 = closed). It opens when you take it and flips once after a fight. */
-    private static float fold(int hand) {
-        if (!Config.get().cos.animate) return 0;
-        long now = System.currentTimeMillis();
-        float t = (now - TAKEN[hand]) / 620f;
-        if (t < 1) { float e = 1 - t; return -180 * e * e * (1 + 2 * t) + 9 * (float) Math.sin(Math.PI * Math.max(0, t * 3 - 2)); }
-        if (HIT[hand] > SPUN[hand] && now - HIT[hand] > 1100) SPUN[hand] = now;
-        t = (now - SPUN[hand]) / 760f;
-        return HIT[hand] != 0 && t < 1 ? -180 * (float) Math.pow(Math.sin(Math.PI * t), 1.4) : 0;
-    }
+    private static boolean swordInMain(net.minecraft.world.entity.player.Player p) { return p != null && p.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS); }
     private static void turnAt(PoseStack ps, float x, float y, float deg) { ps.translate(x / 16f, y / 16f, 0); ps.mulPose(Axis.ZP.rotationDegrees(deg)); ps.translate(-x / 16f, -y / 16f, 0); }
 
     /** True = our look was drawn, Minecraft leaves its sword out. */
@@ -104,27 +89,39 @@ public final class WeaponSkin {
                 KnifeMesh m = s.mesh;
                 Vector3f at = new Vector3f(); Quaternionf q = new Quaternionf();
                 KnifeMesh.hold(m.claw, first, left, at, q);
+                float[] o = moves(left ? 1 : 0, m);
+                float side = left ? -1 : 1;   // the left hand is the mirror picture
+                if (first) {   // the hand itself moves only in your own view, seen from outside your arm does that
+                    ps.translate(side * o[KnifeMoves.X] / 16f, o[KnifeMoves.Y] / 16f, o[KnifeMoves.Z] / 16f);
+                }
                 ps.translate(at.x / 16f, (at.y + (first ? up : 0)) / 16f, (at.z + (first ? 0 : up)) / 16f);
+                if (first) {
+                    ps.mulPose(Axis.YP.rotationDegrees(side * o[KnifeMoves.YAW]));
+                    ps.mulPose(Axis.XP.rotationDegrees(o[KnifeMoves.PITCH]));
+                    ps.mulPose(Axis.ZP.rotationDegrees(side * o[KnifeMoves.ROLL]));
+                }
                 //#if MC >= 26.3
                 //$$ ps.rotate(q);
                 //#else
                 ps.mulPose(q);
                 //#endif
-                float k = (first ? 0.7f : 0.85f) * size, a = move(left ? 1 : 0, m.claw);
+                float k = (first ? 0.7f : 0.85f) * size, a = o[KnifeMoves.SPIN];
                 ps.scale(k, k, k);   // around the grip: it stays in the hand with every size
                 if (turn != 0) ps.mulPose(Axis.YP.rotationDegrees(turn));
                 if (a != 0) turnAt(ps, m.ringX, m.ringY, a);
                 boolean see = alpha < 100 || m.glass && pic == null;
                 Identifier tex = pic != null ? pic : Cosmetics3D.white();
                 var type = see ? RenderTypes.entityTranslucent(tex) : RenderTypes.entityCutoutNoCull(tex);
-                float open = m.fold() ? fold(left ? 1 : 0) : 0;
+                float open = m.fold() ? o[KnifeMoves.FOLD] : 0;
                 if (open == 0) out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha));
                 else {   // the handle in the hand stays, the blade turns around its pin, the loose handle around the pin in the blade
                     out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha, 0, m.foldA));
                     turnAt(ps, m.pinBX, m.pinBY, open);
                     out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha, m.foldB, m.foldC));
+                    if (m.foldB > m.foldA) {
                     turnAt(ps, m.pinAX, m.pinAY, open);
                     out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha, m.foldA, m.foldB));
+                    }
                 }
                 drawnAt = System.currentTimeMillis();
                 return true;

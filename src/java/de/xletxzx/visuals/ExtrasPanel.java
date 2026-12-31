@@ -3375,7 +3375,7 @@ private int featuresOn() {
                 slot = cosShoulder;
             }
             if (cosCat.equals("weapon") || cosCat.equals("costume")) y = premiumNote(x, y, w);
-            if (cosCat.equals("weapon")) { y = para("Your sword looks like this in your hand. Only you see it, it stays the same sword.", x, y, w, Ui.muted()) + 4; }
+            if (cosCat.equals("weapon")) { y = para("Your sword looks like this in your hand. Only you see it, it stays the same sword.", x, y, w, Ui.muted()) + 4; Ui.text("Look at your knife", x, y, Ui.text()); Ui.textR(ShulkerTip.name(WeaponSkin.lookKey), x + w, y, Ui.muted()); y += 16; }
             if (cosCat.equals("aura")) {
                 y = para("Auras stay around you (see them in F5). For a trail behind you while walking see Extras > Aura.", x, y, w, Ui.muted()) + 4;
                 // ---- auras ON your body: a glowing shell over your skin (Creeper Lightning ...)

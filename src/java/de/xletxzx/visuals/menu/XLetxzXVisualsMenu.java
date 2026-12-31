@@ -39,7 +39,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
     /** All keys of the mod. */
     static java.util.List<KeyMapping> keys() {
         java.util.List<KeyMapping> l = new java.util.ArrayList<>();
-        for (KeyMapping k : new KeyMapping[]{openKey, emoteKey, zoomKey, zoom2Key, freelookKey, popResetKey}) if (k != null) l.add(k);
+        for (KeyMapping k : new KeyMapping[]{openKey, emoteKey, zoomKey, zoom2Key, freelookKey, popResetKey, de.xletxzx.visuals.WeaponSkin.lookKey}) if (k != null) l.add(k);
         return l;
     }
 
@@ -50,6 +50,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         if (k == zoomKey) return "Hold it to see far away.";
         if (k == zoom2Key) return "A second zoom with its own strength.";
         if (k == freelookKey) return "Hold it to look around while you walk straight on.";
+        if (k == de.xletxzx.visuals.WeaponSkin.lookKey) return "Turns your knife in your hand (Cosmetics > Weapons).";
         return "Sets the counted totem pops back to 0.";
     }
 
@@ -224,6 +225,9 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
         emoteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.xletxzx.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, cat));
         Core.call("setEmoteMapping", emoteKey);
+        // Cosmetics > Weapons: H = look at your knife
+        de.xletxzx.visuals.WeaponSkin.lookKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.xletxzx.knife", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, cat));
         // Shulker Box Tooltip: Shift = look inside, Alt + Shift = every slot, Ctrl = hold the window
         de.xletxzx.visuals.ShulkerTip.viewKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.xletxzx.shulker", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_SHIFT, cat));
@@ -249,6 +253,7 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
             Core.call("setZoom2State", zoom2Key.isDown(), zoom2Key.getTranslatedKeyMessage().getString());
             while (popResetKey.consumeClick()) Core.call("resetPopCounter");
             while (emoteKey.consumeClick()) Core.call("openEmotes");
+            while (de.xletxzx.visuals.WeaponSkin.lookKey.consumeClick()) de.xletxzx.visuals.WeaponSkin.look();
             Core.call("freelookKey", freelookKey.isDown());
             while (openKey.consumeClick()) {
                 if (de.xletxzx.visuals.V.screen(client) == null) de.xletxzx.visuals.V.setScreen(client, new MenuScreen(null));

@@ -21,6 +21,8 @@ final class KnifeMesh {
     /** The middle of the finger ring: it spins around this point. */
     float ringX, ringY;
     boolean glass;
+    /** How it moves (KnifeMoves.BLADE ...). */
+    int moves;
     /** Butterfly knife: the sides [foldA, foldB) are the loose handle, [foldB, foldC) the blade; they turn around pinA / pinB. */
     int foldA, foldB, foldC;
     float pinAX, pinAY, pinBX, pinBY;
@@ -194,7 +196,7 @@ final class KnifeMesh {
     // ================================================================ the models
     /** Claw knife: a ring for the finger, a bent grip and a blade like a bird's claw. */
     static KnifeMesh claw(Look l) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.CLAW;
         m.claw = true; m.glass = l.glass; m.ringX = -1.35f; m.ringY = -5.15f;
         m.ring(m.ringX, m.ringY, 1.38f, 0.42f, 0.55f, l.metal);
         m.grip(bezier(-0.65f, -3.95f, 0.55f, -2.2f, 0.75f, 0.2f, 0.25f, 2.55f), l, 1.0f, 0.74f, 3, 30);
@@ -308,7 +310,7 @@ final class KnifeMesh {
     // ---- the shapes
     /** Claw with a ring for the finger. */
     static KnifeMesh karambit(Paint p, int grip, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.CLAW;
         m.claw = true; m.ringX = -1.35f; m.ringY = -5.15f;
         m.ring(m.ringX, m.ringY, 1.42f, 0.46f, 0.50f, metal);
         Curve g = bezier(-0.65f, -3.95f, 0.55f, -2.2f, 0.75f, 0.2f, 0.25f, 2.75f);
@@ -320,7 +322,7 @@ final class KnifeMesh {
     }
     /** Two handles with holes that open around the blade. */
     static KnifeMesh butterfly(Paint p, Paint handle, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.BUTTERFLY;
         m.pinAX = 0.62f; m.pinAY = -2.75f; m.pinBX = -0.62f; m.pinBY = -2.75f;
         m.handle(-1, handle, metal);
         m.foldA = m.n;
@@ -340,7 +342,7 @@ final class KnifeMesh {
     }
     /** Straight army blade with a ring at the guard. */
     static KnifeMesh bayonet(Paint p, int grip, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.ARMY;
         m.slab(straight(0, 4.4f, 3.3f), u -> 0.86f, u -> -0.86f, 1.12f, 6, plain(metal));
         m.slab(straight(0, 3.4f, -2.5f), line(true, 0, 0.80f, 0.5f, 0.92f, 1, 0.78f), line(true, 0, -0.80f, 0.5f, -0.92f, 1, -0.78f), 1.22f, 30, grooves(grip, 4.4f));
         m.slab(straight(0.35f, -2.35f, -3.05f), u -> 1.55f, u -> -1.75f, 1.10f, 5, plain(metal));
@@ -350,7 +352,7 @@ final class KnifeMesh {
     }
     /** Wide blade with teeth on its back. */
     static KnifeMesh combat(Paint p, int grip, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.ARMY;
         m.slab(straight(0, 4.6f, 3.5f), u -> 0.98f, u -> -0.98f, 1.24f, 6, plain(metal));
         m.slab(straight(0, 3.7f, -2.5f), line(true, 0, 0.90f, 0.5f, 1.04f, 1, 0.88f), line(true, 0, -0.90f, 0.5f, -1.04f, 1, -0.88f), 1.36f, 40, grooves(grip, 6.8f));
         m.slab((u, o) -> { o[0] = 0.1f; o[1] = -2.4f - 0.75f * u; }, u -> 2.0f, u -> -1.95f, 1.15f, 5, plain(metal));
@@ -362,18 +364,20 @@ final class KnifeMesh {
     }
     /** Folding knife whose tip bends upwards. */
     static KnifeMesh flip(Paint p, int grip, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.FLIP;
         Curve g = bezier(0.35f, 4.5f, -0.15f, 2.4f, 0.1f, -0.4f, 0, -2.4f);
         m.slab(g, line(true, 0, 0.70f, 0.4f, 0.92f, 1, 0.98f), line(true, 0, -0.62f, 0.35f, -1.02f, 0.7f, -0.84f, 1, -1.05f), 0.84f, 30, plain(metal));
         m.slab(g, line(true, 0, 0.50f, 0.4f, 0.74f, 0.8f, 0.76f, 1, 0.20f), line(true, 0, -0.44f, 0.35f, -0.84f, 0.7f, -0.66f, 1, -0.10f), 1.16f, 30, grooves(grip, 3.1f));
         m.screw(0.15f, 3.1f, 0.24f, 0.60f, lit(metal, 1.8f)); m.screw(0.0f, -1.95f, 0.36f, 0.50f, lit(metal, 1.9f));
+        m.pinBX = 0; m.pinBY = -1.95f; m.foldA = m.foldB = m.n;   // no loose handle, only the blade turns
         m.steel(straight(0, -2.3f, -14.0f), line(true, 0, 0.88f, 0.16f, 1.02f, 0.45f, 0.80f, 0.75f, 0.92f, 1, 1.62f), line(true, 0, -0.90f, 0.08f, -1.18f, 0.40f, -1.42f, 0.68f, -1.08f, 0.87f, 0.10f, 1, 1.58f), 0.48f, 0.48f, 0.6f, 50, p);
         m.screw(0.45f, -4.1f, 0.24f, 0.32f, lit(metal, 1.6f));
+        m.foldC = m.n;
         return m;
     }
     /** Short wide blade with a hook on its back. */
     static KnifeMesh gut(Paint p, int grip, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.GUT;
         Curve g = bezier(0.45f, 4.4f, -0.1f, 2.4f, 0.1f, -0.4f, 0, -2.6f);
         m.slab(g, line(true, 0, 0.86f, 0.4f, 0.90f, 1, 1.02f), line(true, 0, -0.95f, 0.2f, -0.78f, 0.5f, -1.05f, 0.8f, -0.74f, 1, -1.22f), 0.80f, 34, plain(metal));
         m.slab(g, line(true, 0, 0.66f, 0.4f, 0.72f, 1, 0.80f), line(true, 0, -0.74f, 0.2f, -0.60f, 0.5f, -0.86f, 0.8f, -0.56f, 1, -0.90f), 1.24f, 34, grooves(grip, 3.6f));
@@ -383,7 +387,7 @@ final class KnifeMesh {
     }
     /** Long blade with a corner at the tip. */
     static KnifeMesh hunter(Paint p, int grip, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.TOSS;
         Curve g = bezier(0.55f, 4.6f, 0.0f, 2.6f, 0.15f, -0.4f, 0, -2.6f);
         m.slab(g, line(true, 0, 0.78f, 0.5f, 0.92f, 1, 0.96f), u -> -0.92f + 0.20f * (float) Math.cos(u * 25), 0.98f, 40, plain(metal));
         m.slab(g, line(true, 0, 0.56f, 0.5f, 0.74f, 1, 0.76f), u -> -0.72f + 0.18f * (float) Math.cos(u * 25), 1.30f, 40, grooves(grip, 7.4f));
@@ -393,7 +397,7 @@ final class KnifeMesh {
     }
     /** Big blade, wooden handle, bent guard. */
     static KnifeMesh bowie(Paint p, int grip, int metal) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.TOSS;
         m.slab(straight(0, 4.7f, 3.7f), u -> 0.96f, u -> -0.96f, 1.16f, 6, plain(metal));
         m.slab(straight(0, 3.9f, -2.5f), line(true, 0, 0.92f, 0.45f, 0.78f, 1, 0.86f), line(true, 0, -0.92f, 0.45f, -0.78f, 0.7f, -0.98f, 1, -0.82f), 1.26f, 30, (u, v, x, y) -> lit(grip, (0.8f + 0.4f * v) * (0.82f + 0.5f * noise(x * 3.2f, y * 0.5f))));
         m.screw(0, 2.6f, 0.26f, 0.65f, lit(metal, 1.3f)); m.screw(0, -1.2f, 0.26f, 0.65f, lit(metal, 1.3f));
@@ -403,7 +407,7 @@ final class KnifeMesh {
     }
     /** Handle that is only a frame, with a ring at its end. */
     static KnifeMesh skeleton(Paint p, int metal, int cord) {
-        KnifeMesh m = new KnifeMesh();
+        KnifeMesh m = new KnifeMesh(); m.moves = KnifeMoves.RING;
         m.ringY = 4.55f;
         m.ring(0, 4.55f, 1.30f, 0.40f, 0.42f, metal);
         for (int e = -1; e <= 1; e += 2) { int w = e; m.slab((u, o) -> { o[0] = w * (0.62f + 0.12f * (float) Math.sin(u * 3.14f)); o[1] = 3.6f - 6.1f * u; }, u -> 0.30f, u -> -0.30f, 0.70f, 20, plain(metal)); }

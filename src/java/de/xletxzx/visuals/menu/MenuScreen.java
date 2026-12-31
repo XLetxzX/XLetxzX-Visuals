@@ -4488,6 +4488,7 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 2.0",
+                "+ Knives (Extras > Cosmetics > Weapons) move like in a shooter now: every kind is taken out in its own way, slashes from both sides, a stab for a critical hit, a small trick after a fight - and with H you look at your knife (the key can be changed)",
                 "+ Extras > Cosmetics > Weapons: 13 new knives with painted blades - Karambit, Butterfly (it really flips open), Bayonet, Combat, Flip, Gut, Hunting, Bowie and Skeleton Knife",
                 "+ Extras > Custom Sky: Purple Planet - the ringed planet in front of a purple sky",
                 "+ Look > Backgrounds: Start screen - the sky with stars of the start screen, now also behind the menu",

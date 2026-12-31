@@ -642,6 +642,8 @@ Type it into the search below the icons at the top right. It finds every option 
 Need help?|Brauchst du Hilfe?|||||
 Click Join Discord at the bottom and ask us. Have fun with XLetxzX Visual´s!|Klick unten auf den Discord-Knopf und frag uns. Viel Spaß mit XLetxzX Visual´s!|||||
 Opens this menu.|Öffnet dieses Menü.|||||
+Look at your knife|Messer anschauen|||||
+Turns your knife in your hand (Cosmetics > Weapons).|Dreht das Messer in deiner Hand (Cosmetics > Weapons).|||||
 Opens the emote wheel in the game.|Öffnet im Spiel das Emote-Rad.|||||
 Hold it to see far away.|Halten, um weit zu sehen.|||||
 A second zoom with its own strength.|Ein zweiter Zoom mit eigener Stärke.|||||
