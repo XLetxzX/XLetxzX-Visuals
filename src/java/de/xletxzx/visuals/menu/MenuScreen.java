@@ -4461,6 +4461,7 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 2.0",
+                "* Cosmetics: the kinds (Capes, Wings, Hats ...) are one see-through list on the left now, the coloured cards are next to it and your figure stays on the right while you scroll",
                 "* Cosmetics: all kinds (Capes, Wings, Hats ...) are on the left next to your figure, each one has its own colour, and the background is calm and clean now",
                 "* Emotes: you can click the places of the small wheel now - your skin plays that emote, a free place lets you pick one",
                 "- The Christmas countdown is gone everywhere",

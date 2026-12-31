@@ -3190,36 +3190,49 @@ private int featuresOn() {
         Ui.text(Ui.fit("Cape not showing? Options > Skin Customization > Cape must be ON.", w), x, y + 11, Ui.muted());
         y += 28;
 
-        // ---- your figure on the right, on the left all kinds to click (Capes, Wings, Hats ...), one is open at a time
+        // ---- three columns: the kinds in one list on the left (see-through), the coloured cards in the middle, your figure on the right
         String[][] cats = {{"capes", "Capes", "#cape"}, {"wings", "Wings", "#wings"}, {"hat", "Hats", "#hat"}, {"bandana", "Bandanas", "#bandana"}, {"face", "Face", "#glasses"},
             {"above", "Above Head", "#halo"}, {"back", "Back", "#bag"}, {"body", "Neck", "#scarf"}, {"shoulder", "Shoulders", "#bird"},
             {"aura", "Auras", "#atom"}, {"costume", "Costumes", "#creeper"}, {"weapon", "Weapons", "#impact"}, {"sky", "Skies", "#cloud"}, {"world", "World", "#wind"}, {"effects", "Effects", "#creeper"}, {"pets", "Pets", "#paw"}, {"files", "My Files", "#folder"}};
-        int pw = Math.min(150, w / 3), rx = x, rw = w - pw - 10, ccols = rw >= 330 ? 3 : 2, crows = (cats.length + ccols - 1) / ccols;
-        int cbw = (rw - 4 * (ccols - 1)) / ccols, cx0 = rx, cy0 = y, bot = Math.max(y + 200, y + crows * 25 + 40);
-        cosPreview(x + w - pw, y, pw, bot - y - 20);
-        for (String[] ct : cats) {
-            if (cx0 + cbw > rx + rw) { cx0 = rx; cy0 += 25; }
-            boolean on = ct[0].equals(cosCat), hv = Ui.hover(cx0, cy0, cbw, 21);
-            int kc = cosColor(ct[0]);
-            Ui.rrect(cx0, cy0, cbw, 21, 6, on ? Ui.mix(0xFF161821, kc, 0.62f) : cosBack(kc, hv));
-            if (on) Ui.rrect(cx0, cy0 + 4, 2, 13, 1, 0xFFFFFFFF);
-            badge(ct[2], 0xFF3DDC84, cx0 + 4, cy0 + 3);
-            boolean worn = cosWorn(ct[0], c);
-            Ui.text(Ui.fit(ct[1], cbw - 34), cx0 + 24, cy0 + 7, on || hv ? 0xFFFFFFFF : 0xFFE4E6F0);
-            if (ct[0].equals("costume") || ct[0].equals("weapon") || ct[0].equals("sky") || ct[0].equals("world")) NewMarks.option(COS, ct[1], cx0 + 25 + Ui.w(ct[1]), cy0 + 7, hv);
-            if (worn) Ui.rrect(cx0 + cbw - 8, cy0 + 4, 4, 4, 2, 0xFF3DDC84);
-            if (hv && Ui.pressed) { Ui.pressed = false; cosCat = ct[0]; }
-            cx0 += cbw + 4;
+        // the list and the figure stay where they are while you scroll through the cards (when they fit into the window)
+        int view = viewBot - viewTop, top = y, lw = 100, gap = 10;
+        int rh = Math.max(15, Math.min(19, (view - 12) / cats.length)), lh = rh * cats.length;
+        int listY = lh + 12 <= view ? Math.max(y, viewTop + 6) : y;
+        for (int i = 0; i < cats.length; i++) {
+            String[] ct = cats[i];
+            int ry = listY + i * rh;
+            boolean on = ct[0].equals(cosCat), hv = Ui.hover(x, ry, lw, rh) && Ui.hover(x, viewTop, lw, view);
+            if (on || hv) Ui.rrect(x, ry, lw, rh - 1, 4, on ? 0x1CFFFFFF : 0x0EFFFFFF);   // no colour here: only the cards are coloured
+            if (on) Ui.rrect(x, ry + 3, 2, rh - 7, 1, cosColor(ct[0]));
+            Emoji.draw(Ui.g, ct[2].substring(1), x + 6, ry + (rh - 1 - 13) / 2f, 13);
+            int ty = ry + (rh - 8) / 2;
+            Ui.text(Ui.fit(ct[1], lw - 34), x + 23, ty, on ? 0xFFFFFFFF : hv ? 0xFFE4E6F0 : Ui.muted());
+            if (ct[0].equals("costume") || ct[0].equals("weapon") || ct[0].equals("sky") || ct[0].equals("world")) NewMarks.option(COS, ct[1], x + 24 + Ui.w(ct[1]), ty, hv);
+            if (cosWorn(ct[0], c)) Ui.rrect(x + lw - 8, ry + rh / 2 - 2, 4, 4, 2, 0xFF3DDC84);
+            if (hv && Ui.pressed) {
+                Ui.pressed = false; cosCat = ct[0];
+                if (y < viewTop + 6) scroll = Math.max(0, scroll - (viewTop + 6 - y));   // another kind starts at its first card
+            }
         }
-        cosWearing(rx, cy0 + 30, rw, bot);
-        y = bot + 10;
-        boolean wide = w >= 430; int half = wide ? (w - 20) / 2 : w;
-        cosSpin = tog("Turn by itself", x, y, half, cosSpin); if (!wide) y += 20;
-        c.animate = tog("Animations (wings, spinning ...)", wide ? x + half + 20 : x, y, half, c.animate); y += 20;
-        c.hideUnderHelmet = tog("Hide hat when wearing a helmet", x, y, half, c.hideUnderHelmet); y += 22;
+        Ui.fill(x + lw + gap / 2, listY, 1, lh, 0x14FFFFFF);
+
+        int sideEnd = top + lh;
+        x += lw + gap; w -= lw + gap;
+        boolean three = w >= 420;   // small window: the figure goes above the cards
+        int pw = three ? Math.min(150, w - gap - 280) : Math.min(120, w / 2), ph = three ? 170 : 130;
+        int fx = three ? x + w - pw : x, sideH = ph + 20 + 8 + 60 + 52;
+        int fy = three && sideH + 12 <= view ? Math.max(y, viewTop + 6) : y;
+        cosPreview(fx, fy, pw, ph);
+        int sx = three ? fx : fx + pw + gap, sw = three ? pw : w - pw - gap, sy = three ? fy + ph + 30 : y + 2;
+        cosSpin = tog("Turn by itself", sx, sy, sw, cosSpin); sy += 20;
+        c.animate = tog("Animations", sx, sy, sw, c.animate); sy += 20;
+        c.hideUnderHelmet = tog("Helmet hides hat", sx, sy, sw, c.hideUnderHelmet); sy += 22;
+        cosWearing(sx, sy, sw, three ? fy + sideH : y + ph + 20);
+        if (three) { w -= pw + gap; sideEnd = Math.max(sideEnd, top + sideH); }
+        else y += ph + 28;
         String catName = "";
         for (String[] ct : cats) if (ct[0].equals(cosCat)) catName = ct[1];
-        y = section(catName, x, y, w);
+        y = section(catName, x, three ? y - 6 : y, w);
         int row = 0, col = 0;
 
         if (cosCat.equals("capes")) {
@@ -3228,11 +3241,11 @@ private int featuresOn() {
             for (Cosmetics.Cape cp : Cosmetics.CAPES) cl.add(new Card("cape", "gen:" + cp.key, cp.name, capeShape("gen:" + cp.key, cp.thumb())));
             for (Cosmetics.Pic p : Cosmetics.pics()) cl.add(new Card("cape", "file:" + p.file, p.file, capeShape("file:" + p.file, p.thumb)));   // your pictures as capes, right after the built-in ones
             y = cosCards(cl, "cape", x, y, w);
-            Ui.text(Ui.fit("Your own pictures are here too - put them into \"My Files\".", w), x, y, Ui.muted()); y += 14;
+            y = para("Your own pictures are here too - put them into \"My Files\".", x, y, w, Ui.muted()) + 4;
         } else if (cosCat.equals("sky")) {
             y = premiumNote(x, y, w);
             Config.SkyCfg sky = Config.get().csky;
-            boolean son = togD("Custom Sky", "Big skies for your world. Works on every server, only you see it.", x, y, w, sky.on);
+            boolean son = togD("Custom Sky", "Big skies for your world, only you see them.", x, y, w, sky.on);
             if (son != sky.on) { sky.on = son; Config.save(); }
             y += 36;
             int from = 0;
@@ -3244,21 +3257,21 @@ private int featuresOn() {
             y = premiumNote(x, y, w);
             boolean closed = !PremiumThings.can(), click = Ui.pressed; int from = y;
             if (closed) { c = new Config.Cosmetics(); Ui.pressed = false; }   // everybody sees the switches, all off, dark and with a lock
-            c.mirror = togD("Mirror Water", "Lakes and seas mirror your Custom Sky. Works on every server.", x, y, w, c.mirror); y += 30;
+            c.mirror = togD("Mirror Water", "Lakes and seas mirror your Custom Sky.", x, y, w, c.mirror); y += 30;
             if (c.mirror) {
-                if (!CustomSky.on()) { Ui.text(Ui.fit("Choose a sky first: section \"Skies\". Without it there is nothing to mirror.", w), x, y, 0xFFFFC857); y += 14; }
+                if (!CustomSky.on()) { y = para("Choose a sky first: section \"Skies\". Without it there is nothing to mirror.", x, y, w, 0xFFFFC857) + 4; }
                 c.mirrorPower = sl("cmip", "How strong", c.mirrorPower + " %", x, y, w, c.mirrorPower, 20, 100); y += 28;
                 c.mirrorWaves = sl("cmiw", "Waves", c.mirrorWaves + " %", x, y, w, c.mirrorWaves, 0, 100); y += 32;
             }
-            c.chains = togD("Chains", "Whoever you hit is wrapped in chains for a moment. Only you see it.", x, y, w, c.chains); y += 30;
-            if (c.chains) { c.chainHold = togD("Chains really hold mobs", "Only in singleplayer: the mob cannot walk away. Never on servers.", x, y, w, c.chainHold); y += 30; }
-            c.weather = pick("Weather", "Your own weather under the open sky. Only you see it, also on servers.", c.weather, new String[][]{{"", "Normal"}, {"rain", "Real rain"}, {"snow", "Blizzard"}}, x, y, w); y += 52;
+            c.chains = togD("Chains", "Chains around whoever you hit, only for you.", x, y, w, c.chains); y += 30;
+            if (c.chains) { c.chainHold = togD("Chains really hold mobs", "Only in singleplayer, never on servers.", x, y, w, c.chainHold); y += 30; }
+            c.weather = pick("Weather", "Your own weather, only you see it.", c.weather, new String[][]{{"", "Normal"}, {"rain", "Real rain"}, {"snow", "Blizzard"}}, x, y, w); y += 52;
             if (!c.weather.isEmpty()) { c.weatherPower = sl("cwep", "How strong", c.weatherPower + " %", x, y, w, c.weatherPower, 20, 100); y += 32; }
-            if (c.weather.equals("snow")) { c.frost = togD("Ice on the screen", "Ice at the edges of your screen while you stand in the blizzard.", x, y, w, c.frost); y += 30; }
-            c.cyber = togD("Cyberspace", "Dark blocks with shining lines around you. Looks best with the sky \"Cyberspace\".", x, y, w, c.cyber); y += 30;
-            c.mobs = pick("Mobs", "Animals and monsters out of glass or as skeletons. Only you see it.", c.mobs, new String[][]{{"", "Normal"}, {"glass", "Glass"}, {"skeleton", "Skeletons"}}, x, y, w); y += 52;
-            c.mount = togD("Ride a dragon", "A small dragon carries you. Only a picture: you walk as fast as before.", x, y, w, c.mount); y += 30;
-            if (c.mount) { c.mountFly = togD("Really fly on the dragon", "Only in singleplayer: press jump twice to fly. Never on servers.", x, y, w, c.mountFly); y += 30; }
+            if (c.weather.equals("snow")) { c.frost = togD("Ice on the screen", "Ice at the edges of your screen in a blizzard.", x, y, w, c.frost); y += 30; }
+            c.cyber = togD("Cyberspace", "Dark blocks with shining lines around you.", x, y, w, c.cyber); y += 30;
+            c.mobs = pick("Mobs", "Mobs out of glass or as skeletons.", c.mobs, new String[][]{{"", "Normal"}, {"glass", "Glass"}, {"skeleton", "Skeletons"}}, x, y, w); y += 52;
+            c.mount = togD("Ride a dragon", "A small dragon carries you, same speed.", x, y, w, c.mount); y += 30;
+            if (c.mount) { c.mountFly = togD("Really fly on the dragon", "Singleplayer only: press jump twice to fly.", x, y, w, c.mountFly); y += 30; }
             if (closed) {
                 Ui.pressed = click;
                 boolean hv = Ui.hover(x - 4, from - 3, w + 8, y - from) && Ui.hover(x - 4, viewTop, w + 8, viewBot - viewTop);
@@ -3269,9 +3282,9 @@ private int featuresOn() {
             }
             y += 6;
         } else if (cosCat.equals("files")) {
-            Ui.text(Ui.fit("Put pictures (PNG / JPG) into the folder \"XLetxzX Cosmetics\" - the mod makes a cape, hat, wings ... out of them.", w), x, y, Ui.muted()); y += 12;
-            Ui.text(Ui.fit("3D models from the internet work too: Blockbench files (.bbmodel) or Minecraft models (.json + .png).", w), x, y, Ui.muted()); y += 12;
-            Ui.text(Ui.fit("Pictures: pick one under \"Look\" of any cosmetic or as a cape. Models: they show up in every section.", w), x, y, Ui.muted()); y += 16;
+            y = para("Put pictures (PNG / JPG) into the folder \"XLetxzX Cosmetics\" - the mod makes a cape, hat, wings ... out of them.", x, y, w, Ui.muted()) + 4;
+            y = para("3D models from the internet work too: Blockbench files (.bbmodel) or Minecraft models (.json + .png).", x, y, w, Ui.muted()) + 4;
+            y = para("Pictures: pick one under \"Look\" of any cosmetic or as a cape. Models: they show up in every section.", x, y, w, Ui.muted()) + 4;
             if (Ui.button("Open folder", x, y, 90, 16, false)) { after = () -> OpenUtil.open(Cosmetics.folder3d()); }
             if (Ui.button("Reload", x + 96, y, 70, 16, false)) { after = () -> { Cosmetics.rescan(); toast(Cosmetics.pics.size() + " pictures, " + Cosmetics3D.MODELS.size() + " models found."); }; }
             Ui.text(Cosmetics.pics().size() + " pictures, " + Cosmetics3D.models().size() + " models", x + 174, y + 4, Ui.accent());
@@ -3297,16 +3310,17 @@ private int featuresOn() {
             }
             y += (row + (col > 0 ? 1 : 0)) * (ts + tg) + 6;
         } else if (cosCat.equals("effects")) {
-            String[][] fx = {{"", "None", ""}, {"creeper", "Creeper Charge", "#creeper"}, {"wither", "Wither Shield", "#skull"},
+            String[][] fxs = {{"", "None", ""}, {"creeper", "Creeper Charge", "#creeper"}, {"wither", "Wither Shield", "#skull"},
                 {"wind", "Wind", "#wind"}, {"glint", "Enchanted Shine", "#sparkles"}};
-            int fs = 48, fgap = 6;
-            for (int i = 0; i < fx.length; i++) {
-                int bx = x + i * (fs + fgap);
-                boolean on = fx[i][0].equals(c.effect == null ? "" : c.effect);
-                if (cosTile(bx, y, fs, on, fx[i][1])) { c.effect = fx[i][0]; Config.save(); }
+            int fs = 48, fgap = 6, fcols = Math.max(1, (w + fgap) / (fs + fgap)), fy0 = y;
+            for (int i = 0; i < fxs.length; i++) {
+                int bx = x + i % fcols * (fs + fgap);
+                y = fy0 + i / fcols * (fs + fgap);
+                boolean on = fxs[i][0].equals(c.effect == null ? "" : c.effect);
+                if (cosTile(bx, y, fs, on, fxs[i][1])) { c.effect = fxs[i][0]; Config.save(); }
                 if (y + fs >= viewTop && y <= viewBot) {
-                    if (fx[i][2].isEmpty()) Ui.textC("✕", bx + fs / 2, y + fs / 2 - 4, 0xFFFF6A6A);
-                    else pic(fx[i][2], bx + fs / 2f - 16, y + fs / 2f - 16, 32);
+                    if (fxs[i][2].isEmpty()) Ui.textC("✕", bx + fs / 2, y + fs / 2 - 4, 0xFFFF6A6A);
+                    else pic(fxs[i][2], bx + fs / 2f - 16, y + fs / 2f - 16, 32);
                 }
             }
             y += fs + 10;
@@ -3321,7 +3335,7 @@ private int featuresOn() {
                 c.effectSpeed = sl("cfxv", "Speed", c.effectSpeed + " %", x, y, w, c.effectSpeed, 10, 400); y += 30;
             }
         } else if (cosCat.equals("pets")) {
-            Ui.text(Ui.fit("Up to " + Cosmetics.MAX_PETS + " animals follow you everywhere. Click one to add or remove it.", w), x, y, Ui.muted()); y += 14;
+            y = para("Up to " + Cosmetics.MAX_PETS + " animals follow you everywhere. Click one to add or remove it.", x, y, w, Ui.muted()) + 4;
             Ui.text(c.pets.size() + "/" + Cosmetics.MAX_PETS + " chosen", x, y + 2, Ui.accent());
             if (!c.pets.isEmpty() && Ui.button("Remove all", x + w - 80, y - 2, 80, 16, false)) { c.pets.clear(); Config.save(); }
             y += 18;
@@ -3348,9 +3362,9 @@ private int featuresOn() {
                 if (++col >= pcols) { col = 0; row++; }
             }
             y += (row + (col > 0 ? 1 : 0)) * (ps + pg) + 8;
-            c.babies = togD("Baby animals", "Pets are small and cute (when the animal has a baby).", x, y, w, c.babies); y += 30;
+            c.babies = togD("Baby animals", "Small and cute pets, if there is a baby.", x, y, w, c.babies); y += 30;
             c.petDist = sl("cpd", "Distance behind you", c.petDist + " blocks", x, y, w, c.petDist, 1, 6); y += 28;
-            Ui.text("Pets can not be hit, do not push you and make no sounds.", x, y + 2, Ui.muted()); y += 16;
+            y = para("Pets can not be hit, do not push you and make no sounds.", x, y + 2, w, Ui.muted()) + 4;
         } else {
             // a place on the body: every choice is a 3D picture tile
             String slot = cosCat;
@@ -3361,9 +3375,9 @@ private int featuresOn() {
                 slot = cosShoulder;
             }
             if (cosCat.equals("weapon") || cosCat.equals("costume")) y = premiumNote(x, y, w);
-            if (cosCat.equals("weapon")) { Ui.text(Ui.fit("Your sword looks like this in your hand. Only you see it, it stays the same sword.", w), x, y, Ui.muted()); y += 16; }
+            if (cosCat.equals("weapon")) { y = para("Your sword looks like this in your hand. Only you see it, it stays the same sword.", x, y, w, Ui.muted()) + 4; }
             if (cosCat.equals("aura")) {
-                Ui.text(Ui.fit("Auras stay around you (see them in F5). For a trail behind you while walking see Extras > Aura.", w), x, y, Ui.muted()); y += 16;
+                y = para("Auras stay around you (see them in F5). For a trail behind you while walking see Extras > Aura.", x, y, w, Ui.muted()) + 4;
                 // ---- auras ON your body: a glowing shell over your skin (Creeper Lightning ...)
                 y = section("On your body", x, y, w);
                 int bs = 48, bg = 6, bcols = Math.max(1, (w + bg) / (bs + bg)), brow = 0, bcol = 0;
@@ -3392,7 +3406,7 @@ private int featuresOn() {
                     c.bodyAuraSpeed = sl("cbav", "Speed", c.bodyAuraSpeed + " %", x, y, w, c.bodyAuraSpeed, 10, 400); y += 30;
                 }
                 y = section("Around you", x, y, w);
-                c.auraTint = togD("Own colour", "Give the aura around you any colour you want (or rainbow).", x, y, w, c.auraTint); y += 30;
+                c.auraTint = togD("Own colour", "Any colour or rainbow for the aura around you.", x, y, w, c.auraTint); y += 30;
                 if (c.auraTint) {
                     c.auraRainbow = tog("Rainbow", x, y, w, c.auraRainbow); y += 22;
                     if (!c.auraRainbow) {
@@ -3401,12 +3415,12 @@ private int featuresOn() {
                 }
             }
             if (cosCat.equals("shoulder")) {
-                c.shoulderMove = togD("Alive", "They breathe, look around, blink, wag and hop when you walk.", x, y, w, c.shoulderMove); y += 30;
+                c.shoulderMove = togD("Alive", "They breathe, look around, blink and hop.", x, y, w, c.shoulderMove); y += 30;
                 c.shoulderGlow = togD("Glow", "A soft light around them. It costs no FPS.", x, y, w, c.shoulderGlow); y += 30;
             }
             String cur = c.slot.getOrDefault(slot, "");
             y = cosBar(x, y, w);
-            if (!cur.isEmpty() && !cosGear) { Ui.text(Ui.fit("Size, height and look: click the small sliders on the chosen card.", w), x, y - 2, Ui.muted()); y += 12; }
+            if (!cur.isEmpty() && !cosGear) { y = para("Size, height and look: click the small sliders on the chosen card.", x, y - 2, w, Ui.muted()) + 4; }
             if (!cur.isEmpty() && cosGear) {   // sliders on the chosen card
                 y = section("Size, height and look", x, y, w);
                 // the look: own colours or one of your pictures
@@ -3447,7 +3461,7 @@ private int featuresOn() {
             y = cosCards(cl, slot, x, y, w);
         }
         cosTooltip();
-        return y + 24;
+        return Math.max(y, sideEnd) + 24;
     }
 
     private static String cosCat = "hat", cosShoulder = "shoulderL";
