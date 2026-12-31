@@ -73,6 +73,18 @@ public final class WeaponSkin {
         return a;
     }
 
+    /** Butterfly knife: how far the blade is turned (0 = open, -180 = closed). It opens when you take it and flips once after a fight. */
+    private static float fold(int hand) {
+        if (!Config.get().cos.animate) return 0;
+        long now = System.currentTimeMillis();
+        float t = (now - TAKEN[hand]) / 620f;
+        if (t < 1) { float e = 1 - t; return -180 * e * e * (1 + 2 * t) + 9 * (float) Math.sin(Math.PI * Math.max(0, t * 3 - 2)); }
+        if (HIT[hand] > SPUN[hand] && now - HIT[hand] > 1100) SPUN[hand] = now;
+        t = (now - SPUN[hand]) / 760f;
+        return HIT[hand] != 0 && t < 1 ? -180 * (float) Math.pow(Math.sin(Math.PI * t), 1.4) : 0;
+    }
+    private static void turnAt(PoseStack ps, float x, float y, float deg) { ps.translate(x / 16f, y / 16f, 0); ps.mulPose(Axis.ZP.rotationDegrees(deg)); ps.translate(-x / 16f, -y / 16f, 0); }
+
     /** True = our look was drawn, Minecraft leaves its sword out. */
     public static boolean draw(PoseStack ps, SubmitNodeCollector nodes, int light) {
         if (!next || ThirdItem.ctx == null) return false;
@@ -101,10 +113,19 @@ public final class WeaponSkin {
                 float k = (first ? 0.7f : 0.85f) * size, a = move(left ? 1 : 0, m.claw);
                 ps.scale(k, k, k);   // around the grip: it stays in the hand with every size
                 if (turn != 0) ps.mulPose(Axis.YP.rotationDegrees(turn));
-                if (a != 0) { ps.translate(m.ringX / 16f, m.ringY / 16f, 0); ps.mulPose(Axis.ZP.rotationDegrees(a)); ps.translate(-m.ringX / 16f, -m.ringY / 16f, 0); }
+                if (a != 0) turnAt(ps, m.ringX, m.ringY, a);
                 boolean see = alpha < 100 || m.glass && pic == null;
                 Identifier tex = pic != null ? pic : Cosmetics3D.white();
-                out.geo(ps, see ? RenderTypes.entityTranslucent(tex) : RenderTypes.entityCutoutNoCull(tex), (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha));
+                var type = see ? RenderTypes.entityTranslucent(tex) : RenderTypes.entityCutoutNoCull(tex);
+                float open = m.fold() ? fold(left ? 1 : 0) : 0;
+                if (open == 0) out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha));
+                else {   // the handle in the hand stays, the blade turns around its pin, the loose handle around the pin in the blade
+                    out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha, 0, m.foldA));
+                    turnAt(ps, m.pinBX, m.pinBY, open);
+                    out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha, m.foldB, m.foldC));
+                    turnAt(ps, m.pinAX, m.pinAY, open);
+                    out.geo(ps, type, (pose, vc) -> Cosmetics3D.drawMesh(pose, vc, m, pic != null, light, alpha, m.foldA, m.foldB));
+                }
                 drawnAt = System.currentTimeMillis();
                 return true;
             }

@@ -39,3 +39,4 @@ Whale Ocean|0C5C88|0C5C88|0.0|0.0
 Sky Islands|C4E4F8|C4E4F8|0.0|0.0
 Balloon Sunset|F0A078|F0A078|0.25|0.25
 Ringed Planet|182450|182450|1.0|1.0
+Purple Planet|3A1A68|3A1A68|1.0|1.0

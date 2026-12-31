@@ -98,7 +98,9 @@ public class MenuScreen extends Screen {
         // 131: clean grey and white (user 2026-12-24)
         "Clean Grey White",
         // 132: dark winter night with icicles (user 2026-12-28)
-        "Frost Night"
+        "Frost Night",
+        // 133: the sky with stars of the start screen (user 2026-12-31)
+        "Start screen"
     };
     private static final int NO_BG = 68;
     /** First see-through background (the game stays visible behind the menu). */
@@ -108,10 +110,12 @@ public class MenuScreen extends Screen {
         {0x000000, 120}, {0xFFFFFF, 46}, {0x0A2A6B, 110}, {0x2B0F4F, 110}, {0x4A0A10, 110}, {0x0A3A1A, 110},
         {0x000000, 0}, {0x000000, 0}, {0x000000, 60}, {0x1A1A22, 100}, {0x4A3500, 100}, {0x4A0F33, 100}
     };
-    /** Bright grey and white silk; the first tile of the list. */
+    /** Bright grey and white silk; the second tile of the list. */
     private static final int SILVER = 131;
-    /** Dark winter night with icicles; the second tile of the list. */
+    /** Dark winter night with icicles; the third tile of the list. */
     private static final int FROST = 132;
+    /** The sky of the start screen; the very first tile of the list. */
+    private static final int STARS = 133;
     private static boolean isClear(int bg) { return bg == NO_BG || bg >= CLEAR_BG && bg < SILVER; }
     /** 79 - 86: strong colour gradients {top, bottom} */
     private static final int[][] COLOR_BG = {
@@ -120,11 +124,12 @@ public class MenuScreen extends Screen {
     };
     /** Order of the background tiles: "No background" comes last. */
     private static int bgOrder(int pos) {
-        if (pos == 0) return SILVER;
-        if (pos == 1) return FROST;
-        pos -= 2;
+        if (pos == 0) return STARS;
+        if (pos == 1) return SILVER;
+        if (pos == 2) return FROST;
+        pos -= 3;
         if (pos < NO_BG) return pos;
-        return pos == BG_NAMES.length - 3 ? NO_BG : pos + 1;
+        return pos == BG_NAMES.length - 4 ? NO_BG : pos + 1;
     }
     private static final int[][] STATIC_BG2 = {
         {0xFFBFE6FF, 0xFF4C8DC8}, {0xFFF6D365, 0xFF8A5A12}, {0xFF4B1D8F, 0xFF12052B}, {0xFF050505, 0xFF000000},
@@ -325,7 +330,8 @@ public class MenuScreen extends Screen {
         0xFF6AC8, 0xBFD0FF, 0xC88CFF, 0xBBBBBB, 0xFFC857, 0x00E5FF,                                             // 113-118
         0, 0, 0, 0, 0x5CFFC8, 0x9FB4FF, 0x39FF14, 0xFF7A2E, 0x3DA5FF, 0xFF4FD8, 0x5CD6FF, 0xFFE066,             // 119-130 see-through
         0xC9CED8,                                                                                                // 131 grey white
-        0xA9C6E6                                                                                                // 132 frost night
+        0xA9C6E6,                                                                                                // 132 frost night
+        0xE8C27A                                                                                                 // 133 sky of the start screen
     };
 
     /** Button colours to choose from on the Look page (0 = automatic). */
@@ -1562,18 +1568,17 @@ public class MenuScreen extends Screen {
         if (modListOpen) { modScroll -= (int) Math.signum(verticalAmount); return true; }
         if (page == HOME && playHover && playOpen > 0) { playScroll = Math.max(0, playScroll - 2 * (int) Math.signum(verticalAmount)); return true; }
         if (page == MODLIST) {
-            scroll = (int) Math.max(0, scroll - verticalAmount * 28);
-            rebuildWidgets();
+            de.xletxzx.visuals.SmoothScroll.page("modlist", verticalAmount * 28, v -> { scroll = Math.max(0, scroll - v); rebuildWidgets(); });
             return true;
         }
         if (page == SETTINGS && setLook) { Core.call("scrollLook", verticalAmount); return true; }
         if (page == SEARCH) { Core.call("scrollSearch", verticalAmount); return true; }
         if (page == DESIGN) {
-            dScroll = Math.max(0, Math.min(dMax, dScroll - (int) (verticalAmount * 28)));
+            de.xletxzx.visuals.SmoothScroll.page("design", verticalAmount * 28, v -> dScroll = Math.max(0, Math.min(dMax, dScroll - v)));
             return true;
         }
         if (page == CHANGELOG) {
-            logScroll = Math.max(0, Math.min(logMax, logScroll - (int) (verticalAmount * 28)));
+            de.xletxzx.visuals.SmoothScroll.page("log", verticalAmount * 28, v -> logScroll = Math.max(0, Math.min(logMax, logScroll - v)));
             return true;
         }
         if (page == EXTRAS || page == PACKS || page == SETTINGS || page == IMPORT || page == PRESETS) {
@@ -1633,8 +1638,8 @@ public class MenuScreen extends Screen {
             int bh = H < 300 ? 20 : 22;
             int by = Math.max(80, H / 2 - 10 - (H < 300 ? 28 : 0));
             add(1, bx, by, 190, bh, "Continue", false, this::onClose);
-            add(0, bx, by + gy, 190, bh, "TXT textures", false, () -> { page = PACKS; rebuildWidgets(); });
-            add(0, bx, by + gy * 2, 190, bh, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); });
+            add(0, bx, by + gy, 190, bh, "TXT", false, () -> { page = PACKS; rebuildWidgets(); });
+            add(0, bx, by + gy * 2, 190, bh, "Extras", false, () -> { page = EXTRAS; scroll = 0; Core.call("extrasHome"); rebuildWidgets(); });
             int tx = W - 168, ty = 44, tw = 78, th = 40, tg = 4;
             String[] names = {"Extras|" + Core.num("hudOn") + " HUD on", "TXT|" + Core.num("mixChanged") + " changed", "Settings|Keys & language", "Look|Themes", "Changelog|What's new", "Tuto|How it works"};
             net.minecraft.world.item.Item[] items = {net.minecraft.world.item.Items.NETHER_STAR, net.minecraft.world.item.Items.END_CRYSTAL, net.minecraft.world.item.Items.COMPARATOR,
@@ -1650,8 +1655,8 @@ public class MenuScreen extends Screen {
             int[] L = homeL();
             int bx = L[0] - L[1] / 2, by = L[6];
             add(1, bx, by, L[1], 22, "Continue", false, this::onClose).glass = true;
-            add(0, bx, by + 28, L[1], 22, "TXT textures", false, () -> { page = PACKS; rebuildWidgets(); }).glass = true;
-            add(0, bx, by + 56, L[1], 22, "Credits", false, () -> { page = CREDITS; rebuildWidgets(); }).glass = true;
+            add(0, bx, by + 28, L[1], 22, "TXT", false, () -> { page = PACKS; rebuildWidgets(); }).glass = true;
+            add(0, bx, by + 56, L[1], 22, "Extras", false, () -> { page = EXTRAS; scroll = 0; Core.call("extrasHome"); rebuildWidgets(); }).glass = true;
             // one tidy list on the right: icon, name, short info
             int[] T = homeT();
             String[] names = {"Extras|" + Core.num("hudOn") + " HUD on", "TXT|" + Core.num("mixChanged") + " changed", "Settings|Keys & language", "Look|Themes", "Changelog|What's new", "Tuto|How it works"};
@@ -2493,6 +2498,15 @@ public class MenuScreen extends Screen {
         ctx.fill(x + tw(label) + 8, y + 4, endX, y + 5, 0x33FFFFFF);
     }
 
+    /** Heading of one part of the Credits, returns the y of the text below it. */
+    private int creditsHead(GuiGraphics ctx, String label, int x, int y, int w) {
+        ctx.pose().pushMatrix();
+        ctx.pose().translate((float) (x - 20), 0f);
+        drawSection(ctx, label, y, 20 + w);
+        ctx.pose().popMatrix();
+        return y + 14;
+    }
+
     private void drawTree(GuiGraphics ctx, int cx, int baseY, int h, int color) {
         fa(ctx, cx - Math.max(1, h / 14), baseY, cx + Math.max(1, h / 14) + 1, baseY + 8, 0xFF2A1A12);
         for (int row = 0; row < h; row++) {
@@ -2947,6 +2961,7 @@ public class MenuScreen extends Screen {
             drawXmasNight(ctx, sec);
             return;
         }
+        if (bg == STARS) { de.xletxzx.visuals.XTitleScreen.menuSky(ctx, W, H, bgA, W == 300 && H == 168); return; }
         if (bg == SILVER) { drawSilver(ctx, sec); return; }
         if (bg == FROST) { FrostNight.draw(W, H, sec, (x1, y1, x2, y2, a, b) -> { if (a == b) fa(ctx, x1, y1, x2, y2, a); else fg(ctx, x1, y1, x2, y2, a, b); }); return; }
         if (bg >= CLEAR_BG) { drawClear(ctx, sec, acc, bg); return; }
@@ -4422,6 +4437,9 @@ public class MenuScreen extends Screen {
             ctx.pose().translate((float) (SET_X - 20), 0f);
             drawSection(ctx, "LANGUAGES", LANG_Y - 14, 190);
             ctx.pose().popMatrix();
+            // how long Premium still runs (only for players who have it)
+            int py = LANG_Y + (LANG_CODES.length + 2) / 3 * 22 + 8;
+            if (py + 84 < H - 8) de.xletxzx.visuals.PremiumTimer.draw(ctx, font, SET_X, py, 170);
             // version
             int iy = 201;
             if (iy + 10 < H - 26) ctx.drawString(font, lit("v" + VERSION), 20, iy, tc(0xB0FFFFFF), false);
@@ -4429,14 +4447,23 @@ public class MenuScreen extends Screen {
             ctx.drawString(font, lit("Presets"), 90, 40, tc(0xFFFFFFFF), false);
         } else if (page == CREDITS) {
             ctx.drawString(font, lit("Credits"), 20, 44, acc, true);
-            String[] lines = {
-                "XLetxzX Visual´s - made by XLetxzX",
-                "",
-                "Thanks for playing!"
-            };
-            for (int i = 0; i < lines.length; i++) {
-                ctx.drawString(font, lit(lines[i]), 20, 66 + i * 12, tc(0xFFCCCCCC), false);
-            }
+            int cw = (W - 56) / 2, c2 = 36 + cw, txt = tc(0xFFCCCCCC);
+            int y = creditsHead(ctx, "MADE BY", 20, 64, cw);
+            y = para(ctx, "XLetxzX Visual´s - made by XLetxzX", 20, y, cw, txt);
+            y = para(ctx, "Idea and design: XLetxzX", 20, y, cw, txt) + 8;
+            y = creditsHead(ctx, "THANKS TO", 20, y, cw);
+            y = para(ctx, "Everybody who plays with the mod, reports bugs and sends ideas", 20, y, cw, txt);
+            y = para(ctx, "Creator codes: Kai and DX", 20, y, cw, txt) + 8;
+            y = creditsHead(ctx, "JOIN US", 20, y, cw);
+            y = para(ctx, "discord.gg/XLetxzX", 20, y, cw, acc) + 8;
+            para(ctx, "Thanks for playing!", 20, y, cw, tc(0xFFFFFFFF));
+            y = creditsHead(ctx, "BUILT WITH", c2, 64, cw);
+            y = para(ctx, "Fabric Loader and Fabric API", c2, y, cw, txt);
+            y = para(ctx, "Lyrics: LRCLIB (lrclib.net)", c2, y, cw, txt);
+            y = para(ctx, "Fonts: Poppins, Inter Tight, JetBrains Mono, Fira and more (SIL Open Font License), Roboto and Droid by Google (Apache 2.0)", c2, y, cw, txt);
+            y = para(ctx, "Two wing pictures: twiswist and Ivan Voirol (OpenGameArt, CC0)", c2, y, cw, txt) + 8;
+            y = creditsHead(ctx, "GOOD TO KNOW", c2, y, cw);
+            para(ctx, "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.", c2, y, cw, tc(0xFF9A9AB4));
         } else if (page == MODLIST) {
             // MODS
             for (int[] h : headers) {
@@ -4461,6 +4488,18 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 2.0",
+                "! Chat command: /xl opens the menu now (before: /xv)",
+                "+ Extras > Cosmetics > Weapons: 13 new knives with painted blades - Karambit, Butterfly (it really flips open), Bayonet, Combat, Flip, Gut, Hunting, Bowie and Skeleton Knife",
+                "+ Extras > Custom Sky: Purple Planet - the ringed planet in front of a purple sky",
+                "+ Look > Backgrounds: Start screen - the sky with stars of the start screen, now also behind the menu",
+                "! All skies are in Extras > Custom Sky now, no longer in Cosmetics",
+                "! New look: all emojis of the mod are white on black now",
+                "+ Settings: a timer shows how long your Premium still runs (days, hours, minutes and seconds)",
+                "! Premium is for 3 months now, after that it ends by itself",
+                "* Credits: more text - who made it, what it is built with, fonts and pictures",
+                "! Motion Blur is in Extras > Light and colours now",
+                "+ Smooth Scroll (Extras > Motion): everything glides when you scroll - our menu, lists, creative inventory, trades, stonecutter, loom, chat, advancements and the hotbar",
+                "! Start page: the big buttons are TXT and Extras now (Credits is still in the Settings)",
                 "* Cosmetics: the kinds (Capes, Wings, Hats ...) are one see-through list on the left now, the coloured cards are next to it and your figure stays on the right while you scroll",
                 "* Cosmetics: all kinds (Capes, Wings, Hats ...) are on the left next to your figure, each one has its own colour, and the background is calm and clean now",
                 "* Emotes: you can click the places of the small wheel now - your skin plays that emote, a free place lets you pick one",

@@ -129,7 +129,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         InvseeCounter.register();
         ShulkerTip.register();
         ChatMove.register();
-        InvIcon.register(); MouseTrail.register();
+        InvIcon.register(); MouseTrail.register(); SmoothScroll.register();
         DisconnectGuard.register();
         SecondChat.register();
         //#if MC >= 26.1

@@ -549,6 +549,32 @@ public class XTitleScreen extends TitleScreen {
         StarSky.live((star, x, y, size, c) -> { if (star) MouseTrail.star(g, x, y, size, c); else MouseTrail.dot(g, x, y, size, c); }, width, height, moveX * 8, moveY * 8, now, a * in);
     }
 
+    /**
+     * The same sky as the background of the menu, w x h from 0,0 on. It uses the picture of the start screen (made once), cut out
+     * pixel by pixel so the stars stay sharp. tile = small picture in the list: the corner with the X of stars.
+     */
+    public static void menuSky(GuiGraphics g, int w, int h, float a, boolean tile) {
+        long now = System.currentTimeMillis();
+        float in = 0;
+        if (!skyBroken) try {
+            sky(g.guiWidth(), g.guiHeight(), now);
+            in = sky == null ? 0 : ease((now - skySince) / 600f);
+        } catch (Throwable t) { skyBroken = true; System.err.println("[XLetxzX] stars in the menu: " + t); }
+        if (in < 1) g.fill(0, 0, w, h, Ui.alpha(0xFF08080C, (int) (a * 255)));
+        if (sky == null || skyBroken) return;
+        float px = g.pose().m00() * gs();                                                       // real pixels of one point here
+        int edge = StarSky.EDGE * gs(), pw = skyW - 2 * edge, ph = skyH - 2 * edge;
+        float k = Math.min(1f, Math.min(pw / (w * px), ph / (h * px)));                          // never more than the picture has
+        int rw = Math.max(1, Math.round(w * px * k)), rh = Math.max(1, Math.round(h * px * k));
+        int u = tile ? edge : (skyW - rw) / 2, v = tile ? edge : (skyH - rh) / 2;
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sky, 0, 0, (float) u, (float) v, w, h, rw, rh, skyW, skyH, Ui.alpha(0xFFFFFFFF, (int) (a * in * 255)));
+        StarSky.live((star, x, y, size, c) -> {
+            float r = size / 2;
+            if (x < r || y < r || x > w - r || y > h - r) return;                                 // nothing hangs over the edge of the menu
+            if (star) MouseTrail.star(g, x, y, size, c); else MouseTrail.dot(g, x, y, size, c);
+        }, w, h, 0, 0, now, a * in);
+    }
+
     private static boolean stars(GuiGraphics g, int width, int height, int mx, int my, long now, float dt) {
         if (skyBroken) return false;
         try {

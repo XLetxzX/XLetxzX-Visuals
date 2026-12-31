@@ -400,7 +400,7 @@ final class EmoteScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double sx, double sy) {
-        if (edit == null) scroll = Math.max(0, Math.min(maxScroll, scroll - (int) (sy * 24)));
+        if (edit == null) SmoothScroll.page("emotes", sy * 24, v -> scroll = Math.max(0, Math.min(maxScroll, scroll - v)));
         return true;
     }
 

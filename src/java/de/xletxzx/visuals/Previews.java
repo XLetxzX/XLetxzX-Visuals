@@ -64,6 +64,7 @@ final class Previews {
                 case ExtrasPanel.AURA -> aura(x, y, w);
                 case ExtrasPanel.TITLE -> title(x, y, w);
                 case ExtrasPanel.MTRAIL -> { if (Config.get().mtrail.on) MouseTrail.demo(Ui.g, x, y, w, H); else Ui.textC("Mouse Trail is off", x + w / 2, y + H / 2 - 4, 0xFF777A90); }
+                case ExtrasPanel.SMOOTH -> smooth(x, y, w);
                 case ExtrasPanel.CLEANF3 -> f3(x, y, w);
                 case ExtrasPanel.ZOOM -> zoom(x, y, w);
                 case ExtrasPanel.WAVY -> wavy(x, y, w);
@@ -128,7 +129,7 @@ final class Previews {
             || tab == ExtrasPanel.SCHAT || tab == ExtrasPanel.WAYPOINTS || tab == ExtrasPanel.ARMORT || tab == ExtrasPanel.CHATK
             || tab == ExtrasPanel.CPVP || tab == ExtrasPanel.SOUNDS || tab == ExtrasPanel.SKY || tab == ExtrasPanel.DURA
             || tab == ExtrasPanel.PARTS || tab == ExtrasPanel.SHADE || tab == ExtrasPanel.FULLB || tab == ExtrasPanel.SFIX
-            || tab == ExtrasPanel.AURA || tab == ExtrasPanel.MTRAIL || tab == ExtrasPanel.TITLE || tab == ExtrasPanel.CLEANF3 || tab == ExtrasPanel.ZOOM
+            || tab == ExtrasPanel.AURA || tab == ExtrasPanel.MTRAIL || tab == ExtrasPanel.SMOOTH || tab == ExtrasPanel.TITLE || tab == ExtrasPanel.CLEANF3 || tab == ExtrasPanel.ZOOM
             || GENERIC.containsKey(tab);
     }
 
@@ -352,6 +353,26 @@ final class Previews {
         Ui.fill(mx - Math.round(5 * z), my - Math.round(8 * z), Math.round(10 * z), Math.round(9 * z), 0xFF2F7A2A);
         Ui.g.disableScissor();
         tag(c.on ? String.format(java.util.Locale.ROOT, "%.1fx", 1f + (c.amount / 10f - 1f) * t) : "Zoom off", sx + 4, sy + sh - 15, c.on ? 0xFFFFFFFF : 0xFFAAAAAA);
+    }
+
+    /** Two lists that scroll by themselves: the left one jumps, the right one glides like with the switch. */
+    private static void smooth(int x, int y, int w) {
+        long now = System.currentTimeMillis();
+        int step = 28, at = (int) (now / 1000 % 1000) * step, lw = Math.min((w - 36) / 2, 110), top = y + 28, h = H - 36;
+        float gone = now % 1000 / 1000f, soft = at - step * (float) Math.exp(-gone * 16);
+        for (int i = 0; i < 2; i++) {
+            int lx = x + w / 2 + (i == 0 ? -lw - 6 : 6);
+            float pos = i == 0 ? at : soft;
+            tag(Tr.t(i == 0 ? "Off" : "On"), lx, y + 14, i == 0 ? 0xFFAAAAAA : 0xFFFFFFFF);
+            Ui.g.enableScissor(lx, top, lx + lw, top + h);
+            for (int k = (int) Math.floor(pos / 14); k * 14 < pos + h; k++) {
+                int ry = top + Math.round(k * 14 - pos);
+                Ui.rrect(lx, ry, lw, 12, 3, 0xFF1C2030);
+                Ui.rrect(lx + 3, ry + 3, 6, 6, 2, Ui.alpha(Ui.accent(), Math.floorMod(k, 2) == 0 ? 255 : 120));
+                Ui.fill(lx + 14, ry + 5, lw / 3 + Math.floorMod(k * 7, 5) * lw / 14, 2, 0xFF6A7090);
+            }
+            Ui.g.disableScissor();
+        }
     }
 
     private static void tweaks(int x, int y, int w) {

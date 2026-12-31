@@ -270,8 +270,12 @@ public final class OnlineCounter {
         boolean l = o.get("link").getAsBoolean();
         if (l) linkTries = 0;
         boolean pr = l && o.has("premium") && o.get("premium").getAsBoolean();
-        if (l == Config.get().dcLinked && pr == Config.get().dcPremium) return;
-        Minecraft.getInstance().execute(() -> { Config.get().dcLinked = l; NameAnim.setPremium(pr); Config.save(); PacksPanel.linkChanged(); });
+        // the time left of Premium: saved as a time of this PC, small differences (slow internet) change nothing
+        long left = l && o.has("premiumLeft") ? o.get("premiumLeft").getAsLong() : -2, had = Config.get().dcPremiumUntil, now = System.currentTimeMillis();
+        long end = left == -1 ? -1 : left > 0 ? now + left : left == 0 && had > 0 && had <= now ? had : left == 0 ? now : !pr && had > 0 && had <= now ? had : 0;
+        long until = end > 0 && had > 0 && Math.abs(end - had) < 3000 ? had : end;
+        if (l == Config.get().dcLinked && pr == Config.get().dcPremium && until == had) return;
+        Minecraft.getInstance().execute(() -> { Config.get().dcLinked = l; Config.get().dcPremiumUntil = until; NameAnim.setPremium(pr); Config.save(); PacksPanel.linkChanged(); });
     }
 
     private static void checkLink(String name) {

@@ -1034,12 +1034,12 @@ final class PacksPanel {
 
     void scroll(double mx, double my, double amount) {
         int d = (int) (amount * 26);
-        if (mx < sideX + sideW) { sideScroll = Math.max(0, Math.min(sideMax, sideScroll - d)); return; }
-        if (picking != null) pickScroll = Math.max(0, Math.min(pickMax, pickScroll - d));
-        else scroll = Math.max(0, Math.min(maxScroll, scroll - d));
+        if (mx < sideX + sideW) { SmoothScroll.page("txts", d, v -> sideScroll = Math.max(0, Math.min(sideMax, sideScroll - v))); return; }
+        if (picking != null) SmoothScroll.page("txtp", d, v -> pickScroll = Math.max(0, Math.min(pickMax, pickScroll - v)));
+        else SmoothScroll.page("txt", d, v -> scroll = Math.max(0, Math.min(maxScroll, scroll - v)));
     }
 
-    void scrollManager(double amount) { listScroll = Math.max(0, Math.min(listMax, listScroll - (int) (amount * 26))); }
+    void scrollManager(double amount) { SmoothScroll.page("txtm", amount * 26, v -> listScroll = Math.max(0, Math.min(listMax, listScroll - v))); }
 
     /**
      * Left box: when a style is only previewed, it is shown big here (how it would look);

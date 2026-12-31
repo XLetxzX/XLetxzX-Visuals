@@ -209,6 +209,7 @@ Mode|Modus|Modo|Tryb|Mode|Modalità|Режим
 Show all|Alle anzeigen|Mostrar todo|Pokaż wszystko|Tout afficher|Mostra tutto|Показать все
 All on|Alle an|Todo activado|Wszystko wł.|Tout activer|Tutto attivo|Все вкл.
 All off|Alle aus|Todo desactivado|Wszystko wył.|Tout désactiver|Tutto spento|Все выкл.
+On|An|Activado|Wł.|Activé|Acceso|Вкл.
 Off|Aus|Desactivado|Wył.|Désactivé|Spento|Выкл.
 OFF|AUS|OFF|WYŁ.|OFF|OFF|ВЫКЛ
 on|an|activo|wł.|activé|attivo|вкл.
@@ -760,6 +761,10 @@ Other armor mods play no breaking sound any more.|Andere Rüstungs-Mods machen k
 Playing right now|Spielen gerade|||||
 Invisibility|Unsichtbarkeit|Invisibilidad|Niewidzialność|Invisibilité|Invisibilità|Невидимость
 Only you see it, all others see you as always.|Nur du siehst es, alle anderen sehen dich wie immer.|||||
+Smooth Scroll|Weiches Scrollen|Desplazamiento suave|Płynne przewijanie|Défilement fluide|Scorrimento fluido|Плавная прокрутка
+Scrolling glides instead of jumping|Scrollen gleitet statt zu springen|||||
+Turn the mouse wheel and everything glides softly instead of jumping. Clicks and items still react at once.|Dreh am Mausrad und alles gleitet weich, statt zu springen. Klicks und Items reagieren trotzdem sofort.|||||
+Everything glides when you scroll: menus, lists, inventory, chat and hotbar.|Alles gleitet beim Scrollen: Menüs, Listen, Inventar, Chat und Hotbar.|||||
 See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.|Mehr sehen in der Ego-Ansicht: Feuer, Schild und Totem tiefer, eigene Rüstung ausblenden oder dich unsichtbar machen - nur für dich.|||||
 Drag = move   Mouse wheel or corner = size|Ziehen = bewegen   Mausrad oder Ecke = Größe|||||
 Totems above the hotbar|Totems über der Hotbar|||||
@@ -976,11 +981,11 @@ How strong|Wie stark|Qué fuerza|Jak mocno|Quelle force|Quanto forte|Как си
 Waves|Wellen|Ondas|Fale|Vagues|Onde|Волны
 Big skies for your world. Works on every server, only you see it.|Große Himmel für deine Welt. Geht auf jedem Server, nur du siehst es.|||||
 Lakes and seas mirror your Custom Sky. Works on every server.|Seen und Meere spiegeln deinen Custom Sky. Geht auf jedem Server.|||||
-Choose a sky first: section "Skies". Without it there is nothing to mirror.|Wähl zuerst einen Himmel bei "Himmel". Ohne ihn gibt es nichts zu spiegeln.|||||
+Choose a sky first in Extras > Custom Sky. Without it there is nothing to mirror.|Wähl zuerst einen Himmel in Extras > Custom Sky. Ohne ihn gibt es nichts zu spiegeln.|||||
 Whoever you hit is wrapped in chains for a moment. Only you see it.|Wen du schlägst, der wird kurz in Ketten gewickelt. Nur du siehst es.|||||
 Only in singleplayer: the mob cannot walk away. Never on servers.|Nur im Singleplayer: Der Mob kann nicht weglaufen. Nie auf Servern.|||||
 Your sword looks like this in your hand. Only you see it, it stays the same sword.|So sieht dein Schwert in deiner Hand aus. Nur du siehst es, es bleibt dasselbe Schwert.|||||
-Capes, wings, hats, pets, weapons and skies. Only you can see them.|Capes, Flügel, Hüte, Tiere, Waffen und Himmel. Nur du siehst sie.|||||
+Capes, wings, hats, pets and weapons. Only you can see them.|Capes, Flügel, Hüte, Tiere und Waffen. Nur du siehst sie.|||||
 Costumes|Kostüme|Disfraces|Kostiumy|Costumes|Costumi|Костюмы
 Weather|Wetter|Clima|Pogoda|Météo|Meteo|Погода
 Your own weather under the open sky. Only you see it, also on servers.|Dein eigenes Wetter unter freiem Himmel. Nur du siehst es, auch auf Servern.|||||
@@ -1001,7 +1006,7 @@ Only in singleplayer: press jump twice to fly. Never on servers.|Nur im Singlepl
 Robot|Roboter|||||
 Frog|Frosch|||||
 Penguin|Pinguin|||||
-Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics).|Auch mit Premium: Messer und andere Looks für dein Schwert, Kostüme, vier besondere Flügel, die großen bewegten Himmel, Spiegel-Wasser, Ketten, Regen und Schneesturm, Cyberspace, Mobs aus Glas und der Drache (Extras > Cosmetics).|||||
+Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics and Custom Sky).|Auch mit Premium: Messer und andere Looks für dein Schwert, Kostüme, vier besondere Flügel, die großen bewegten Himmel, Spiegel-Wasser, Ketten, Regen und Schneesturm, Cyberspace, Mobs aus Glas und der Drache (Extras > Cosmetics und Custom Sky).|||||
 Trident|Dreizack|||||
 Trident, elytra, fireworks and wind charges|Dreizack, Elytra, Feuerwerk und Windkugeln|||||
 Swords, axes, trident and the mace|Schwerter, Äxte, Dreizack und die Mace|||||
@@ -1637,3 +1642,27 @@ Christmas|Weihnachten|Navidad|Święta|Noël|Natale|Рождество
 Winter|Winter|Invierno|Zima|Hiver|Inverno|Зима
 Ocean|Ozean|Océano|Ocean|Océan|Oceano|Океан
 Oak Wood|Eichenholz|Madera de roble|Drewno dębowe|Bois de chêne|Legno di quercia|Дуб
+Do you want Premium? It costs 5 euro for 3 months, then it ends by itself. Just open a General Support ticket on our Discord.|Willst du Premium? Es kostet 5 Euro für 3 Monate, danach endet es von selbst. Mach einfach ein General-Support-Ticket auf unserem Discord auf.|||||
+Premium is a role on our Discord. Your Minecraft account must be linked too, then the mod sees it by itself. The time left is in the Settings of this menu.|Premium ist eine Rolle auf unserem Discord. Dein Minecraft-Account muss auch verlinkt sein, dann erkennt es die Mod von selbst. Die Restzeit steht in den Settings von diesem Menü.|||||
+Your Premium has no end.|Dein Premium hat kein Ende.|Tu Premium no tiene fin.|Twoje Premium nie ma końca.|Ton Premium n'a pas de fin.|Il tuo Premium non ha fine.|Твой Premium бессрочный.
+Premium is over|Premium ist vorbei|Premium ha terminado|Premium się skończyło|Premium est terminé|Premium è finito|Premium закончился
+5 euro for 3 more months: just open a General Support ticket on our Discord.|5 Euro für 3 weitere Monate: Mach einfach ein General-Support-Ticket auf unserem Discord auf.|||||
+Time left|Restzeit|Tiempo restante|Pozostało|Temps restant|Tempo rimasto|Осталось
+Ends on|Endet am|Termina el|Kończy się|Se termine le|Finisce il|Закончится
+Days|Tage|Días|Dni|Jours|Giorni|Дни
+Hours|Std|Horas|Godz|Heures|Ore|Часы
+Min|Min|Min|Min|Min|Min|Мин
+Sec|Sek|Seg|Sek|Sec|Sec|Сек
+MADE BY|GEMACHT VON|HECHO POR|TWÓRCA|CRÉÉ PAR|CREATO DA|АВТОР
+THANKS TO|DANKE AN|GRACIAS A|PODZIĘKOWANIA|MERCI À|GRAZIE A|СПАСИБО
+JOIN US|KOMM VORBEI|ÚNETE|DOŁĄCZ|REJOINS-NOUS|UNISCITI|ЗАХОДИ
+BUILT WITH|GEBAUT MIT|HECHO CON|ZBUDOWANO Z|CONSTRUIT AVEC|FATTO CON|СДЕЛАНО С
+GOOD TO KNOW|GUT ZU WISSEN|BUENO SABER|WARTO WIEDZIEĆ|BON À SAVOIR|BUONO A SAPERSI|ПОЛЕЗНО ЗНАТЬ
+Idea and design: XLetxzX|Idee und Design: XLetxzX|Idea y diseño: XLetxzX|Pomysł i projekt: XLetxzX|Idée et design : XLetxzX|Idea e design: XLetxzX|Идея и дизайн: XLetxzX
+Everybody who plays with the mod, reports bugs and sends ideas|Alle, die mit der Mod spielen, Fehler melden und Ideen schicken|||||
+Creator codes: Kai and DX|Creator Codes: Kai und DX|Códigos de creador: Kai y DX|Kody twórców: Kai i DX|Codes créateur : Kai et DX|Codici creator: Kai e DX|Коды авторов: Kai и DX
+Fabric Loader and Fabric API|Fabric Loader und Fabric API|Fabric Loader y Fabric API|Fabric Loader i Fabric API|Fabric Loader et Fabric API|Fabric Loader e Fabric API|Fabric Loader и Fabric API
+Lyrics: LRCLIB (lrclib.net)|Songtexte: LRCLIB (lrclib.net)|Letras: LRCLIB (lrclib.net)|Teksty: LRCLIB (lrclib.net)|Paroles : LRCLIB (lrclib.net)|Testi: LRCLIB (lrclib.net)|Тексты: LRCLIB (lrclib.net)
+Fonts: Poppins, Inter Tight, JetBrains Mono, Fira and more (SIL Open Font License), Roboto and Droid by Google (Apache 2.0)|Schriften: Poppins, Inter Tight, JetBrains Mono, Fira und mehr (SIL Open Font License), Roboto und Droid von Google (Apache 2.0)|||||
+Two wing pictures: twiswist and Ivan Voirol (OpenGameArt, CC0)|Zwei Flügel-Bilder: twiswist und Ivan Voirol (OpenGameArt, CC0)|||||
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.|Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.|||||

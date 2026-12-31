@@ -1469,12 +1469,14 @@ public final class Cosmetics3D {
     }
 
     /** A smooth model (KnifeMesh). pic = the picture instead of its own colours, alpha = percent. */
-    static void drawMesh(PoseStack.Pose pose, VertexConsumer vc, KnifeMesh k, boolean pic, int light, int alpha) {
+    static void drawMesh(PoseStack.Pose pose, VertexConsumer vc, KnifeMesh k, boolean pic, int light, int alpha) { drawMesh(pose, vc, k, pic, light, alpha, 0, k.n); }
+    /** Only the sides [from, to): the parts of a butterfly knife move on their own. */
+    static void drawMesh(PoseStack.Pose pose, VertexConsumer vc, KnifeMesh k, boolean pic, int light, int alpha, int from, int to) {
         var pm = pose.pose(); var nm = pose.normal();
         org.joml.Vector3f p = new org.joml.Vector3f(), n = new org.joml.Vector3f();
         int[] tone = Tone.of(ExtrasPanel.COS);
         float t = (System.currentTimeMillis() % 1_000_000L) / 1000f;
-        for (int q = 0; q < k.n; q++) for (int i = 0; i < 4; i++) {
+        for (int q = from; q < to; q++) for (int i = 0; i < 4; i++) {
             int v = q * 4 + i, e = v * 3, col = pic ? 0xFFFFFFFF : k.col[v];
             pm.transformPosition(k.pos[e] / 16f, k.pos[e + 1] / 16f, k.pos[e + 2] / 16f, p);
             nm.transform(k.nrm[e], k.nrm[e + 1], k.nrm[e + 2], n).normalize();

@@ -27,7 +27,7 @@ public class Sky3DPreview {
             for (int i = 0; i < 40; i++) Sky3D.build(name, t + i * .02, o);
             long each = (System.nanoTime() - t0) / 40000;
             Sky3D.build(name, t, o);
-            BufferedImage p = draw(ImageIO.read(new File(in, FIRST + k + "p.jpg")), o, w, h, fov, az, el, name.equals("Ringed Planet"));
+            BufferedImage p = draw(ImageIO.read(new File(in, FIRST + k + "p.jpg")), o, w, h, fov, az, el, name.endsWith("Planet"));
             if (a.length > 9) {
                 ImageWriter iw = ImageIO.getImageWritersByFormatName("jpg").next();
                 ImageWriteParam q = iw.getDefaultWriteParam(); q.setCompressionMode(ImageWriteParam.MODE_EXPLICIT); q.setCompressionQuality(.85f);

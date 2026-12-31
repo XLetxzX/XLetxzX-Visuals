@@ -53,7 +53,7 @@ final class LookPanel {
         }
     }
 
-    static void scroll(double amount) { scroll = Math.max(0, Math.min(max, scroll - (int) (amount * 24))); }
+    static void scroll(double amount) { SmoothScroll.page("look", amount * 24, v -> scroll = Math.max(0, Math.min(max, scroll - v))); }
 
     private static int head(String s, int x, int y, int w) {
         String em = Emoji.forSection(s);

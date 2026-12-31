@@ -346,10 +346,92 @@ public class EmojiSheet {
     }
     static int b(float v) { return Math.max(0, Math.min(255, Math.round(v))); }
 
+    /** Emojis that need an own drawing for the white look (else the coloured one is turned into white and greys). */
+    static final Map<String, Runnable> BLACK = new HashMap<>();
+    static void black() {
+        final int W = 0xFFFFFF, D = 0x202020, M = 0xBEBEBE;   // white, looks cut out, grey
+        BLACK.put("font", () -> text("Aa", 32, 48, 46, W));
+        BLACK.put("minus", () -> { bubble(4, 8, 56, 38, W, false); text("-1", 32, 38, 30, D); });
+        BLACK.put("impact", () -> { f(soft(star(32, 32, 9, 28, 17, 8), 1.5), W); flat(soft(star(32, 32, 9, 16, 10, 20), 1), D); flat(o(32, 32, 6), W); });
+        BLACK.put("tag", () -> { f(sub(soft(p("M8,10 L32,8 L57,33 L34,57 L9,33 Z"), 3), o(19, 20, 5)), W); st(ln(29, 33, 40, 22), 4, D); st(ln(35, 42, 45, 32), 4, D); });
+        BLACK.put("palette", () -> { f(sub(p("M32,6 C14,6 4,18 4,32 C4,47 16,58 30,58 C37,58 37,52 35,48 C33,42 37,39 43,39 H50 C57,39 60,35 60,29 C60,15 48,6 32,6 Z"), add(o(24, 45, 4.6), o(15, 32, 4.6), o(21, 19, 4.6), o(35, 15, 4.6), o(48, 23, 4.6))), W); });
+        BLACK.put("gem", () -> { f(p("M16,10 H48 L60,26 L32,58 L4,26 Z"), W); st(p("M5,26 H59 M22,26 L32,56 L42,26 M22,26 L27,11 M42,26 L37,11"), 2.6, 0x4A4A4A); });
+        BLACK.put("monitor", () -> { f(rr(27, 46, 10, 9, 1), W); f(rr(18, 53, 28, 6, 3), W); f(rr(4, 6, 56, 42, 7), W); flat(rr(10, 12, 44, 30, 3), D); flat(soft(p("M27,20 L39,27 L27,34 Z"), 1.5), W); });
+        BLACK.put("bomb", () -> { f(o(28, 38, 22), W); f(rr(36, 13, 12, 10, 2), W); st(p("M44,15 C46,6 54,8 55,13"), 4, W); f(spark(55, 13, 9), W); st(arc(28, 38, 14, 110, 60), 4, D); });
+        BLACK.put("speaker", () -> { f(soft(p("M6,24 H17 L32,11 V53 L17,40 H6 Z"), 2.5), W); st(arc(33, 32, 11, -45, 90), 5, W); st(arc(33, 32, 21, -45, 90), 5, W); });
+        BLACK.put("pin", () -> f(sub(p("M32,60 C20,43 11,35 11,24 C11,12 20,4 32,4 C44,4 53,12 53,24 C53,35 44,43 32,60 Z"), o(32, 24, 9)), W));
+        BLACK.put("code", () -> { f(rr(4, 8, 56, 48, 9), W); flat(o(12, 16, 2.6), D); flat(o(20, 16, 2.6), D); flat(o(28, 16, 2.6), D); st(p("M22,28 L13,38 L22,48"), 4.6, D); st(p("M42,28 L51,38 L42,48"), 4.6, D); st(ln(35, 27, 29, 49), 4.2, D); });
+        BLACK.put("server", () -> { for (int i = 0; i < 3; i++) { f(rr(6, 5 + i * 19, 52, 16, 5), W); flat(o(15, 13 + i * 19, 3.2), D); flat(rr(26, 11 + i * 19, 24, 4, 2), D); } });
+        BLACK.put("map", () -> { f(p("M5,12 L23,6 V52 L5,58 Z"), W); f(p("M23,6 L41,12 V58 L23,52 Z"), M); f(p("M41,12 L59,6 V52 L41,58 Z"), W); });
+        BLACK.put("compass", () -> { f(sub(o(32, 32, 28), o(32, 32, 22)), W); turn(35, () -> { flat(p("M32,13 L38,32 L26,32 Z"), W); flat(p("M32,51 L38,32 L26,32 Z"), M); flat(o(32, 32, 3), D); }); });
+        BLACK.put("timer", () -> { f(rr(26, 1, 12, 8, 3), W); f(sub(o(32, 36, 25), o(32, 36, 19)), W); flat(pie(32, 36, 14, 0, 90), W); });
+        BLACK.put("chip", () -> { for (int i = 0; i < 4; i++) { double q = 17 + i * 10; st(ln(q, 4, q, 60), 4, W); st(ln(4, q, 60, q), 4, W); } f(rr(11, 11, 42, 42, 7), W); flat(rr(20, 20, 24, 24, 4), D); flat(rr(26, 26, 12, 12, 2), W); });
+        BLACK.put("gpu", () -> { f(rr(3, 13, 58, 34, 6), W); f(rr(10, 48, 30, 6, 1), W); for (double cx : new double[]{20.5, 43.5}) { flat(o(cx, 30, 10.5), D); for (int i = 0; i < 3; i++) { double q = Math.toRadians(i * 60 + 15); st(ln(cx - Math.cos(q) * 7, 30 - Math.sin(q) * 7, cx + Math.cos(q) * 7, 30 + Math.sin(q) * 7), 2.6, W); } } });
+        BLACK.put("food", () -> { st(ln(42, 42, 54, 54), 7, W); f(o(55, 50, 5), W); f(o(50, 56, 5), W); f(rot(el(26, 26, 23, 18), 45, 26, 26), W); st(rot(arc(26, 26, 11, 120, 70), 0, 26, 26), 4, D); });
+        BLACK.put("xp", () -> { f(o(32, 32, 27), W); flat(o(32, 32, 19), D); f(o(32, 32, 13), W); });
+        BLACK.put("combo", () -> { f(soft(star(32, 32, 8, 28, 21, 0), 2), W); text("x3", 32, 41, 26, D); });
+        BLACK.put("bow", () -> { st(p("M16,8 C52,8 56,44 56,48"), 6.5, W); st(p("M16,8 L56,48"), 2.4, W); st(ln(10, 54, 44, 20), 4.6, W); f(soft(p("M50,14 L48,27 L37,16 Z"), 1), W); st(p("M8,46 L10,54 L18,56"), 4, W); });
+        BLACK.put("image", () -> { f(rr(4, 8, 56, 48, 9), W); Shape in = rr(10, 14, 44, 36, 4); flat(in, D); flat(o(21, 25, 5), W); flat(cut(p("M5,54 L24,32 L35,45 L43,36 L60,54 Z"), in), W); });
+        BLACK.put("folder", () -> { f(add(rr(5, 9, 26, 16, 5), rr(5, 15, 54, 41, 6)), W); st(ln(12, 27, 52, 27), 3, D); });
+        BLACK.put("globe", () -> { Area q = new Area(o(32, 32, 28)); for (Shape x : new Shape[]{el(32, 32, 12, 27), ln(5, 32, 59, 32), p("M9,18 C22,24 42,24 55,18"), p("M9,46 C22,40 42,40 55,46")}) q.subtract(new Area(wide(x, 3))); f(q, W); });
+        BLACK.put("camera", () -> { f(add(rr(4, 16, 56, 40, 9), rr(21, 8, 22, 14, 5)), W); flat(o(32, 36, 14), D); flat(o(32, 36, 8.5), W); flat(o(51, 24, 2.6), D); });
+        BLACK.put("layers", () -> { f(soft(p("M32,30 L58,44 L32,58 L6,44 Z"), 1), 0xA0A0A0); f(soft(p("M32,18 L58,32 L32,46 L6,32 Z"), 1), 0xCDCDCD); f(soft(p("M32,6 L58,20 L32,34 L6,20 Z"), 1), W); });
+        BLACK.put("check", () -> { f(rr(5, 5, 54, 54, 15), W); st(p("M18,33 L28,43 L47,22"), 7.5, D); });
+        BLACK.put("question", () -> { f(o(32, 32, 28), W); text("?", 32, 46, 38, D); });
+        BLACK.put("love", () -> { f(o(32, 32, 27), W); for (int i = 0; i < 2; i++) { final int k = i; move(11 + k * 24, 16, 0.29, () -> flat(HEART, D)); } st(p("M20,43 C26,50 38,50 44,43"), 4, D); });
+        BLACK.put("glasses", () -> { f(rr(3, 21, 26, 23, 8), W); f(rr(35, 21, 26, 23, 8), W); st(p("M28,28 C30,25 34,25 36,28"), 5, W); st(ln(10, 34, 16, 28), 3, D); st(ln(42, 34, 48, 28), 3, D); });
+        BLACK.put("halo", () -> { f(o(32, 37, 24), W); flat(el(24, 35, 3.6, 5), D); flat(el(40, 35, 3.6, 5), D); st(p("M23,46 C28,51 36,51 41,46"), 3.6, D); st(el(32, 9, 18, 5.5), 8, D); st(el(32, 9, 18, 5.5), 4.4, W); });
+        BLACK.put("flower", () -> { for (int i = 0; i < 5; i++) turn(i * 72, () -> f(el(32, 16, 10, 13), W)); flat(o(32, 32, 10), D); f(o(32, 32, 6.5), W); });
+        BLACK.put("portal", () -> { f(sub(el(32, 32, 24, 29), el(32, 32, 17.5, 22.5)), W); f(sub(el(32, 32, 12.5, 17), el(32, 32, 7, 11)), W); f(el(32, 32, 3, 6), W); });
+        BLACK.put("cape", () -> { f(p("M16,8 C26,14 38,14 48,8 L58,56 C50,60 45,53 39,57 C34,61 29,61 25,57 C19,53 14,60 6,56 Z"), W); f(rr(14, 4, 36, 8, 4), W); st(p("M18,13.5 C27,17 37,17 46,13.5"), 2.6, D); st(ln(25, 24, 21, 48), 3, D); st(ln(39, 24, 43, 48), 3, D); });
+        // the Discord face alone, without the square around it
+        BLACK.put("discord", () -> move(-8, -10, 1.25, () -> {
+            Shape body = p("M14,22 C19,17 25,15 27,15 L29,18 C31,17.5 33,17.5 35,18 L37,15 C39,15 45,17 50,22 C55,30 56,39 55,46 C51,50 46,52 43,52 L40,48 C42,47.5 44,46.5 46,45 C38,49 26,49 18,45 C20,46.5 22,47.5 24,48 L21,52 C18,52 13,50 9,46 C8,39 9,30 14,22 Z");
+            f(sub(sub(body, el(25, 36, 4.2, 4.8)), el(39, 36, 4.2, 4.8)), W);
+        }));
+    }
+
+    /** White icon on a light black tile, the same tile as the emojis of the Discord bot. The brightest part gets white, darker parts get grey, dark parts look cut out. */
+    static BufferedImage onBlack(BufferedImage src, int n) {
+        int[] px = src.getRGB(0, 0, n, n, null, 0, n);
+        int[] hist = new int[256];
+        long all = 0;
+        for (int v : px) if (v >>> 24 > 128) { hist[tone(v)]++; all++; }
+        int hi = 255;
+        for (long k = 0; hi > 0 && (k += hist[hi]) < all * 0.12; ) hi--;
+        for (int i = 0; i < px.length; i++) {
+            int v = px[i];
+            if (v >>> 24 == 0) continue;
+            double d = Math.max(0, hi - 14 - tone(v));
+            int q = (int) Math.max(40, Math.round(255 - d * 1.55));
+            px[i] = (v & 0xFF000000) | (q << 16) | (q << 8) | q;
+        }
+        BufferedImage icon = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
+        icon.setRGB(0, 0, n, n, px, 0, n);
+        BufferedImage out = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D q = out.createGraphics();
+        q.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        q.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        q.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        q.scale(n / 128.0, n / 128.0);
+        q.setColor(new Color(82, 82, 82));
+        q.fill(new RoundRectangle2D.Double(1, 1, 126, 126, 62, 62));
+        q.setPaint(new GradientPaint(0, 4, new Color(48, 48, 48), 0, 124, new Color(37, 37, 37)));
+        q.fill(new RoundRectangle2D.Double(4, 4, 120, 120, 56, 56));
+        q.drawImage(icon, 17, 17, 94, 94, null);
+        q.dispose();
+        return out;
+    }
+    /** How bright a colour looks: strong colours count more than their plain grey. */
+    static int tone(int v) {
+        int r = (v >> 16) & 255, gg = (v >> 8) & 255, bb = v & 255;
+        return (int) ((0.299 * r + 0.587 * gg + 0.114 * bb + Math.max(r, Math.max(gg, bb))) / 2);
+    }
     static BufferedImage sheet(int cell) {
         int rows = (ALL.size() + COLS - 1) / COLS;
         BufferedImage im = new BufferedImage(COLS * cell, rows * cell, BufferedImage.TYPE_INT_ARGB);
         int i = 0;
+        List<String> names = new ArrayList<>(ALL.keySet());
         for (Runnable r : ALL.values()) {
             // drawn four times bigger and made smaller in one step: the cleanest edges in the small sizes
             int big = cell * 4;
@@ -359,8 +441,11 @@ public class EmojiSheet {
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
             g.scale(big / 68.0, big / 68.0);   // 2 points of air on every side
             g.translate(2, 2);
-            r.run();
+            String name = names.get(i);
+            Runnable own = BLACK.get(name);
+            (own != null ? own : r).run();
             g.dispose();
+            if (!name.startsWith("i_")) one = onBlack(one, big);
             int ox = (i % COLS) * cell, oy = (i / COLS) * cell;
             for (int y = 0; y < cell; y++) for (int x = 0; x < cell; x++) {
                 double al = 0, rr = 0, gg = 0, bb = 0;
@@ -379,6 +464,7 @@ public class EmojiSheet {
         System.setProperty("java.awt.headless", "true");
         define();
         symbols();
+        black();
         Path dir = Path.of(args[0], "assets/xletxzx/textures/emoji");
         Files.createDirectories(dir);
         BufferedImage big = sheet(128);

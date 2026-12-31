@@ -52,7 +52,7 @@ final class SearchPanel {
     private static List<Hit> hits = new ArrayList<>();
     private static int scroll, max;
 
-    static void scroll(double amount) { scroll = Math.max(0, Math.min(max, scroll - (int) (amount * 26))); }
+    static void scroll(double amount) { SmoothScroll.page("find", amount * 26, v -> scroll = Math.max(0, Math.min(max, scroll - v))); }
 
     private static String lowerCase(CharSequence s) { return s.toString().toLowerCase(Locale.ROOT); }
 

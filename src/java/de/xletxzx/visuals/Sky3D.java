@@ -13,7 +13,7 @@ import java.util.Map;
 final class Sky3D {
     private Sky3D() {}
 
-    static final String[] NAMES = {"Whale Ocean", "Sky Islands", "Balloon Sunset", "Ringed Planet"};
+    static final String[] NAMES = {"Whale Ocean", "Sky Islands", "Balloon Sunset", "Ringed Planet", "Purple Planet"};
     static boolean has(String name) { return Arrays.asList(NAMES).contains(name); }
 
     /** Where the small picture in the menu looks (the same as SceneBake.AZ). */
@@ -211,7 +211,8 @@ final class Sky3D {
             case "Whale Ocean": ocean(o, t); break;
             case "Sky Islands": islands(o, t); break;
             case "Balloon Sunset": balloons(o, t); break;
-            case "Ringed Planet": planet(o, t); break;
+            case "Ringed Planet": planet(o, t, false); break;
+            case "Purple Planet": planet(o, t, true); break;
             default: return;
         }
         o.sort();
@@ -533,11 +534,12 @@ final class Sky3D {
     }
 
     // ---------------------------------------------------------------- a planet with a ring of rocks
-    private static void planet(Out o, double t) {
+    /** purple = the same planet in front of a purple sky (user 2026-12-31): only the light around it has another colour. */
+    private static void planet(Out o, double t, boolean purple) {
         Light li = new Light(AZ + 2.15f, .62f);
-        li.amb = .07f; li.dif = 1.35f; li.rim = .55f; li.sun = 0xFFF4E4; li.shade = 0x6C8CE0; li.haze = 0x3C6CC0; li.near = 1; li.far = 2; li.most = 0; li.t = t;
+        li.amb = .07f; li.dif = 1.35f; li.rim = .55f; li.sun = 0xFFF4E4; li.shade = purple ? 0xA47CE8 : 0x6C8CE0; li.haze = purple ? 0x7C40C8 : 0x3C6CC0; li.near = 1; li.far = 2; li.most = 0; li.t = t;
         float el = .60f, dist = 100, R = 31, x = dist * cos(el) * sin(AZ), y = dist * sin(el), z = dist * cos(el) * cos(AZ);
-        for (int i = 6; i >= 1; i--) { o.layer = 0; o.dot(x * 1.6f, y * 1.6f, z * 1.6f, R * 1.6f * (1.10f + i * .16f), argb(.075f, 0x4C90E8)); }
+        for (int i = 6; i >= 1; i--) { o.layer = 0; o.dot(x * 1.6f, y * 1.6f, z * 1.6f, R * 1.6f * (1.10f + i * .16f), argb(.075f, purple ? 0xA85CF4 : 0x4C90E8)); }
         o.layer = 1;
         float tilt = .36f, lean = .30f;
         float[] still = turn(AZ + .5f, tilt, lean, 1);
@@ -576,7 +578,7 @@ final class Sky3D {
             for (int i = 0; i < 26; i++) {
                 float s = k - i * .009f; if (s < 0) break;
                 float aa = a0 + dir * s * .8f, e = e0 - s * .45f, w = 1 - i / 26f;
-                o.dot(140 * cos(e) * sin(aa), 140 * sin(e), 140 * cos(e) * cos(aa), .4f + 1.1f * w, argb(.8f * w * w * sin(k * PI), mix(0x78B4FF, 0xFFFFFF, w)));
+                o.dot(140 * cos(e) * sin(aa), 140 * sin(e), 140 * cos(e) * cos(aa), .4f + 1.1f * w, argb(.8f * w * w * sin(k * PI), mix(purple ? 0xC890FF : 0x78B4FF, 0xFFFFFF, w)));
             }
         }
     }

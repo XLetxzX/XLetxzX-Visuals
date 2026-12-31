@@ -207,7 +207,8 @@ public class SceneBake {
         new Scene("Giant Planet", 0x2E2648, .9f, SceneBake::giant), new Scene("Lava Planet", 0x4A2414, 0, SceneBake::lava),
         new Scene("Jellyfish Night", 0x7A2CB8, 1, SceneBake::jelly), new Scene("Fire Bird", 0x242E50, 1, SceneBake::bird), new Scene("White Storm", 0x22242C, 0, SceneBake::storm), new Scene("Eclipse", 0xD89080, .8f, SceneBake::eclipse), new Scene("Black Hole", 0x2A0C58, .7f, SceneBake::hole),
         new Scene("Living Aurora", 0x0C3A44, .9f, SceneBake::polar), new Scene("Spiral Galaxy", 0x2A2060, 1f, SceneBake::spiral), new Scene("Cyberspace", 0x0A0618, 0f, SceneBake::cyber),
-        new Scene("Whale Ocean", 0x0C5C88, 0f, SceneBake::water), new Scene("Sky Islands", 0xC4E4F8, 0f, SceneBake::day), new Scene("Balloon Sunset", 0xF0A078, .25f, SceneBake::evening), new Scene("Ringed Planet", 0x182450, 1f, SceneBake::deep)};
+        new Scene("Whale Ocean", 0x0C5C88, 0f, SceneBake::water), new Scene("Sky Islands", 0xC4E4F8, 0f, SceneBake::day), new Scene("Balloon Sunset", 0xF0A078, .25f, SceneBake::evening), new Scene("Ringed Planet", 0x182450, 1f, SceneBake::deep),
+        new Scene("Purple Planet", 0x3A1A68, 1f, SceneBake::violet)};
 
     // ------------------------------------------------------------ behind the 3D things (Sky3D in the mod draws them)
     static void water(float[] c, float x, float y, float z) {
@@ -231,6 +232,13 @@ public class SceneBake {
     static void deep(float[] c, float x, float y, float z) {
         float n = fbm(x * 1.5f, y * 1.8f, z * 1.5f, 551, 6), m = fbm(x * 2.6f + 7, y * 2.6f, z * 2.6f, 552, 6), k = fbm(x * 1.1f + 3, y * 1.4f, z * 1.1f, 553, 5), up = cl(y);
         set(c, ramp((float) Math.sqrt(up), 0x1A2858, 0x101A40, 0x0A102C, 0x060A1E)); add(c, 0x1C78A8, .55f * sm(.46f, .82f, n)); add(c, 0xC87848, .34f * sm(.52f, .84f, m) * sm(.40f, .70f, k)); add(c, 0x7848C0, .30f * sm(.50f, .85f, k)); over(c, 0x04060F, .45f * sm(.52f, .75f, fbm(x * 2.1f, y * 2.4f, z * 2.1f, 554, 6)));
+        c[3] = 1 - .4f * sm(.55f, .85f, n);
+    }
+
+    /** Behind the purple planet: thick violet and pink clouds of dust, darker lanes in between. */
+    static void violet(float[] c, float x, float y, float z) {
+        float n = fbm(x * 1.5f + 11, y * 1.8f, z * 1.5f, 561, 6), m = fbm(x * 2.6f + 7, y * 2.6f + 5, z * 2.6f, 562, 6), k = fbm(x * 1.1f + 3, y * 1.4f, z * 1.1f + 9, 563, 5), up = cl(y);
+        set(c, ramp((float) Math.sqrt(up), 0x3E1C70, 0x2C1256, 0x1C0A3E, 0x10062A)); add(c, 0x8A3CF0, .62f * sm(.42f, .82f, n)); add(c, 0xE05CC8, .40f * sm(.50f, .84f, m) * sm(.38f, .70f, k)); add(c, 0x5038D8, .34f * sm(.50f, .85f, k)); over(c, 0x0A0418, .45f * sm(.52f, .75f, fbm(x * 2.1f, y * 2.4f + 4, z * 2.1f, 564, 6)));
         c[3] = 1 - .4f * sm(.55f, .85f, n);
     }
 

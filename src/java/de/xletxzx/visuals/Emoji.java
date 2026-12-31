@@ -119,5 +119,6 @@ public final class Emoji {
         s("image", "Background", "My images");
         s("christmas", "Themes");
         s("globe", "Languages");
+        s("crown", "Made by"); s("heart", "Thanks to"); s("discord", "Join us"); s("code", "Built with"); s("shieldcheck", "Good to know");
     }
 }

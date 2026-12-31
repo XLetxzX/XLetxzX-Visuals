@@ -46,10 +46,11 @@ TEXT.put(ExtrasPanel.CCODE, "Type in the code of a creator and get their icon. W
         TEXT.put(ExtrasPanel.BLUR, "Makes fast movement look softer.");
         TEXT.put(ExtrasPanel.SATU, "Makes the colours of the game stronger or weaker.");
         TEXT.put(ExtrasPanel.FONTS, "Changes the writing in the game and in this menu.");
-        TEXT.put(ExtrasPanel.COS, "Capes, wings, hats, pets, weapons and skies. Only you can see them.");
+        TEXT.put(ExtrasPanel.COS, "Capes, wings, hats, pets and weapons. Only you can see them.");
         TEXT.put(ExtrasPanel.EMOTES, "Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it. Players with the mod near you see it too, and you see theirs.");
         TEXT.put(ExtrasPanel.WAVY, "Capes move like real cloth when you walk, jump or turn.");
         TEXT.put(ExtrasPanel.ICONT, "Choose the icon of the mod: star, or star with hat.");
+        TEXT.put(ExtrasPanel.SMOOTH, "Turn the mouse wheel and everything glides softly instead of jumping. Clicks and items still react at once.");
         TEXT.put(ExtrasPanel.MTRAIL, "A glowing line follows your mouse in the menus. Pick any colour you like, or rainbow.");
         TEXT.put(ExtrasPanel.AURA, "Leaves particles behind you while you walk. Only you see them.");
         TEXT.put(ExtrasPanel.NEA, "More natural movements, for example when eating, climbing or rowing a boat.");

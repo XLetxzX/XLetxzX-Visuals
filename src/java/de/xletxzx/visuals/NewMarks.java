@@ -25,7 +25,7 @@ public final class NewMarks {
         OPTIONS.put(ExtrasPanel.TITLE, List.of("Make room for other start screens"));
         OPTIONS.put(ExtrasPanel.TWEAKS, List.of("Invisibility"));
         OPTIONS.put(ExtrasPanel.CHIT, List.of("1.8 hit", "Bedrock hit"));
-        OPTIONS.put(ExtrasPanel.COS, List.of("Costumes", "Weapons", "Skies", "World"));
+        OPTIONS.put(ExtrasPanel.COS, List.of("Costumes", "Weapons", "World"));
         OPTIONS.put(ExtrasPanel.INVSEE, List.of("Short names"));
         OPTIONS.put(ExtrasPanel.CROSS, List.of("Also in F5", "Other colour when you aim at someone", "Dot size"));
         OPTIONS.put(ExtrasPanel.ITEMHL, List.of("Frame width", "Pulse", "Rainbow", "Own colour for the frame"));
@@ -63,7 +63,7 @@ public final class NewMarks {
         return false;
     }
 
-    private static String key(int page, String label) { return label.equals(Ego.LABEL) ? "o:ego1" : "o:" + page + ":" + label; }
+    private static String key(int page, String label) { return label.equals(Ego.LABEL) ? "o:ego1" : page == ExtrasPanel.COS && label.equals("Weapons") ? "o:knives2" : "o:" + page + ":" + label; }
 
     static boolean option(int page, String label) {
         List<String> l = OPTIONS.get(page);

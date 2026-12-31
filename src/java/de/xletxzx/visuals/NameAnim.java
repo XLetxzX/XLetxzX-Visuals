@@ -47,7 +47,10 @@ public final class NameAnim {
     public static boolean canUse() { return OnlineCounter.ownerBuild() || premium(); }
 
     /** This account is linked and has the Discord role "Premium" (user 2026-12-24): all animated names, all overlays, Premium textures. */
-    public static boolean premium() { return Config.get().dcPremium && Config.get().dcLinked; }
+    public static boolean premium() {
+        Config c = Config.get();
+        return c.dcPremium && c.dcLinked && (c.dcPremiumUntil <= 0 || System.currentTimeMillis() < c.dcPremiumUntil);   // 3 months, then it is over
+    }
 
     /** The answer of the online server. Whoever had the Member name on keeps it as the first animated name. */
     static void setPremium(boolean on) {

@@ -22,7 +22,7 @@ final class PresetsPanel {
 
     private static void say(String s) { msg = s; msgUntil = System.currentTimeMillis() + 3500; }
 
-    static void scrollBy(double amount) { scroll = (int) Math.max(0, Math.min(maxScroll, scroll - amount * 24)); }
+    static void scrollBy(double amount) { SmoothScroll.page("pres", amount * 24, v -> scroll = Math.max(0, Math.min(maxScroll, scroll - v))); }
 
     /** Text typed into the code field. */
     static String code = "";

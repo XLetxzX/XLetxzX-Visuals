@@ -15,7 +15,7 @@ import java.util.Set;
 
 /** EXTRAS content of the XLetxzX menu (drawn inside the menu window). */
 final class ExtrasPanel {
-    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58, CSKY = 59, SWINGSP = 60, ISCALE = 61, LINK = 62, CCODE = 63, SHULK = 64, MTRAIL = 65;
+    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58, CSKY = 59, SWINGSP = 60, ISCALE = 61, LINK = 62, CCODE = 63, SHULK = 64, MTRAIL = 65, SMOOTH = 66;
     /** The Extras: 12 cards, in each one 4 or 5 pages (user 2026-12-22). A new page goes into one of these groups. Performance, Link and Creator Code are cards that open their page at once (user 2026-12-24). */
     static final String[] GROUP = {"Screen", "View", "PvP", "Hand", "Armor and shield", "Items", "World", "Light and colours", "Motion", "Player", "Names", "Chat and server", "Performance", "Link", "Creator Code"};
     private static final String[] GROUP_GLYPH = {"monitor", "eye", "swords", "hand", "shield", "box", "globe", "bulb", "wind", "cape", "tag", "chat", "rocket", "discord", "key"};
@@ -28,8 +28,8 @@ final class ExtrasPanel {
         visibleTabs(new int[]{ARMORT, SHIELD, SFIX, DURA}),
         visibleTabs(new int[]{ISCALE, ITEMHL, DROPT, DROPS, INVSEE}),
         visibleTabs(new int[]{BLOCK, SKY, CSKY, PARTS, WAYPOINTS}),
-        visibleTabs(new int[]{FULLB, SHADE, SATU, HIT}),
-        visibleTabs(new int[]{NEA, CHIT, PHYS, BLUR, FEATURES}),
+        visibleTabs(new int[]{FULLB, SHADE, SATU, HIT, BLUR}),
+        visibleTabs(new int[]{NEA, CHIT, PHYS, SMOOTH, FEATURES}),
         visibleTabs(new int[]{COS, WAVY, AURA, EMOTES}),
         visibleTabs(new int[]{NICK, NAMES, FONTS, ICONT, ANAMES}),
         visibleTabs(new int[]{CHATK, CHATH, SCHAT, GAMES, DISC}),
@@ -42,9 +42,9 @@ final class ExtrasPanel {
     private static int[] visibleTabs(int[] all) {
         return java.util.Arrays.stream(all).filter(t -> t != CSKY || CustomSky.available()).toArray();
     }
-    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed", "Item Scale", "Link", "Creator Code", "Shulker Box Tooltip", "Mouse Trail"};
-    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket","#box","#discord","#key","#box","#mouse"};
-    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3, 0xFF7DA8FF, 0xFFD94BFF, 0xFF3DDC84, 0xFF5865F2, 0xFFFFC83D, 0xFFB07CFF, 0xFFFFC84A};
+    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed", "Item Scale", "Link", "Creator Code", "Shulker Box Tooltip", "Mouse Trail", "Smooth Scroll"};
+    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket","#box","#discord","#key","#box","#mouse","#mouse"};
+    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3, 0xFF7DA8FF, 0xFFD94BFF, 0xFF3DDC84, 0xFF5865F2, 0xFFFFC83D, 0xFFB07CFF, 0xFFFFC84A, 0xFF3DD5FF};
     private static final String[] MODES = {"Text", "Border", "Background"};
 
     static int tab = HUD;
@@ -73,10 +73,10 @@ final class ExtrasPanel {
         }
         int d = (int) (syy * 20);
         if (tab == HUD) {
-            if (!hudOpen) scrollL = Math.max(0, Math.min(maxL, scrollL - d));
-            else scrollR = Math.max(0, Math.min(maxR, scrollR - d));
+            if (!hudOpen) SmoothScroll.page("hudl", d, v -> scrollL = Math.max(0, Math.min(maxL, scrollL - v)));
+            else SmoothScroll.page("hudr", d, v -> scrollR = Math.max(0, Math.min(maxR, scrollR - v)));
         } else {
-            scroll = Math.max(0, Math.min(maxScroll, scroll - d));
+            SmoothScroll.page("extras", d, v -> scroll = Math.max(0, Math.min(maxScroll, scroll - v)));
         }
         return true;
     }
@@ -167,6 +167,7 @@ final class ExtrasPanel {
                 case INVSEE: end = invseeTab(cx, py, cw); break;
                 case SHULK: end = shulkTab(cx, py, cw); break;
                 case MTRAIL: end = mouseTrailTab(cx, py, cw); break;
+                case SMOOTH: end = smoothTab(cx, py, cw); break;
                 case ZOOM: end = zoomTab(cx, py, cw); break;
                 case ICONT: end = iconTab(cx, py, cw); break;
                 case GAMES: end = gamesTab(cx, py, cw); break;
@@ -220,7 +221,7 @@ final class ExtrasPanel {
         if (after != null) { Runnable r = after; after = null; r.run(); }
     }
 
-    void scrollPerf(double amount) { pScroll = Math.max(0, Math.min(pMax, pScroll - (int) (amount * 20))); }
+    void scrollPerf(double amount) { SmoothScroll.page("perf", amount * 20, v -> pScroll = Math.max(0, Math.min(pMax, pScroll - v))); }
 
     private void setTab(int t) { if (t == GLOWT) { t = DROPS; dropSub = 0; } else if (t == LOOT) { t = DROPS; dropSub = 1; } tab = t; scroll = 0; scrollL = 0; scrollR = 0; rebinding = 0; home = false; hudOpen = false; seeNew(t); }
 
@@ -229,7 +230,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        COS, "art2", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", CCODE, "new1", ANAMES, "prem1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", SHULK, "new1", MTRAIL, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        COS, "art2", TWEAKS, "inv1", SMOOTH, "new1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", CCODE, "new1", ANAMES, "prem1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", SHULK, "new1", MTRAIL, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -526,8 +527,8 @@ final class ExtrasPanel {
 
     /** Text on the right of a page in the list: on / off or how many are on. */
     private String count(int i, int hudOn) {
-        return i == MTRAIL ? (Config.get().mtrail.on ? "on" : "off") : i == ISCALE ? (Config.get().iscale.on ? "on" : "off") : i == SWINGSP ? (Config.get().swing.on || Config.get().swing.fovOn ? "on" : "off") : i == CSKY ? (Config.get().csky.on ? "on" : "off") : i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
-                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (!NameAnim.unlocked() ? "locked" : NameAnim.selfOn() ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == SHULK ? (ShulkerTip.active() ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == CCODE ? (CreatorCodes.active() == null ? "" : CreatorCodes.active().name()) : i == ICONT ? new String[]{"star", "hat", "Kai", "DX", "XLetxzX"}[ModLogo.now()] : i == GAMES ? (Auction.state == Auction.State.RUNNING ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on || Config.get().chit.bedrock || Config.get().chit.old ? "on" : "off") : "";
+        return i == SMOOTH ? (Config.get().smooth.on ? "on" : "off") : i == MTRAIL ? (Config.get().mtrail.on ? "on" : "off") : i == ISCALE ? (Config.get().iscale.on ? "on" : "off") : i == SWINGSP ? (Config.get().swing.on || Config.get().swing.fovOn ? "on" : "off") : i == CSKY ? (Config.get().csky.on ? "on" : "off") : i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
+                : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/6" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (!NameAnim.unlocked() ? "locked" : NameAnim.selfOn() ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == SHULK ? (ShulkerTip.active() ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == CCODE ? (CreatorCodes.active() == null ? "" : CreatorCodes.active().name()) : i == ICONT ? new String[]{"star", "hat", "Kai", "DX", "XLetxzX"}[ModLogo.now()] : i == GAMES ? (Auction.state == Auction.State.RUNNING ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on || Config.get().chit.bedrock || Config.get().chit.old ? "on" : "off") : "";
     }
 
 /** Everything that is switched on right now: "name TAB page TAB HUD key" (for the modules list in the menu). */
@@ -1778,14 +1779,21 @@ private int featuresOn() {
         boolean on = togD("Custom Sky", "Click a sky. The first time it is loaded from the internet for a moment, after that it is there at once.", x, y, w, c.on);
         if (on != c.on) { c.on = on; Config.save(); }
         y += 36;
-        return skyCards(x, y, w, 0);
+        // first the skies for everybody, then the big moving ones for Premium with the note how to get them
+        if (PremiumThings.can()) return skyCards(x, y, w, 0, SkyArt.COUNT);
+        int from = 0;
+        while (from < SkyArt.COUNT && !PremiumThings.sky(from)) from++;
+        y = skyCards(x, y, w, 0, from);
+        if (from == SkyArt.COUNT) return y;
+        y = premiumNote(x, y + 6, w);
+        return skyCards(x, y, w, from, SkyArt.COUNT);
     }
 
-    /** The pictures of the skies, from this number on. A click puts it into your world. */
-    private int skyCards(int x, int y, int w, int from) {
+    /** The pictures of the skies from this number on, up to the other one. A click puts it into your world. */
+    private int skyCards(int x, int y, int w, int from, int to) {
         Config.SkyCfg c = Config.get().csky;
         int cols = Math.max(2, Math.min(4, w / 118)), gap = 8, cw = (w - gap * (cols - 1)) / cols, ch = cw * 9 / 16, row = ch + 20;
-        for (int i = from; i < SkyArt.COUNT; i++) {
+        for (int i = from; i < to; i++) {
             int cx = x + ((i - from) % cols) * (cw + gap), cy = y + ((i - from) / cols) * row;
             boolean hv = Ui.hover(cx, cy, cw, ch + 13), sel = CustomSky.on() && CustomSky.chosen() == i;
             if (sel || hv) Ui.rrect(cx - 2, cy - 2, cw + 4, ch + 4, 3, sel ? Ui.accent() : 0x80FFFFFF);
@@ -1805,7 +1813,7 @@ private int featuresOn() {
             }
             if (hv && Ui.pressed) { Ui.pressed = false; c.id = i; c.on = true; Config.save(); }
         }
-        return y + (SkyArt.COUNT - from + cols - 1) / cols * row + 4;
+        return y + (to - from + cols - 1) / cols * row + 4;
     }
 
     // ================================================================ SKYS
@@ -2422,8 +2430,8 @@ private int featuresOn() {
         Emoji.draw(Ui.g, "lock", x + 10, top + 12, 16);
         PacksPanel.preBadge(x + w - 5, top + 5, 2);
         y = para("With Premium you can make every animated name yourself, wear all overlays and use 30 extra colours for crystals, totems, swords and more in TXT.", x, y, w, Ui.text()) + 4;
-        y = para("Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics).", x, y, w, Ui.text()) + 4;
-        y = para("Premium is a role on our Discord. Your Minecraft account must be linked too, then the mod sees it by itself.", x, y, w, Ui.muted()) + 4; if (!NameAnim.premium()) y = premiumTicket(x, y, w);
+        y = para("Also with Premium: knives and other looks for your sword, costumes, four special wings, the big moving skies, Mirror Water, Chains, rain and blizzard, Cyberspace, glass mobs and the dragon (Extras > Cosmetics and Custom Sky).", x, y, w, Ui.text()) + 4;
+        y = para("Premium is a role on our Discord. Your Minecraft account must be linked too, then the mod sees it by itself. The time left is in the Settings of this menu.", x, y, w, Ui.muted()) + 4; if (!NameAnim.premium()) y = premiumTicket(x, y, w);
         return y + 12;
     }
 
@@ -3172,7 +3180,6 @@ private int featuresOn() {
             case "overlay" -> 0xFFF0B84A;
             case "costume" -> 0xFF6CC04A;
             case "weapon" -> 0xFFFF5A7A;
-            case "sky" -> 0xFF4FB8FF;
             case "world" -> 0xFF2FB8A0;
             case "effects" -> 0xFFA6D93A;
             case "pets" -> 0xFFC79A6B;
@@ -3193,7 +3200,7 @@ private int featuresOn() {
         // ---- three columns: the kinds in one list on the left (see-through), the coloured cards in the middle, your figure on the right
         String[][] cats = {{"capes", "Capes", "#cape"}, {"wings", "Wings", "#wings"}, {"hat", "Hats", "#hat"}, {"bandana", "Bandanas", "#bandana"}, {"face", "Face", "#glasses"},
             {"above", "Above Head", "#halo"}, {"back", "Back", "#bag"}, {"body", "Neck", "#scarf"}, {"shoulder", "Shoulders", "#bird"},
-            {"aura", "Auras", "#atom"}, {"costume", "Costumes", "#creeper"}, {"weapon", "Weapons", "#impact"}, {"sky", "Skies", "#cloud"}, {"world", "World", "#wind"}, {"effects", "Effects", "#creeper"}, {"pets", "Pets", "#paw"}, {"files", "My Files", "#folder"}};
+            {"aura", "Auras", "#atom"}, {"costume", "Costumes", "#creeper"}, {"weapon", "Weapons", "#impact"}, {"world", "World", "#wind"}, {"effects", "Effects", "#creeper"}, {"pets", "Pets", "#paw"}, {"files", "My Files", "#folder"}};
         // the list and the figure stay where they are while you scroll through the cards (when they fit into the window)
         int view = viewBot - viewTop, top = y, lw = 100, gap = 10;
         int rh = Math.max(15, Math.min(19, (view - 12) / cats.length)), lh = rh * cats.length;
@@ -3207,7 +3214,7 @@ private int featuresOn() {
             Emoji.draw(Ui.g, ct[2].substring(1), x + 6, ry + (rh - 1 - 13) / 2f, 13);
             int ty = ry + (rh - 8) / 2;
             Ui.text(Ui.fit(ct[1], lw - 34), x + 23, ty, on ? 0xFFFFFFFF : hv ? 0xFFE4E6F0 : Ui.muted());
-            if (ct[0].equals("costume") || ct[0].equals("weapon") || ct[0].equals("sky") || ct[0].equals("world")) NewMarks.option(COS, ct[1], x + 24 + Ui.w(ct[1]), ty, hv);
+            if (ct[0].equals("costume") || ct[0].equals("weapon") || ct[0].equals("world")) NewMarks.option(COS, ct[1], x + 24 + Ui.w(ct[1]), ty, hv);
             if (cosWorn(ct[0], c)) Ui.rrect(x + lw - 8, ry + rh / 2 - 2, 4, 4, 2, 0xFF3DDC84);
             if (hv && Ui.pressed) {
                 Ui.pressed = false; cosCat = ct[0];
@@ -3242,24 +3249,17 @@ private int featuresOn() {
             for (Cosmetics.Pic p : Cosmetics.pics()) cl.add(new Card("cape", "file:" + p.file, p.file, capeShape("file:" + p.file, p.thumb)));   // your pictures as capes, right after the built-in ones
             y = cosCards(cl, "cape", x, y, w);
             y = para("Your own pictures are here too - put them into \"My Files\".", x, y, w, Ui.muted()) + 4;
-        } else if (cosCat.equals("sky")) {
-            y = premiumNote(x, y, w);
-            Config.SkyCfg sky = Config.get().csky;
-            boolean son = togD("Custom Sky", "Big skies for your world, only you see them.", x, y, w, sky.on);
-            if (son != sky.on) { sky.on = son; Config.save(); }
-            y += 36;
-            int from = 0;
-            while (from < SkyArt.COUNT && !SkyArt.scene(from)) from++;
-            y = skyCards(x, y, w, from);
-            if (Ui.button("All skies", x, y, 100, 16, false)) after = () -> setTab(CSKY);
-            y += 24;
         } else if (cosCat.equals("world")) {
             y = premiumNote(x, y, w);
             boolean closed = !PremiumThings.can(), click = Ui.pressed; int from = y;
             if (closed) { c = new Config.Cosmetics(); Ui.pressed = false; }   // everybody sees the switches, all off, dark and with a lock
             c.mirror = togD("Mirror Water", "Lakes and seas mirror your Custom Sky.", x, y, w, c.mirror); y += 30;
             if (c.mirror) {
-                if (!CustomSky.on()) { y = para("Choose a sky first: section \"Skies\". Without it there is nothing to mirror.", x, y, w, 0xFFFFC857) + 4; }
+                if (!CustomSky.on()) {
+                    y = para("Choose a sky first in Extras > Custom Sky. Without it there is nothing to mirror.", x, y, w, 0xFFFFC857) + 4;
+                    if (Ui.button("All skies", x, y, 100, 16, false)) after = () -> setTab(CSKY);
+                    y += 22;
+                }
                 c.mirrorPower = sl("cmip", "How strong", c.mirrorPower + " %", x, y, w, c.mirrorPower, 20, 100); y += 28;
                 c.mirrorWaves = sl("cmiw", "Waves", c.mirrorWaves + " %", x, y, w, c.mirrorWaves, 0, 100); y += 32;
             }
@@ -3475,9 +3475,9 @@ private int featuresOn() {
         return cur;
     }
 
-    /** The way to get it: only a ticket, no price (user 2026-12-29). */
+    /** The way to get it: 5 euro for 3 months, over a ticket (user 2026-12-31). */
     private int premiumTicket(int x, int y, int w) {
-        return para("Do you want Premium? Just open a General Support ticket on our Discord.", x, y, w, Ui.text());
+        return para("Do you want Premium? It costs 5 euro for 3 months, then it ends by itself. Just open a General Support ticket on our Discord.", x, y, w, Ui.text());
     }
 
     /** "These are for the role Premium" with the way to link the account. Nothing for whoever has it. */
@@ -3495,7 +3495,6 @@ private int featuresOn() {
             case "effects": return c.effect != null && !c.effect.isEmpty();
             case "pets": return !c.pets.isEmpty();
             case "files": return false;
-            case "sky": return CustomSky.on() && SkyArt.scene(CustomSky.chosen());
             case "costume": case "weapon": return PremiumThings.can() && !c.slot.getOrDefault(cat, "").isEmpty();
             case "world": return PremiumThings.can() && (c.mirror || c.chains || c.cyber || c.mount || !c.weather.isEmpty() || !c.mobs.isEmpty());
             case "shoulder": return !c.slot.getOrDefault("shoulderL", "").isEmpty() || !c.slot.getOrDefault("shoulderR", "").isEmpty();
@@ -3527,6 +3526,14 @@ private int featuresOn() {
         Ui.text(Ui.fit(t.where == 0 ? "Only on the start screen." : t.where == 1 ? "In all menus, but not in inventories and the chat." : "Also in inventories, chests and the chat.", w), x, y, Ui.muted()); y += 18;
         if (Ui.button("Reset", x, y, w, 16, false)) { boolean on = t.on; Config.get().mtrail = new Config.MTrail(); Config.get().mtrail.on = on; toast("Mouse Trail reset."); }
         return y + 28;
+    }
+
+    // ================================================================ SMOOTH SCROLL
+    private int smoothTab(int x, int y, int w) {
+        Config.Smooth s = Config.get().smooth;
+        y = header("#mouse", "Smooth Scroll", "Scrolling glides instead of jumping", x, y, w);
+        s.on = togD("Smooth Scroll", "Everything glides when you scroll: menus, lists, inventory, chat and hotbar.", x, y, w, s.on); y += 34;
+        return y;
     }
 
     // ================================================================ AURA (trail)

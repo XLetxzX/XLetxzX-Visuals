@@ -58,6 +58,7 @@ public class Config {
         public boolean noNausea;
         public boolean smallShield; public int shieldScale = 70;  // percent
         public boolean selfInvisible;   // you do not see yourself (like the effect), all others see you as always
+        public boolean smoothScroll;    // old place of the switch, moved to smooth.on (own page since 2026-12-31)
     }
 
     /** Client features that work without a resource pack. */
@@ -520,6 +521,8 @@ public class Config {
     public boolean dcLinked = false;
     /** The same for the role "Premium" (only together with "Linked"). */
     public boolean dcPremium = false;
+    /** When Premium ends (this PC's clock, ms): -1 = no end, 0 = not known. The Settings show a timer (PremiumTimer). */
+    public long dcPremiumUntil = 0;
     /** Small XLetxzX Visual´s icon next to the inventory / creative inventory that opens the menu. */
     public boolean invIcon = true;
     /** Every button / slider in the whole game slides a little to the right on hover (WidgetSlideMixin). */
@@ -564,6 +567,10 @@ public class Config {
         public int length = 100, width = 100, speed = 100;   // percent
     }
     public MTrail mtrail = new MTrail();
+
+    /** Smooth Scroll (Extras): everything glides when you scroll. */
+    public static class Smooth { public boolean on; }
+    public Smooth smooth = new Smooth();
 
     /** Custom scoreboard (sidebar). */
     public static class Sb {
@@ -1284,6 +1291,8 @@ public class Config {
         if (cos.effect == null) cos.effect = "";
         if (trail == null) trail = new Trail();
         if (mtrail == null) mtrail = new MTrail();
+        if (smooth == null) smooth = new Smooth();
+        if (tweaks != null && tweaks.smoothScroll) { tweaks.smoothScroll = false; smooth.on = true; }
         if (cos.cape == null) cos.cape = "";
         if (cos.pets == null) cos.pets = new ArrayList<>();
         if (chatKeys == null) chatKeys = new ChatKeys();
