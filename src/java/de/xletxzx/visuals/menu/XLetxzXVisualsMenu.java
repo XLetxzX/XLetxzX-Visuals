@@ -231,9 +231,9 @@ public class XLetxzXVisualsMenu implements ClientModInitializer {
                 "key.xletxzx.shulkerfull", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, cat));
         de.xletxzx.visuals.ShulkerTip.lockKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.xletxzx.shulkerlock", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL, cat));
-        // chat command /xl opens the menu (user 2026-12-31, before: /xv, /XLetxzXVisuals)
+        // chat command /xv opens the menu (user 2026-12-29, before: /XLetxzXVisuals)
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
-            dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("xl")
+            dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("xv")
                 .executes(c -> { openFromCommand = true; return 1; })));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // opened one tick later, after the chat has closed itself

@@ -4488,7 +4488,6 @@ public class MenuScreen extends Screen {
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
                 "* Version 2.0",
-                "! Chat command: /xl opens the menu now (before: /xv)",
                 "+ Extras > Cosmetics > Weapons: 13 new knives with painted blades - Karambit, Butterfly (it really flips open), Bayonet, Combat, Flip, Gut, Hunting, Bowie and Skeleton Knife",
                 "+ Extras > Custom Sky: Purple Planet - the ringed planet in front of a purple sky",
                 "+ Look > Backgrounds: Start screen - the sky with stars of the start screen, now also behind the menu",
