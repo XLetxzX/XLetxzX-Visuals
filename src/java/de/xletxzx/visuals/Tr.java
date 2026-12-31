@@ -105,6 +105,38 @@ public final class Tr {
                 if (r != null) return r + " " + s.substring(key.length());
             }
         }
-        return s;
+        // "Now: Sparkles": the word in front of the value, and the value too when it is known
+        i = s.indexOf(": ");
+        if (i > 1 && i < 40) {
+            r = look(s.substring(0, i), l);
+            if (r != null) {
+                String v = s.substring(i + 2), tv = v.isEmpty() ? null : look(v, l);
+                return r + ": " + (tv != null ? tv : v);
+            }
+        }
+        r = item(s);
+        return r != null ? r : s;
+    }
+
+    private static final Map<String, String> ITEM = new HashMap<>();
+    private static Object itemLang;
+
+    /** "Ender Chest", "Obsidian" ...: Minecraft knows these names in every language, so nobody has to write them down again. */
+    private static String item(String s) {
+        if (s.length() > 28 || !Character.isUpperCase(s.charAt(0))) return null;
+        net.minecraft.locale.Language now = net.minecraft.locale.Language.getInstance();
+        if (now != itemLang || ITEM.size() > 4000) { ITEM.clear(); itemLang = now; }
+        String r = ITEM.get(s);
+        if (r == null) {
+            r = "";
+            boolean ok = true;
+            for (int i = 0; i < s.length() && ok; i++) { char c = s.charAt(i); ok = c == ' ' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z'; }
+            if (ok) for (String k : new String[]{"item.minecraft.", "block.minecraft."}) {
+                k += s.toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
+                if (now.has(k)) { r = now.getOrDefault(k); break; }
+            }
+            ITEM.put(s, r);
+        }
+        return r.isEmpty() ? null : r;
     }
 }

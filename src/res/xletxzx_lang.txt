@@ -624,9 +624,9 @@ Small switches: no view bobbing, no speed effect while sprinting, sliding button
 See more in first person: lower fire, shield and totem, and hide your own armour.|Mehr sehen in der Ego-Ansicht: Feuer, Schild und Totem tiefer, eigene Rüstung ausblenden.|||||
 Locks items you pick, so you cannot throw them away by accident.|Sperrt Items, die du auswählst, damit du sie nicht aus Versehen wegwirfst.|||||
 Makes the F3 screen tidy and easier to read.|Macht den F3-Bildschirm ordentlich und leichter lesbar.|||||
-All|Alle|||||
-World|Welt|||||
-Game|Spiel|||||
+All|Alle|Todo|Wszystkie|Tout|Tutti|Все
+World|Welt|Mundo|Świat|Monde|Mondo|Мир
+Game|Spiel|Juego|Gra|Jeu|Gioco|Игра
 Welcome to XLetxzX Visual´s|Willkommen bei XLetxzX Visual´s|||||
 This short tutorial shows you the most important things. Click Next to go on - you can skip it at any time.|Dieses kurze Tutorial zeigt dir das Wichtigste. Klick auf Weiter - du kannst es jederzeit überspringen.|||||
 Three pages|Drei Seiten|||||
@@ -650,7 +650,7 @@ Same key as:|Gleiche Taste wie:|||||
 Click a key, then press the new one.|Klick eine Taste an und drück dann die neue.|||||
 Esc = keep the old key, Delete = no key|Esc = alte Taste behalten, Entf = keine Taste|||||
 All Minecraft keys|Alle Minecraft-Tasten|||||
-Your wheel|Dein Rad|||||
+Your wheel|Dein Rad|Tu rueda|Twoje koło|Ta roue|La tua ruota|Твоё колесо
 Get the newest version of the mod.|Hol dir die neueste Version der Mod.|||||
 Save all your settings and load them again.|Speicher alle Einstellungen und lade sie wieder.|||||
 See what is new.|Sieh nach, was neu ist.|||||
@@ -661,15 +661,15 @@ Open the menu with this key:|Öffne das Menü mit dieser Taste:|||||
 Best for the start|Am besten zum Start|||||
 Info on your screen|Infos auf dem Bildschirm|||||
 Hits and shield|Treffer und Schild|||||
-Your hand|Deine Hand|||||
-Your items|Deine Items|||||
-The world|Die Welt|||||
+Your hand|Deine Hand|Tu mano|Twoja ręka|Ta main|La tua mano|Твоя рука
+Your items|Deine Items|Tus objetos|Twoje przedmioty|Tes objets|I tuoi oggetti|Твои предметы
+The world|Die Welt|El mundo|Świat|Le monde|Il mondo|Мир
 Drops and colours|Drops und Farben|||||
-Your player|Dein Spieler|||||
+Your player|Dein Spieler|Tu jugador|Twój gracz|Ton joueur|Il tuo giocatore|Твой игрок
 Name and style|Name und Stil|||||
 Chat and games|Chat und Spiele|||||
 Camera and view|Kamera und Sicht|||||
-More|Mehr|||||
+More|Mehr|Más|Więcej|Plus|Altro|Ещё
 Click a card to open it.|Klick eine Karte an, um sie zu öffnen.|||||
 Pictures per second. More = smoother.|Bilder pro Sekunde. Mehr = flüssiger.|||||
 How fast the server answers you. Less = better.|Wie schnell der Server dir antwortet. Weniger = besser.|||||
@@ -702,36 +702,36 @@ How many arrows you have.|Wie viele Pfeile du hast.|||||
 Shows your inventory without opening it.|Zeigt dein Inventar, ohne es zu öffnen.|||||
 Shows which keys you press.|Zeigt, welche Tasten du drückst.|||||
 Move all (HUD Editor)|Alle verschieben (HUD-Editor)|||||
-< All modules|< Alle Module|||||
+< All modules|< Alle Module|< Todos los módulos|< Wszystkie moduły|< Tous les modules|< Tutti i moduli|< Все модули
 Pull it to its place:|Zieh es an seinen Platz:|||||
 EXTRAS - find something|EXTRAS - etwas finden|||||
 Everything is sorted into 14 cards. Go left and right with the mouse wheel, the arrows or by pulling. Click a card to see the extras in it.|Alles ist in 14 Karten sortiert. Geh mit dem Mausrad, den Pfeilen oder durch Ziehen nach links und rechts. Klick auf eine Karte, um die Extras darin zu sehen.|||||
-PvP|PvP|||||
-Chat and server|Chat und Server|||||
-Screen|Bildschirm|||||
-View|Sicht|||||
-Armor and shield|Rüstung und Schild|||||
-Light and colours|Licht und Farben|||||
-Motion|Bewegung|||||
-Names|Namen|||||
+PvP|PvP|PvP|PvP|PvP|PvP|PvP
+Chat and server|Chat und Server|Chat y servidor|Czat i serwer|Chat et serveur|Chat e server|Чат и сервер
+Screen|Bildschirm|Pantalla|Ekran|Écran|Schermo|Экран
+View|Sicht|Vista|Widok|Vue|Visuale|Обзор
+Armor and shield|Rüstung und Schild|Armadura y escudo|Zbroja i tarcza|Armure et bouclier|Armatura e scudo|Броня и щит
+Light and colours|Licht und Farben|Luz y colores|Światło i kolory|Lumière et couleurs|Luce e colori|Свет и цвета
+Motion|Bewegung|Movimiento|Ruch|Mouvement|Movimento|Движение
+Names|Namen|Nombres|Nicki|Noms|Nomi|Имена
 Chat|Chat|||||
 Click a title to see its extras.|Klick auf eine Überschrift, um ihre Extras zu sehen.|||||
 Small displays on your screen: FPS, CPS, ping, coordinates and more. Switch one on, or click its card to change colour, size and place. In the open chat you can move them and change their size with the mouse wheel.|Kleine Anzeigen auf deinem Bildschirm: FPS, CPS, Ping, Koordinaten und mehr. Schalte eine ein oder klick ihre Karte an, um Farbe, Größe und Platz zu ändern. Im offenen Chat kannst du sie verschieben und mit dem Mausrad größer und kleiner machen.|||||
-Up / down|Hoch / runter|||||
-Left / right|Links / rechts|||||
-Extras cards|Extras-Karten|||||
-Title screen|Titelbild|||||
-Full screen|Vollbild|||||
-Old GUI|Altes Menü|||||
-Custom Sky|Eigener Himmel|||||
+Up / down|Hoch / runter|Arriba / abajo|Góra / dół|Haut / bas|Su / giù|Вверх / вниз
+Left / right|Links / rechts|Izquierda / derecha|Lewo / prawo|Gauche / droite|Sinistra / destra|Влево / вправо
+Extras cards|Extras-Karten|Tarjetas de extras|Karty dodatków|Cartes des extras|Schede extra|Карточки дополнений
+Title screen|Titelbild|Pantalla de título|Ekran tytułowy|Écran titre|Schermata del titolo|Главный экран
+Full screen|Vollbild|Pantalla completa|Pełny ekran|Plein écran|Schermo intero|Полный экран
+Old GUI|Altes Menü|Menú antiguo|Stare menu|Ancien menu|Menu vecchio|Старое меню
+Custom Sky|Eigener Himmel|Cielo propio|Własne niebo|Ciel personnalisé|Cielo personalizzato|Своё небо
 10 clean skies, each for day and night - no pack needed|10 schöne Himmel, jeder für Tag und Nacht - ohne Pack|||||
 Your own sky instead of the one from Minecraft. Works in every world and on every server, not in the Nether and the End.|Dein eigener Himmel statt dem von Minecraft. Geht in jeder Welt und auf jedem Server, nicht im Nether und im End.|||||
 Like the world|Wie die Welt|||||
-Always day|Immer Tag|||||
-Always night|Immer Nacht|||||
-Sun and moon|Sonne und Mond|||||
-Round|Rund|||||
-Stars|Sterne|||||
+Always day|Immer Tag|Siempre de día|Zawsze dzień|Toujours jour|Sempre giorno|Всегда день
+Always night|Immer Nacht|Siempre de noche|Zawsze noc|Toujours nuit|Sempre notte|Всегда ночь
+Sun and moon|Sonne und Mond|Sol y luna|Słońce i księżyc|Soleil et lune|Sole e luna|Солнце и луна
+Round|Rund|Redondo|Okrągłe|Rond|Rotondo|Круглый
+Stars|Sterne|Estrellas|Gwiazdy|Étoiles|Stelle|Звёзды
 Clouds move|Wolken bewegen|||||
 Hide the square clouds|Eckige Wolken ausblenden|||||
 The sky has its own clouds. Your video setting is not changed.|Der Himmel hat eigene Wolken. Deine Grafikeinstellung bleibt gleich.|||||
@@ -744,12 +744,12 @@ Click a sky. The first time it is loaded from the internet for a moment, after t
 No internet|Kein Internet|||||
 Loading ...|Lädt ...|||||
 Beautiful skies for day and night. Click one and it is in your world - you need no pack for it.|Schöne Himmel für Tag und Nacht. Klick einen an und er ist in deiner Welt - du brauchst kein Pack dafür.|||||
-Custom Swingspeed|Schlag-Tempo|||||
+Custom Swingspeed|Schlag-Tempo|Velocidad de golpe|Szybkość machnięcia|Vitesse du coup|Velocità del colpo|Скорость взмаха
 How fast your hand swings, and your own field of view|Wie schnell deine Hand schlägt, und dein eigenes Sichtfeld|||||
-Swing speed|Schlag-Tempo|||||
+Swing speed|Schlag-Tempo|Velocidad de golpe|Szybkość machnięcia|Vitesse du coup|Velocità del colpo|Скорость взмаха
 Your hand swings slower or faster. Only you see it, your hits stay the same.|Deine Hand schlägt langsamer oder schneller. Nur du siehst das, deine Treffer bleiben gleich.|||||
-Field of view|Sichtfeld|||||
-Custom FOV|Eigenes FOV|||||
+Field of view|Sichtfeld|Campo de visión|Pole widzenia|Champ de vision|Campo visivo|Поле зрения
+Custom FOV|Eigenes FOV|Campo de visión propio|Własne pole widzenia|Champ de vision perso|Campo visivo proprio|Своё поле зрения
 Your own field of view, further than Minecraft allows. The Minecraft setting is not changed.|Dein eigenes Sichtfeld, weiter als Minecraft erlaubt. Die Minecraft-Einstellung bleibt gleich.|||||
 The picture of the song on the left.|Das Bild vom Lied links.|||||
 How far the song is, with the times.|Wie weit das Lied ist, mit den Zeiten.|||||
@@ -758,34 +758,34 @@ Make your hand swing slower or faster and see more with a bigger FOV. Only the l
 Only this warning|Nur diese Warnung|||||
 Other armor mods play no breaking sound any more.|Andere Rüstungs-Mods machen kein Kaputt-Geräusch mehr.|||||
 Playing right now|Spielen gerade|||||
-Invisibility|Unsichtbarkeit|||||
+Invisibility|Unsichtbarkeit|Invisibilidad|Niewidzialność|Invisibilité|Invisibilità|Невидимость
 Only you see it, all others see you as always.|Nur du siehst es, alle anderen sehen dich wie immer.|||||
 See more in first person: lower fire, shield and totem, hide your own armour, or make yourself invisible - only for you.|Mehr sehen in der Ego-Ansicht: Feuer, Schild und Totem tiefer, eigene Rüstung ausblenden oder dich unsichtbar machen - nur für dich.|||||
 Drag = move   Mouse wheel or corner = size|Ziehen = bewegen   Mausrad oder Ecke = Größe|||||
 Totems above the hotbar|Totems über der Hotbar|||||
-You|Du|||||
-1.8 hit|1.8-Schlag|||||
+You|Du|Tú|Ty|Toi|Tu|Ты
+1.8 hit|1.8-Schlag|Golpe 1.8|Cios 1.8|Coup 1.8|Colpo 1.8|Удар 1.8
 Hit like in 1.8 or in Bedrock, or your own swing|Schlag wie in der 1.8 oder in Bedrock, oder dein eigener|||||
 Like in 1.8: right click blocks with the sword, hit while you block or eat, no sinking.|Wie in der 1.8: Rechtsklick blockt mit dem Schwert, schlagen beim Blocken oder Essen, kein Absacken.|||||
-Bedrock hit|Bedrock-Schlag|||||
+Bedrock hit|Bedrock-Schlag|Golpe Bedrock|Cios Bedrock|Coup Bedrock|Colpo Bedrock|Удар Bedrock
 Every item swings like in Minecraft Bedrock Edition. Just switch it on, nothing to set.|Jedes Item schlägt wie in der Minecraft Bedrock Edition. Einfach anmachen, nichts einstellen.|||||
 Your own soft swing: you pick the items and how strong it is.|Dein eigener weicher Schlag: Du wählst die Items und wie stark er ist.|||||
-Item Scale|Item-Größe|||||
+Item Scale|Item-Größe|Tamaño de objetos|Rozmiar przedmiotów|Taille des objets|Dimensione oggetti|Размер предметов
 How big items are on the ground, in the hotbar and in the inventory|Wie groß Items auf dem Boden, in der Hotbar und im Inventar sind|||||
 Items get bigger or smaller. Only you see it, nothing changes on the server.|Items werden größer oder kleiner. Nur du siehst es, auf dem Server ändert sich nichts.|||||
-On the ground|Auf dem Boden|||||
-Hotbar|Hotbar|||||
-Where|Wo|||||
-All items|Alle Items|||||
-Single items|Einzelne Items|||||
+On the ground|Auf dem Boden|En el suelo|Na ziemi|Au sol|A terra|На земле
+Hotbar|Hotbar|Barra rápida|Pasek szybkiego dostępu|Barre d'accès rapide|Barra rapida|Панель быстрого доступа
+Where|Wo|Dónde|Gdzie|Où|Dove|Где
+All items|Alle Items|Todos los objetos|Wszystkie przedmioty|Tous les objets|Tutti gli oggetti|Все предметы
+Single items|Einzelne Items|Objetos sueltos|Pojedyncze przedmioty|Objets précis|Singoli oggetti|Отдельные предметы
 Click an item or search for it, then set its own size:|Klick ein Item an oder such danach, dann stell seine Größe ein:|||||
-Reset Item Scale|Item-Größe zurücksetzen|||||
+Reset Item Scale|Item-Größe zurücksetzen|Restablecer tamaño|Resetuj rozmiar|Réinit. la taille|Reimposta dimensione|Сбросить размер
 Item Scale reset.|Item-Größe zurückgesetzt.|||||
 Make items bigger or smaller: on the ground, in the hotbar and in the inventory. For all items or for each one on its own.|Mach Items größer oder kleiner: auf dem Boden, in der Hotbar und im Inventar. Für alle Items oder für jedes einzeln.|||||
 Every item as big as you want|Jedes Item so groß, wie du willst|||||
-Link|Link|||||
+Link|Link|Vincular|Połącz|Lier|Collega|Привязка
 Code from the bot|Code vom Bot|||||
-Join Discord|Discord beitreten|||||
+Join Discord|Discord beitreten|Unirse a Discord|Dołącz do Discorda|Rejoindre Discord|Entra su Discord|Войти в Discord
 Your Minecraft account and our Discord belong together|Dein Minecraft-Account und unser Discord gehören zusammen|||||
 Link your Minecraft account with our Discord. You get the role Linked there.|Verbinde deinen Minecraft-Account mit unserem Discord. Du bekommst dort die Rolle Linked.|||||
 1. Join our Discord server.|1. Tritt unserem Discord-Server bei.|||||
@@ -812,35 +812,35 @@ Minecraft did not accept your login. Close the game, start it again with your la
 More FPS with one click: Low, Middle or Hard. Below you can switch every single thing on and off.|Mehr FPS mit einem Klick: Low, Middle oder Hard. Darunter kannst du alles einzeln an- und ausschalten.|||||
 Clean Grey White|Clean Grau-Weiß|||||
 Frost Night|Frostnacht|||||
-Keys & language|Tasten & Sprache|||||
+Keys & language|Tasten & Sprache|Teclas e idioma|Klawisze i język|Touches et langue|Tasti e lingua|Клавиши и язык
 Keys, language and protection.|Tasten, Sprache und Schutz.|||||
 Your language and all keys of the mod: Settings > Keybinds. More FPS: Extras > Performance.|Deine Sprache und alle Tasten der Mod: Einstellungen > Tasten. Mehr FPS: Extras > Leistung.|||||
-Auction|Auktion|||||
-Start|Starten|||||
+Auction|Auktion|Subasta|Aukcja|Enchères|Asta|Аукцион
+Start|Starten|Empezar|Start|Démarrer|Avvia|Старт
 Start again|Neu starten|||||
-End now|Jetzt beenden|||||
+End now|Jetzt beenden|Terminar ahora|Zakończ teraz|Terminer|Termina ora|Завершить
 Draw the winner now|Jetzt Gewinner ziehen|||||
 Write it in the chat|In den Chat schreiben|||||
-Design|Design|||||
+Design|Design|Diseño|Wygląd|Design|Design|Дизайн
 Leads right now|Führt gerade|||||
-Winner|Gewinner|||||
+Winner|Gewinner|Ganador|Zwycięzca|Gagnant|Vincitore|Победитель
 Copied:|Kopiert:|||||
 Draw somebody else|Jemand anderen ziehen|||||
-Start price|Startpreis|||||
+Start price|Startpreis|Precio inicial|Cena początkowa|Prix de départ|Prezzo iniziale|Начальная цена
 Raise at least|Mindestens erhöhen|||||
 Several payments of one player are added up. Off: only the biggest payment counts.|Mehrere Zahlungen von einem Spieler werden zusammengezählt. Aus: nur die größte zählt.|||||
-Colour|Farbe|||||
-Red|Rot|||||
-Blue|Blau|||||
-Purple|Lila|||||
-Green|Grün|||||
-White|Weiß|||||
-Mod colour|Mod-Farbe|||||
-Player heads|Spieler-Köpfe|||||
+Colour|Farbe|Color|Kolor|Couleur|Colore|Цвет
+Red|Rot|Rojo|Czerwony|Rouge|Rosso|Красный
+Blue|Blau|Azul|Niebieski|Bleu|Blu|Синий
+Purple|Lila|Morado|Fioletowy|Violet|Viola|Фиолетовый
+Green|Grün|Verde|Zielony|Vert|Verde|Зелёный
+White|Weiß|Blanco|Biały|Blanc|Bianco|Белый
+Mod colour|Mod-Farbe|Color del mod|Kolor moda|Couleur du mod|Colore della mod|Цвет мода
+Player heads|Spieler-Köpfe|Cabezas de jugadores|Głowy graczy|Têtes de joueurs|Teste giocatori|Головы игроков
 The face of the player in front of the name.|Das Gesicht vom Spieler vor dem Namen.|||||
 Show on screen|Auf dem Bildschirm zeigen|||||
 The card while you play. Open the chat to move it with the mouse.|Die Karte beim Spielen. Öffne den Chat, dann kannst du sie mit der Maus verschieben.|||||
-Reset design|Design zurücksetzen|||||
+Reset design|Design zurücksetzen|Restablecer diseño|Resetuj wygląd|Réinit. le design|Reimposta design|Сбросить дизайн
 Design reset.|Design zurückgesetzt.|||||
 End the auction first.|Beende zuerst die Auktion.|||||
 End the giveaway first.|Beende zuerst das Giveaway.|||||
@@ -849,8 +849,8 @@ Hold the prize in your hand and click Start. Whoever pays you 1 dollar with /pay
 Hold the item in your hand and click Start. Players bid with /pay, the highest bid wins.|Nimm das Item in die Hand und klick auf Starten. Spieler bieten mit /pay, das höchste Gebot gewinnt.|||||
 Auctions and giveaways: other players pay you with /pay, the mod reads it in the chat.|Auktionen und Giveaways: andere Spieler zahlen dir mit /pay, die Mod liest es im Chat mit.|||||
 Auction and giveaway with /pay|Auktion und Giveaway mit /pay|||||
-You are linked|Du bist verlinkt|||||
-Not linked yet|Noch nicht verlinkt|||||
+You are linked|Du bist verlinkt|Estás vinculado|Połączono|Tu es lié|Sei collegato|Ты привязан
+Not linked yet|Noch nicht verlinkt|Aún sin vincular|Jeszcze nie połączono|Pas encore lié|Non ancora collegato|Ещё не привязан
 Waiting for the bot ...|Warte auf den Bot ...|||||
 Open Animated Names|Animated Names öffnen|||||
 Hide the steps|Schritte verstecken|||||
@@ -863,24 +863,24 @@ Put in the code|Code eingeben|||||
 Paste it here and click Link.|Füg ihn hier ein und klick auf Link.|||||
 Only use a code that the bot sent to you. A code from somebody else would link your account to their Discord.|Nimm nur einen Code, den der Bot dir geschickt hat. Ein Code von jemand anderem würde deinen Account mit dessen Discord verlinken.|||||
 Undo it: write !unlink in the link channel on Discord.|Rückgängig machen: schreib !unlink in den Link-Channel auf Discord.|||||
-Hide|Verstecken|||||
+Hide|Verstecken|Ocultar|Ukryj|Masquer|Nascondi|Скрыть
 What is saved?|Was wird gespeichert?|||||
 Member name and 5 Linked colours for crystals and more in TXT.|Member-Name und 5 Linked-Farben für Crystals und mehr in TXT.|||||
 Three steps: role "Linked", Member name, 5 extra colours in TXT.|Drei Schritte: Rolle "Linked", Member-Name, 5 Extra-Farben in TXT.|||||
 Your name in a clean gradient from grey to black that moves a little: above your head (F5), in the tab list and in the chat.|Dein Name in einem cleanen Verlauf von Grau zu Schwarz, der sich leicht bewegt: über deinem Kopf (F5), in der Tab-Liste und im Chat.|||||
-Locked|Gesperrt|||||
+Locked|Gesperrt|Bloqueado|Zablokowane|Verrouillé|Bloccato|Закрыто
 Link to unlock|Verlinken zum Freischalten|||||
 This is the Member name. You can use it as soon as your Minecraft account is linked with our Discord.|Das ist der Member-Name. Du kannst ihn benutzen, sobald dein Minecraft-Account mit unserem Discord verlinkt ist.|||||
-Creator Code|Creator Code|||||
+Creator Code|Creator-Code|Código de creador|Kod twórcy|Code créateur|Codice creator|Код автора
 Your code:|Dein Code:|||||
 No code yet|Noch kein Code|||||
 You have the icon of this creator. You can change it on the page Icon.|Du hast das Icon von diesem Creator. Auf der Seite Icon kannst du es ändern.|||||
 Type in the code of a creator and you get their icon.|Gib den Code von einem Creator ein, dann bekommst du sein Icon.|||||
-Enter a code|Code eingeben|||||
-Your own code|Eigener Code|||||
+Enter a code|Code eingeben|Introducir código|Wpisz kod|Entrer un code|Inserisci codice|Ввести код
+Your own code|Eigener Code|Tu propio código|Twój własny kod|Ton propre code|Il tuo codice proprio|Твой собственный код
 Code of a creator|Code von einem Creator|||||
 e.g. XLetxzX|z. B. XLetxzX|||||
-Use code|Code benutzen|||||
+Use code|Code benutzen|Usar código|Użyj kodu|Utiliser le code|Usa codice|Использовать код
 Done! You have the new icon now.|Fertig! Du hast jetzt das neue Icon.|||||
 Type in a code first.|Gib zuerst einen Code ein.|||||
 This code does not exist. Check how it is written.|Diesen Code gibt es nicht. Schau, ob er richtig geschrieben ist.|||||
@@ -895,13 +895,13 @@ The two weeks of this code are over:|Die zwei Wochen von diesem Code sind vorbei
 Link your account first, then you can get your own code.|Verlinke zuerst deinen Account, dann kannst du einen eigenen Code bekommen.|||||
 Pick your code|Such dir einen Code aus|||||
 2 to 16 letters or numbers, without spaces.|2 bis 16 Buchstaben oder Zahlen, ohne Leerzeichen.|||||
-Your code|Dein Code|||||
-Copy code|Code kopieren|||||
+Your code|Dein Code|Tu código|Twój kod|Ton code|Il tuo codice|Твой код
+Copy code|Code kopieren|Copiar código|Kopiuj kod|Copier le code|Copia codice|Копировать код
 Open the ticket channel|Öffne den Ticket-Channel|||||
 Pick "Creator Application" in the menu there.|Wähle dort im Menü "Creator Application".|||||
 Write in your ticket|Schreib in dein Ticket|||||
 Send your code and your icon there.|Schick dort deinen Code und dein Icon.|||||
-Open Discord|Discord öffnen|||||
+Open Discord|Discord öffnen|Abrir Discord|Otwórz Discord|Ouvrir Discord|Apri Discord|Открыть Discord
 This code is taken. Pick another one.|Dieser Code ist schon vergeben. Nimm einen anderen.|||||
 Type in your code first (step 1).|Gib zuerst deinen Code ein (Schritt 1).|||||
 The team looks at your ticket. If they say yes, your code and your icon come with one of the next updates.|Das Team schaut sich dein Ticket an. Wenn es Ja sagt, kommen dein Code und dein Icon mit einem der nächsten Updates.|||||
@@ -918,43 +918,43 @@ Type /invsee <player> and the numbers stand right on top of the window.|Schreib 
 On top of the window|Oben am Fenster|||||
 Left of the window|Links vom Fenster|||||
 As wide as the window. It gets smaller by itself when there is not enough room.|So breit wie das Fenster. Wird von selbst kleiner, wenn zu wenig Platz ist.|||||
-Short names|Kurze Namen|||||
+Short names|Kurze Namen|Nombres cortos|Krótkie nazwy|Noms courts|Nomi corti|Короткие названия
 Crystal instead of End Crystal, Totem instead of Totem of Undying.|Crystal statt Endkristall, Totem statt Totem der Unsterblichkeit.|||||
 130x (2x64 + 2) instead of 130x.|130x (2x64 + 2) statt 130x.|||||
 Pick items below|Wähl unten Items aus|||||
-Chat minigames|Chat-Minispiele|||||
+Chat minigames|Chat-Minispiele|Minijuegos de chat|Minigry na czacie|Mini-jeux de chat|Minigiochi in chat|Мини-игры в чате
 Word to join|Wort zum Mitmachen|||||
 Hold the prize in your hand and click Start. Whoever writes the word in the chat is in, everybody once. At the end one of them wins.|Nimm den Preis in die Hand und klick auf Starten. Wer das Wort in den Chat schreibt, ist dabei, jeder nur einmal. Am Ende gewinnt einer davon.|||||
 Real cloth: it stays behind when you walk, jump or turn and swings after you.|Echter Stoff: Er bleibt zurück, wenn du läufst, springst oder dich drehst, und schwingt nach.|||||
 Cloth movement|Bewegung vom Stoff|||||
 Breeze|Wind|||||
-Also other players|Auch andere Spieler|||||
+Also other players|Auch andere Spieler|También otros jugadores|Także inni gracze|Autres joueurs aussi|Anche altri giocatori|И другие игроки
 Off: only your own cape waves.|Aus: Nur dein eigener Umhang weht.|||||
 Works with every cape Minecraft shows, also your Cosmetics cape.|Geht mit jedem Umhang, den Minecraft zeigt, auch mit deinem aus Cosmetics.|||||
 You wear no cape right now, so nothing can wave. Choose one here:|Du trägst gerade keinen Umhang, also kann nichts wehen. Such dir hier einen aus:|||||
 Your cape is hidden: Minecraft Options > Skin Customization > Cape.|Dein Umhang ist versteckt: Minecraft Optionen > Skinanpassung > Umhang.|||||
-Choose a cape|Umhang aussuchen|||||
+Choose a cape|Umhang aussuchen|Elegir una capa|Wybierz pelerynę|Choisir une cape|Scegli un mantello|Выбрать плащ
 Wavy Capes is off|Wavy Capes ist aus|||||
-Running|Rennt|||||
-Standing|Steht|||||
-Empty|Leer|||||
+Running|Rennt|Corre|Biegnie|Court|Corre|Бежит
+Standing|Steht|De pie|Stoi|Debout|In piedi|Стоит
+Empty|Leer|Vacío|Puste|Vide|Vuoto|Пусто
 Contains 1 stack|Enthält 1 Stack|||||
 Contains {n} stacks|Enthält {n} Stacks|||||
 view contents|Inhalt ansehen|||||
 view every slot|jeden Slot ansehen|||||
 hold the window|Fenster festhalten|||||
 without a key|ohne Taste|||||
-Red Shulker Box|Rote Shulkerkiste|||||
-Shulker Box Tooltip|Shulker Box Tooltip|||||
+Red Shulker Box|Rote Shulkerkiste|Caja de shulker roja|Czerwona skrzynia shulkera|Boîte de Shulker rouge|Scatola di shulker rossa|Красный шалкер
+Shulker Box Tooltip|Shulkerkisten-Vorschau|Vista de caja de shulker|Podgląd skrzyni shulkera|Aperçu boîte de Shulker|Anteprima scatola di shulker|Просмотр шалкера
 Point at a shulker box in your inventory and look inside|Zeig im Inventar auf eine Shulkerkiste und schau hinein|||||
 You also have the mod Shulker Box Tooltip. It does the same, so this page takes a break.|Du hast auch die Mod Shulker Box Tooltip. Die macht dasselbe, darum macht diese Seite Pause.|||||
 Shows what is in a shulker box without placing it.|Zeigt, was in einer Shulkerkiste ist, ohne sie hinzustellen.|||||
-Keys|Tasten|||||
+Keys|Tasten|Teclas|Klawisze|Touches|Tasti|Клавиши
 Look inside|Reinschauen|||||
 See every slot (hold both)|Jeden Slot sehen (beide halten)|||||
 Hold the window and point at the items|Fenster festhalten und auf die Items zeigen|||||
 Change the keys|Tasten ändern|||||
-Always open|Immer offen|||||
+Always open|Immer offen|Siempre abierto|Zawsze otwarte|Toujours ouvert|Sempre aperto|Всегда открыто
 The window is there at once, without a key.|Das Fenster ist sofort da, ohne Taste.|||||
 Every slot first|Zuerst jeden Slot|||||
 The first key shows every slot, both keys show the items put together.|Die erste Taste zeigt jeden Slot, beide Tasten zeigen die Items zusammengefasst.|||||
@@ -966,14 +966,14 @@ Short numbers|Kurze Zahlen|||||
 1.7k instead of 1728.|1.7k statt 1728.|||||
 Items next to each other|Items nebeneinander|||||
 Look into a shulker box without placing it. You choose the keys in the key binds of Minecraft.|Schau in eine Shulkerkiste, ohne sie hinzustellen. Die Tasten stellst du in der Tastenbelegung von Minecraft ein.|||||
-Weapons|Waffen|||||
-Skies|Himmel|||||
-All skies|Alle Himmel|||||
-Mirror Water|Spiegelwasser|||||
+Weapons|Waffen|Armas|Bronie|Armes|Armi|Оружие
+Skies|Himmel|Cielos|Nieba|Ciels|Cieli|Небеса
+All skies|Alle Himmel|Todos los cielos|Wszystkie nieba|Tous les ciels|Tutti i cieli|Все небеса
+Mirror Water|Spiegelwasser|Agua espejo|Lustrzana woda|Eau miroir|Acqua specchio|Зеркальная вода
 Chains|Ketten|||||
 Chains really hold mobs|Ketten halten Mobs wirklich fest|||||
-How strong|Wie stark|||||
-Waves|Wellen|||||
+How strong|Wie stark|Qué fuerza|Jak mocno|Quelle force|Quanto forte|Как сильно
+Waves|Wellen|Ondas|Fale|Vagues|Onde|Волны
 Big skies for your world. Works on every server, only you see it.|Große Himmel für deine Welt. Geht auf jedem Server, nur du siehst es.|||||
 Lakes and seas mirror your Custom Sky. Works on every server.|Seen und Meere spiegeln deinen Custom Sky. Geht auf jedem Server.|||||
 Choose a sky first: section "Skies". Without it there is nothing to mirror.|Wähl zuerst einen Himmel bei "Himmel". Ohne ihn gibt es nichts zu spiegeln.|||||
@@ -981,11 +981,11 @@ Whoever you hit is wrapped in chains for a moment. Only you see it.|Wen du schl�
 Only in singleplayer: the mob cannot walk away. Never on servers.|Nur im Singleplayer: Der Mob kann nicht weglaufen. Nie auf Servern.|||||
 Your sword looks like this in your hand. Only you see it, it stays the same sword.|So sieht dein Schwert in deiner Hand aus. Nur du siehst es, es bleibt dasselbe Schwert.|||||
 Capes, wings, hats, pets, weapons and skies. Only you can see them.|Capes, Flügel, Hüte, Tiere, Waffen und Himmel. Nur du siehst sie.|||||
-Costumes|Kostüme|||||
-Weather|Wetter|||||
+Costumes|Kostüme|Disfraces|Kostiumy|Costumes|Costumi|Костюмы
+Weather|Wetter|Clima|Pogoda|Météo|Meteo|Погода
 Your own weather under the open sky. Only you see it, also on servers.|Dein eigenes Wetter unter freiem Himmel. Nur du siehst es, auch auf Servern.|||||
-Normal|Normal|||||
-Real rain|Echter Regen|||||
+Normal|Normal|Normal|Normalny|Normal|Normale|Обычный
+Real rain|Echter Regen|Lluvia real|Prawdziwy deszcz|Vraie pluie|Pioggia vera|Настоящий дождь
 Blizzard|Schneesturm|||||
 Ice on the screen|Eis am Bildschirm|||||
 Ice at the edges of your screen while you stand in the blizzard.|Eis am Rand vom Bildschirm, wenn du im Schneesturm stehst.|||||
@@ -1005,12 +1005,635 @@ Also with Premium: knives and other looks for your sword, costumes, four special
 Trident|Dreizack|||||
 Trident, elytra, fireworks and wind charges|Dreizack, Elytra, Feuerwerk und Windkugeln|||||
 Swords, axes, trident and the mace|Schwerter, Äxte, Dreizack und die Mace|||||
-Tools|Werkzeuge|||||
+Tools|Werkzeuge|Herramientas|Narzędzia|Outils|Strumenti|Инструменты
 Pickaxes, shovels, hoes, shears and the fishing rod|Spitzhacken, Schaufeln, Hacken, Schere und die Angel|||||
-Items & materials|Items & Materialien|||||
+Items & materials|Items & Materialien|Objetos y materiales|Przedmioty i materiały|Objets et matériaux|Oggetti e materiali|Предметы и материалы
 Buckets, food, throwables, horse armour, ingots and gems|Eimer, Essen, Wurf-Items, Pferderüstung, Barren und Edelsteine|||||
 Premium: open a ticket|Premium: Ticket aufmachen|||||
 Do you want Premium? Just open a General Support ticket on our Discord.|Willst du Premium? Mach einfach ein General-Support-Ticket auf unserem Discord auf.|||||
 Make room for other start screens|Platz machen für andere Startbildschirme|||||
 When a launcher or another mod has its own start screen, ours goes off by itself.|Hat ein Launcher oder eine andere Mod einen eigenen Startbildschirm, geht unserer von selbst aus.|||||
 Off right now, this one has its own start screen:|Gerade aus, einen eigenen Startbildschirm hat:|||||
+Mouse Trail|Mausspur|Estela del ratón|Ślad myszy|Traînée de souris|Scia del mouse|След мыши
+A glowing line follows your mouse in the menus. Pick any colour you like, or rainbow.|Eine leuchtende Linie folgt deiner Maus in den Menüs. Nimm jede Farbe, die du willst, oder Regenbogen.|Una línea brillante sigue tu ratón en los menús. Elige cualquier color o arcoíris.|Świecąca linia podąża za myszą w menu. Wybierz dowolny kolor albo tęczę.|Une ligne lumineuse suit ta souris dans les menus. Choisis n'importe quelle couleur ou arc-en-ciel.|Una linea luminosa segue il mouse nei menu. Scegli qualsiasi colore o arcobaleno.|Светящаяся линия следует за мышью в меню. Выбери любой цвет или радугу.
+A glowing line behind your mouse|Eine leuchtende Linie hinter deiner Maus|Una línea brillante tras tu ratón|Świecąca linia za myszą|Une ligne lumineuse derrière ta souris|Una linea luminosa dietro il mouse|Светящаяся линия за мышью
+Follows your mouse in the menus. Only on your screen.|Folgt deiner Maus in den Menüs. Nur auf deinem Bildschirm.|Sigue tu ratón en los menús. Solo en tu pantalla.|Podąża za myszą w menu. Tylko na twoim ekranie.|Suit ta souris dans les menus. Seulement sur ton écran.|Segue il mouse nei menu. Solo sul tuo schermo.|Следует за мышью в меню. Только на твоём экране.
+Length|Länge|Longitud|Długość|Longueur|Lunghezza|Длина
+Small stars|Kleine Sterne|Estrellas pequeñas|Małe gwiazdki|Petites étoiles|Piccole stelle|Маленькие звёзды
+A soft light around the line.|Ein weiches Licht um die Linie.|Una luz suave alrededor de la línea.|Miękkie światło wokół linii.|Une douce lumière autour de la ligne.|Una luce morbida attorno alla linea.|Мягкий свет вокруг линии.
+Little stars fall off the line when you move the mouse.|Kleine Sterne fallen von der Linie, wenn du die Maus bewegst.|Caen estrellitas de la línea al mover el ratón.|Gwiazdki spadają z linii, gdy ruszasz myszą.|De petites étoiles tombent quand tu bouges la souris.|Piccole stelle cadono quando muovi il mouse.|Звёздочки падают с линии, когда ты двигаешь мышь.
+Start screen|Startbildschirm|Pantalla de inicio|Ekran startowy|Écran d'accueil|Schermata iniziale|Стартовый экран
+Everywhere|Überall|En todas partes|Wszędzie|Partout|Ovunque|Везде
+Only on the start screen.|Nur auf dem Startbildschirm.|Solo en la pantalla de inicio.|Tylko na ekranie startowym.|Seulement sur l'écran d'accueil.|Solo nella schermata iniziale.|Только на стартовом экране.
+In all menus, but not in inventories and the chat.|In allen Menüs, aber nicht in Inventaren und im Chat.|En todos los menús, pero no en inventarios ni en el chat.|We wszystkich menu, ale nie w ekwipunku i czacie.|Dans tous les menus, sauf inventaires et chat.|In tutti i menu, ma non in inventari e chat.|Во всех меню, кроме инвентаря и чата.
+Also in inventories, chests and the chat.|Auch in Inventaren, Truhen und im Chat.|También en inventarios, cofres y el chat.|Także w ekwipunku, skrzyniach i czacie.|Aussi dans les inventaires, coffres et le chat.|Anche in inventari, bauli e chat.|Также в инвентаре, сундуках и чате.
+Mouse Trail is off|Mausspur ist aus|La estela está desactivada|Ślad myszy jest wyłączony|La traînée est désactivée|La scia è disattivata|След мыши выключен
+Mouse Trail reset.|Mausspur zurückgesetzt.|Estela restablecida.|Ślad myszy zresetowany.|Traînée réinitialisée.|Scia reimpostata.|След мыши сброшен.
+Opacity Editor|Deckkraft-Editor|Editor de opacidad|Edytor przezroczystości|Éditeur d'opacité|Editor opacità|Редактор прозрачности
+View Model|Hand-Position|Posición de la mano|Pozycja ręki|Position de la main|Posizione della mano|Положение руки
+Hand position|Hand-Position|Posición de la mano|Pozycja ręki|Position de la main|Posizione della mano|Положение руки
+Spotify HUD + Lyrics|Spotify-HUD + Songtext|HUD de Spotify + letra|HUD Spotify + tekst|HUD Spotify + paroles|HUD Spotify + testo|HUD Spotify + текст
+Pop Counter|Pop-Zähler|Contador de pops|Licznik popów|Compteur de pops|Contatore pop|Счётчик попов
+Skys|Himmel|Cielos|Nieba|Ciels|Cieli|Небеса
+Pop Chams|Pop-Geister|Fantasmas de pop|Duchy popów|Fantômes de pop|Fantasmi dei pop|Призраки попов
+Totem pop chams|Totem-Geister|Fantasmas de tótem|Duchy totemów|Fantômes de totem|Fantasmi del totem|Призраки тотема
+Shield Fixes|Schild-Korrektur|Arreglos de escudo|Poprawki tarczy|Correctifs du bouclier|Correzioni scudo|Исправления щита
+Simply No Shading|Ohne Schatten|Sin sombreado|Bez cieniowania|Sans ombrage|Senza ombreggiatura|Без затенения
+No Shading|Ohne Schatten|Sin sombreado|Bez cieniowania|Sans ombrage|Senza ombreggiatura|Без затенения
+Fullbright|Volle Helligkeit|Brillo total|Pełna jasność|Pleine lumière|Luminosità massima|Полная яркость
+Durability Guard|Haltbarkeits-Schutz|Protección de durabilidad|Ochrona wytrzymałości|Protection de durabilité|Protezione durabilità|Защита прочности
+Chat Hotkeys|Chat-Tasten|Teclas de chat|Skróty czatu|Raccourcis de chat|Tasti chat|Клавиши чата
+Cosmetics|Kosmetik|Cosméticos|Kosmetyka|Cosmétiques|Cosmetici|Косметика
+Aura|Aura|Aura|Aura|Aura|Aura|Аура
+Auras|Auren|Auras|Aury|Auras|Aure|Ауры
+Waypoints|Wegpunkte|Puntos de ruta|Punkty trasy|Repères|Punti di passaggio|Метки
+Fancy Loot|Schöne Drops|Botín bonito|Ładne dropy|Butin stylé|Bottino elegante|Красивый лут
+Disconnect Cooldown|Verlassen-Schutz|Protección al salir|Ochrona przed wyjściem|Protection de sortie|Protezione uscita|Защита от выхода
+Disconnect|Verlassen|Salir|Wyjście|Quitter|Uscita|Выход
+Second Chat|Zweiter Chat|Segundo chat|Drugi czat|Deuxième chat|Seconda chat|Второй чат
+Not Enough Animations|Mehr Animationen|Más animaciones|Więcej animacji|Plus d'animations|Più animazioni|Больше анимаций
+Animations|Animationen|Animaciones|Animacje|Animations|Animazioni|Анимации
+Animation|Animation|Animación|Animacja|Animation|Animazione|Анимация
+Item drops|Item-Drops|Objetos en el suelo|Upuszczone przedmioty|Objets au sol|Oggetti a terra|Предметы на земле
+Dropped items|Items am Boden|Objetos en el suelo|Upuszczone przedmioty|Objets au sol|Oggetti a terra|Предметы на земле
+Clean F3|Sauberes F3|F3 limpio|Czyste F3|F3 épuré|F3 pulito|Чистый F3
+Drop Tweaks|Wegwerf-Schutz|Protección al soltar|Ochrona wyrzucania|Protection de jet|Protezione lancio|Защита от выброса
+Glow outline|Leucht-Umriss|Contorno brillante|Świecący obrys|Contour lumineux|Contorno luminoso|Светящийся контур
+Invsee Counter|Invsee-Zähler|Contador de Invsee|Licznik Invsee|Compteur Invsee|Contatore Invsee|Счётчик Invsee
+Icon|Icon|Icono|Ikona|Icône|Icona|Иконка
+Icons|Icons|Iconos|Ikony|Icônes|Icone|Иконки
+Games|Spiele|Juegos|Gry|Jeux|Giochi|Игры
+Chat Heads|Chat-Köpfe|Cabezas en el chat|Głowy na czacie|Têtes dans le chat|Teste in chat|Головы в чате
+Cleaner Hit|Sauberer Schlag|Golpe limpio|Czysty cios|Coup propre|Colpo pulito|Чистый удар
+Animated Names|Animierte Namen|Nombres animados|Animowane nicki|Noms animés|Nomi animati|Анимированные имена
+Freelook|Freie Sicht|Vista libre|Swobodny widok|Vue libre|Visuale libera|Свободный обзор
+Wavy Capes|Wehende Umhänge|Capas ondeantes|Falujące peleryny|Capes ondulantes|Mantelli ondeggianti|Развевающиеся плащи
+Emotes|Emotes|Gestos|Emotki|Emotes|Emote|Эмоции
+Title Screen|Startbildschirm|Pantalla de título|Ekran tytułowy|Écran titre|Schermata del titolo|Главный экран
+Main menu|Hauptmenü|Menú principal|Menu główne|Menu principal|Menu principale|Главное меню
+Small Items|Kleine Items|Objetos pequeños|Małe przedmioty|Petits objets|Oggetti piccoli|Маленькие предметы
+Share this page|Seite teilen|Compartir página|Udostępnij stronę|Partager la page|Condividi pagina|Поделиться
+Test in world|In der Welt testen|Probar en el mundo|Testuj w świecie|Tester dans le monde|Prova nel mondo|Проверить в мире
+Test in the world|In der Welt testen|Probar en el mundo|Testuj w świecie|Tester dans le monde|Prova nel mondo|Проверить в мире
+Customize this menu|Menü anpassen|Personalizar menú|Dostosuj menu|Personnaliser le menu|Personalizza menu|Настроить меню
+Slide buttons everywhere|Überall gleitende Knöpfe|Botones deslizantes|Przesuwane przyciski|Boutons glissants partout|Pulsanti scorrevoli|Скользящие кнопки везде
+Zoom amount|Zoom-Stärke|Nivel de zoom|Siła zoomu|Niveau de zoom|Livello zoom|Сила зума
+Zoom in time|Zeit zum Ranzoomen|Tiempo de acercar|Czas przybliżania|Durée du zoom avant|Tempo zoom avanti|Время приближения
+Zoom out time|Zeit zum Rauszoomen|Tiempo de alejar|Czas oddalania|Durée du zoom arrière|Tempo zoom indietro|Время отдаления
+Zoom in movement|Bewegung beim Ranzoomen|Movimiento al acercar|Ruch przybliżania|Mouvement zoom avant|Movimento zoom avanti|Движение приближения
+Zoom out movement|Bewegung beim Rauszoomen|Movimiento al alejar|Ruch oddalania|Mouvement zoom arrière|Movimento zoom indietro|Движение отдаления
+Zoom the hand too|Hand mitzoomen|Ampliar también la mano|Przybliżaj też rękę|Zoomer aussi la main|Zoom anche sulla mano|Приближать и руку
+Mouse wheel|Mausrad|Rueda del ratón|Kółko myszy|Molette|Rotella|Колесо мыши
+Zoom with the mouse wheel|Zoomen mit dem Mausrad|Zoom con la rueda|Zoom kółkiem myszy|Zoom à la molette|Zoom con la rotella|Зум колесом мыши
+Most steps|Meiste Stufen|Máx. pasos|Maks. kroków|Étapes max.|Passi massimi|Макс. шагов
+Zoom per step|Zoom pro Stufe|Zoom por paso|Zoom na krok|Zoom par étape|Zoom per passo|Зум за шаг
+Smooth wheel|Weiches Mausrad|Rueda suave|Płynne kółko|Molette fluide|Rotella fluida|Плавное колесо
+Remember the steps|Stufen merken|Recordar pasos|Zapamiętaj kroki|Retenir les étapes|Ricorda i passi|Запомнить шаги
+Mouse and camera|Maus und Kamera|Ratón y cámara|Mysz i kamera|Souris et caméra|Mouse e camera|Мышь и камера
+Slower mouse|Langsamere Maus|Ratón más lento|Wolniejsza mysz|Souris plus lente|Mouse più lento|Медленнее мышь
+Less view bobbing|Weniger Wackeln|Menos balanceo|Mniej kołysania|Moins de balancement|Meno oscillazione|Меньше качания
+Cinematic camera|Filmkamera|Cámara cinemática|Kamera filmowa|Caméra cinématique|Camera cinematica|Кинокамера
+Zoom and spyglass|Zoom und Fernrohr|Zoom y catalejo|Zoom i luneta|Zoom et longue-vue|Zoom e cannocchiale|Зум и подзорная труба
+Combine|Kombinieren|Combinar|Połącz|Combiner|Combina|Совместить
+Override|Ersetzen|Reemplazar|Zastąp|Remplacer|Sostituisci|Заменить
+Only while holding one|Nur mit einem in der Hand|Solo al sostener uno|Tylko trzymając w ręce|Seulement en main|Solo tenendone uno|Только в руке
+Only while carrying one|Nur mit einem im Inventar|Solo al llevar uno|Tylko mając przy sobie|Seulement si possédé|Solo portandone uno|Только в инвентаре
+Spyglass picture|Fernrohr-Bild|Imagen de catalejo|Obraz lunety|Image de longue-vue|Immagine cannocchiale|Вид подзорной трубы
+Spyglass sound|Fernrohr-Ton|Sonido de catalejo|Dźwięk lunety|Son de longue-vue|Suono cannocchiale|Звук подзорной трубы
+Holding|In der Hand|En la mano|W ręce|En main|In mano|В руке
+Carrying|Im Inventar|En inventario|W ekwipunku|Dans l'inventaire|Nell'inventario|В инвентаре
+Always|Immer|Siempre|Zawsze|Toujours|Sempre|Всегда
+Never|Nie|Nunca|Nigdy|Jamais|Mai|Никогда
+With the picture|Mit dem Bild|Con la imagen|Z obrazem|Avec l'image|Con l'immagine|Вместе с видом
+Second zoom|Zweiter Zoom|Segundo zoom|Drugi zoom|Deuxième zoom|Secondo zoom|Второй зум
+Second zoom key|Taste für zweiten Zoom|Tecla del segundo zoom|Klawisz drugiego zoomu|Touche du 2e zoom|Tasto secondo zoom|Клавиша второго зума
+Second zoom amount|Stärke zweiter Zoom|Nivel del segundo zoom|Siła drugiego zoomu|Niveau du 2e zoom|Livello secondo zoom|Сила второго зума
+Hide the HUD|HUD ausblenden|Ocultar el HUD|Ukryj HUD|Masquer le HUD|Nascondi HUD|Скрыть HUD
+Reset Zoom|Zoom zurücksetzen|Restablecer zoom|Resetuj zoom|Réinit. le zoom|Reimposta zoom|Сбросить зум
+Zoom reset.|Zoom zurückgesetzt.|Zoom restablecido.|Zoom zresetowany.|Zoom réinitialisé.|Zoom reimpostato.|Зум сброшен.
+Pop counter is off|Pop-Zähler ist aus|Contador desactivado|Licznik popów wyłączony|Compteur désactivé|Contatore disattivato|Счётчик выключен
+Also my own pops|Auch meine eigenen Pops|También mis pops|Także moje popy|Mes pops aussi|Anche i miei pop|И мои попы
+My own pops|Meine eigenen Pops|Mis pops|Moje popy|Mes propres pops|I miei pop|Мои попы
+Higher / lower|Höher / tiefer|Más alto / bajo|Wyżej / niżej|Plus haut / bas|Più alto / basso|Выше / ниже
+Jump on a new pop|Hüpfen bei neuem Pop|Saltar con un pop nuevo|Podskok przy nowym popie|Sauter à chaque pop|Salta a ogni pop|Прыжок при новом попе
+First colour|Erste Farbe|Primer color|Pierwszy kolor|Première couleur|Primo colore|Первый цвет
+Second colour|Zweite Farbe|Segundo color|Drugi kolor|Deuxième couleur|Secondo colore|Второй цвет
+Second colour from|Zweite Farbe ab|Segundo color desde|Drugi kolor od|2e couleur dès|Secondo colore da|Второй цвет с
+Third colour from|Dritte Farbe ab|Tercer color desde|Trzeci kolor od|3e couleur dès|Terzo colore da|Третий цвет с
+Totem size|Totem-Größe|Tamaño del tótem|Rozmiar totemu|Taille du totem|Dimensione totem|Размер тотема
+Custom sounds|Eigene Töne|Sonidos propios|Własne dźwięki|Sons personnalisés|Suoni personalizzati|Свои звуки
+Volume|Lautstärke|Volumen|Głośność|Volume|Volume|Громкость
+Pitch|Tonhöhe|Tono|Wysokość tonu|Hauteur|Tonalità|Высота тона
+Hit sounds|Treffer-Töne|Sonidos de golpe|Dźwięki trafień|Sons de coup|Suoni dei colpi|Звуки ударов
+Also other players' hits|Auch Treffer anderer|También golpes de otros|Także ciosy innych|Coups des autres aussi|Anche colpi altrui|И удары других
+Actions|Aktionen|Acciones|Akcje|Actions|Azioni|Действия
+Play|Abspielen|Reproducir|Odtwórz|Lire|Riproduci|Играть
+Kill|Kill|Muerte|Zabójstwo|Kill|Uccisione|Убийство
+Kill Animation|Kill-Animation|Animación de muerte|Animacja zabójstwa|Animation de kill|Animazione uccisione|Анимация убийства
+Kill sound|Kill-Ton|Sonido de muerte|Dźwięk zabójstwa|Son de kill|Suono uccisione|Звук убийства
+Totem Pop|Totem-Pop|Pop de tótem|Pop totemu|Pop de totem|Pop del totem|Поп тотема
+Totem pops|Totem-Pops|Pops de tótem|Popy totemów|Pops de totem|Pop dei totem|Попы тотемов
+Effect enabled|Effekt an|Efecto activado|Efekt włączony|Effet activé|Effetto attivo|Эффект включён
+Reset look|Aussehen zurücksetzen|Restablecer aspecto|Resetuj wygląd|Réinit. l'apparence|Reimposta aspetto|Сбросить вид
+My colour|Meine Farbe|Mi color|Mój kolor|Ma couleur|Il mio colore|Мой цвет
+Original|Original|Original|Oryginał|Original|Originale|Оригинал
+Colour 2|Farbe 2|Color 2|Kolor 2|Couleur 2|Colore 2|Цвет 2
+Height|Höhe|Altura|Wysokość|Hauteur|Altezza|Высота
+Width|Breite|Anchura|Szerokość|Largeur|Larghezza|Ширина
+Rings|Ringe|Anillos|Pierścienie|Anneaux|Anelli|Кольца
+Density|Dichte|Densidad|Gęstość|Densité|Densità|Плотность
+When|Wann|Cuándo|Kiedy|Quand|Quando|Когда
+Any death|Jeder Tod|Cualquier muerte|Każda śmierć|Toute mort|Ogni morte|Любая смерть
+Mob kills|Mob-Kills|Muertes de mobs|Zabicia mobów|Kills de mobs|Uccisioni di mob|Убийства мобов
+Only players|Nur Spieler|Solo jugadores|Tylko gracze|Joueurs seulement|Solo giocatori|Только игроки
+Lowest fall height|Kleinste Fallhöhe|Altura mínima de caída|Min. wysokość upadku|Hauteur de chute min.|Altezza minima caduta|Мин. высота падения
+Only this close to me|Nur so nah bei mir|Solo así de cerca|Tylko tak blisko mnie|Seulement si proche|Solo così vicino|Только так близко
+No sound|Kein Ton|Sin sonido|Bez dźwięku|Aucun son|Nessun suono|Без звука
+Silent|Stumm|Silencio|Cisza|Muet|Muto|Тихо
+Sound range|Ton-Reichweite|Alcance del sonido|Zasięg dźwięku|Portée du son|Raggio del suono|Дальность звука
+Own mace sound|Eigener Mace-Ton|Sonido de maza propio|Własny dźwięk buławy|Son de masse perso|Suono mazza proprio|Свой звук булавы
+Own totem pop sound|Eigener Totem-Ton|Sonido de tótem propio|Własny dźwięk totemu|Son de totem perso|Suono totem proprio|Свой звук тотема
+Duration|Dauer|Duración|Czas trwania|Durée|Durata|Длительность
+Grows while it fades|Wächst beim Verblassen|Crece al desvanecerse|Rośnie, gdy znika|Grandit en disparaissant|Cresce svanendo|Растёт, исчезая
+Float up|Hochschweben|Flotar hacia arriba|Unoszenie|S'élever|Sale fluttuando|Всплывать
+How high|Wie hoch|Qué altura|Jak wysoko|Quelle hauteur|Quanto in alto|Как высоко
+Bright menus|Helle Menüs|Menús claros|Jasne menu|Menus clairs|Menu luminosi|Светлые меню
+Darkness behind menus|Dunkel hinter Menüs|Oscuridad tras los menús|Ciemność za menu|Fond sombre des menus|Buio dietro i menu|Темнота за меню
+Fix stuck shields|Hängende Schilde beheben|Arreglar escudos fijos|Napraw zacięte tarcze|Débloquer les boucliers|Correggi scudi bloccati|Исправить зависшие щиты
+Show missed blocks|Verpasste Blocks zeigen|Mostrar bloqueos fallidos|Pokaż nietrafione bloki|Montrer blocages ratés|Mostra blocchi mancati|Показать пропущенные блоки
+FOV|Sichtfeld|Campo de visión|Pole widzenia|Champ de vision|Campo visivo|Поле зрения
+Your skys|Deine Himmel|Tus cielos|Twoje nieba|Tes ciels|I tuoi cieli|Твои небеса
+Only one sky|Nur ein Himmel|Solo un cielo|Tylko jedno niebo|Un seul ciel|Solo un cielo|Только одно небо
+Current sky|Jetziger Himmel|Cielo actual|Obecne niebo|Ciel actuel|Cielo attuale|Текущее небо
+Sky on|Himmel an|Cielo activado|Niebo włączone|Ciel activé|Cielo attivo|Небо включено
+Sky off|Himmel aus|Cielo desactivado|Niebo wyłączone|Ciel désactivé|Cielo disattivo|Небо выключено
+Search again|Neu suchen|Buscar otra vez|Szukaj ponownie|Rechercher à nouveau|Cerca di nuovo|Искать снова
+Searching ...|Suche ...|Buscando ...|Szukam ...|Recherche ...|Ricerca ...|Поиск ...
+Cover|Cover|Portada|Okładka|Pochette|Copertina|Обложка
+Left & right|Links & rechts|Izquierda y derecha|Lewo i prawo|Gauche et droite|Sinistra e destra|Слева и справа
+Always left|Immer links|Siempre a la izquierda|Zawsze z lewej|Toujours à gauche|Sempre a sinistra|Всегда слева
+Always right|Immer rechts|Siempre a la derecha|Zawsze z prawej|Toujours à droite|Sempre a destra|Всегда справа
+Fade|Verblassen|Desvanecer|Zanikanie|Fondu|Dissolvenza|Затухание
+Fade in|Einblenden|Aparecer|Pojawianie|Apparition|Comparsa|Появление
+Slide + fade|Gleiten + Verblassen|Deslizar + desvanecer|Przesuw + zanik|Glisser + fondu|Scorri + dissolvi|Сдвиг + затухание
+Slide in|Reingleiten|Entrar deslizando|Wjazd|Entrer en glissant|Scorri dentro|Въезд
+Slide away|Weggleiten|Salir deslizando|Odjazd|Partir en glissant|Scorri via|Уезд
+Drop in|Reinfallen|Caer dentro|Wpadnięcie|Tomber|Cadi dentro|Падение сверху
+Fall down|Runterfallen|Caer|Spadanie|Tomber en bas|Cadi giù|Падать вниз
+Zoom in|Ranzoomen|Acercar|Przybliż|Zoom avant|Ingrandisci|Приближение
+Shrink|Schrumpfen|Encoger|Kurczenie|Rétrécir|Rimpicciolisci|Сжатие
+Gone at once|Sofort weg|Desaparece al instante|Znika od razu|Disparaît aussitôt|Sparisce subito|Исчезает сразу
+Styles|Stile|Estilos|Style|Styles|Stili|Стили
+Lyrics size|Größe vom Songtext|Tamaño de la letra|Rozmiar tekstu|Taille des paroles|Dimensione testo|Размер текста песни
+Distance|Abstand|Distancia|Odległość|Distance|Distanza|Расстояние
+Gradient colour 1|Verlaufsfarbe 1|Color degradado 1|Kolor gradientu 1|Couleur dégradé 1|Colore sfumatura 1|Цвет градиента 1
+Text colour|Textfarbe|Color del texto|Kolor tekstu|Couleur du texte|Colore del testo|Цвет текста
+Word sung now|Gerade gesungenes Wort|Palabra cantada ahora|Śpiewane słowo|Mot chanté|Parola cantata ora|Слово сейчас
+Words still to come|Kommende Wörter|Palabras siguientes|Następne słowa|Mots à venir|Parole successive|Следующие слова
+Timing|Timing|Tiempo|Synchronizacja|Timing|Tempi|Время
+Word by word|Wort für Wort|Palabra por palabra|Słowo po słowie|Mot par mot|Parola per parola|Слово за словом
+Words per second|Wörter pro Sekunde|Palabras por segundo|Słów na sekundę|Mots par seconde|Parole al secondo|Слов в секунду
+Word speed|Wort-Tempo|Velocidad de palabras|Tempo słów|Vitesse des mots|Velocità parole|Скорость слов
+Auto|Auto|Auto|Auto|Auto|Auto|Авто
+Bold|Fett|Negrita|Pogrubienie|Gras|Grassetto|Жирный
+Italic|Kursiv|Cursiva|Kursywa|Italique|Corsivo|Курсив
+Underlined|Unterstrichen|Subrayado|Podkreślenie|Souligné|Sottolineato|Подчёркнутый
+ALL CAPS|GROSSBUCHSTABEN|MAYÚSCULAS|WIELKIE LITERY|MAJUSCULES|MAIUSCOLO|ЗАГЛАВНЫЕ
+Outline around the letters|Rand um die Buchstaben|Contorno en las letras|Obrys liter|Contour des lettres|Contorno lettere|Контур букв
+Box behind the text|Kasten hinter dem Text|Caja tras el texto|Ramka za tekstem|Cadre derrière le texte|Riquadro dietro il testo|Фон за текстом
+Show the next line|Nächste Zeile zeigen|Mostrar la línea siguiente|Pokaż następną linię|Montrer la ligne suivante|Mostra riga successiva|Показать след. строку
+Effects & Animation|Effekte & Animation|Efectos y animación|Efekty i animacja|Effets et animation|Effetti e animazione|Эффекты и анимация
+Text effect|Text-Effekt|Efecto de texto|Efekt tekstu|Effet du texte|Effetto testo|Эффект текста
+New line comes in|Neue Zeile kommt|Entra la línea nueva|Wejście nowej linii|Arrivée de la ligne|Entra riga nuova|Появление строки
+Old line goes away|Alte Zeile geht|Sale la línea vieja|Znikanie starej linii|Départ de la ligne|Esce riga vecchia|Уход строки
+Karaoke|Karaoke|Karaoke|Karaoke|Karaoké|Karaoke|Караоке
+Players (like hitboxes)|Spieler (wie Hitboxen)|Jugadores (como hitboxes)|Gracze (jak hitboxy)|Joueurs (hitbox)|Giocatori (hitbox)|Игроки (как хитбоксы)
+On players|Bei Spielern|En jugadores|Na graczach|Sur les joueurs|Sui giocatori|На игроках
+On mobs too|Auch bei Mobs|También en mobs|Także na mobach|Sur les mobs aussi|Anche sui mob|И на мобах
+Fill on players|Füllung bei Spielern|Relleno en jugadores|Wypełnienie na graczach|Remplir les joueurs|Riempi giocatori|Заливка игроков
+Glide to the next block|Zum nächsten Block gleiten|Deslizar al siguiente bloque|Płynnie do bloku|Glisser au bloc suivant|Scorri al blocco|Скользить к блоку
+Grow in|Reinwachsen|Crecer|Rośnięcie|Grandir|Cresci|Вырастание
+Animation speed|Animations-Tempo|Velocidad de animación|Tempo animacji|Vitesse d'animation|Velocità animazione|Скорость анимации
+Shockwave|Schockwelle|Onda expansiva|Fala uderzeniowa|Onde de choc|Onda d'urto|Ударная волна
+Effect saturation|Effekt-Sättigung|Saturación del efecto|Nasycenie efektu|Saturation de l'effet|Saturazione effetto|Насыщенность эффекта
+Effect glow|Effekt-Leuchten|Brillo del efecto|Blask efektu|Lueur de l'effet|Bagliore effetto|Свечение эффекта
+Effect colour|Effekt-Farbe|Color del efecto|Kolor efektu|Couleur de l'effet|Colore effetto|Цвет эффекта
+Stuck shield|Hängender Schild|Escudo fijo|Zacięta tarcza|Bouclier bloqué|Scudo bloccato|Зависший щит
+No fire|Kein Feuer|Sin fuego|Bez ognia|Sans feu|Niente fuoco|Без огня
+No fire in Ego|Kein Feuer in Ego-Sicht|Sin fuego en 1.ª persona|Bez ognia w 1. osobie|Sans feu en 1re personne|Niente fuoco in prima persona|Без огня от 1 лица
+No fire on my body|Kein Feuer an mir|Sin fuego en mi cuerpo|Bez ognia na mnie|Pas de feu sur moi|Niente fuoco su di me|Без огня на мне
+Invisible|Unsichtbar|Invisible|Niewidzialny|Invisible|Invisibile|Невидимый
+Background FPS|FPS im Hintergrund|FPS en segundo plano|FPS w tle|FPS en arrière-plan|FPS in background|FPS в фоне
+Lower FPS in the background|Weniger FPS im Hintergrund|Menos FPS en segundo plano|Mniej FPS w tle|Moins de FPS en arrière-plan|Meno FPS in background|Меньше FPS в фоне
+Particle limit|Partikel-Limit|Límite de partículas|Limit cząsteczek|Limite de particules|Limite particelle|Лимит частиц
+Far particles|Ferne Partikel|Partículas lejanas|Dalekie cząsteczki|Particules lointaines|Particelle lontane|Дальние частицы
+No far particles|Keine fernen Partikel|Sin partículas lejanas|Bez dalekich cząsteczek|Pas de particules lointaines|Niente particelle lontane|Без дальних частиц
+Particle distance|Partikel-Abstand|Distancia de partículas|Odległość cząsteczek|Distance des particules|Distanza particelle|Дальность частиц
+Hide far chests|Ferne Truhen verstecken|Ocultar cofres lejanos|Ukryj dalekie skrzynie|Masquer coffres lointains|Nascondi bauli lontani|Скрыть дальние сундуки
+Far players simple|Ferne Spieler einfach|Jugadores lejanos simples|Dalecy gracze uproszczeni|Joueurs lointains simples|Giocatori lontani semplici|Дальние игроки проще
+Own name in F5|Eigener Name in F5|Mi nombre en F5|Własny nick w F5|Mon nom en F5|Il mio nome in F5|Своё имя в F5
+Show my own name in F5|Eigenen Namen in F5 zeigen|Mostrar mi nombre en F5|Pokaż mój nick w F5|Afficher mon nom en F5|Mostra il mio nome in F5|Показать моё имя в F5
+Trail|Spur|Estela|Ślad|Traînée|Scia|След
+Particle trail|Partikel-Spur|Estela de partículas|Ślad cząsteczek|Traînée de particules|Scia di particelle|След из частиц
+Aura trail|Aura-Spur|Estela de aura|Ślad aury|Traînée d'aura|Scia dell'aura|След ауры
+Body effects|Körper-Effekte|Efectos del cuerpo|Efekty ciała|Effets du corps|Effetti corpo|Эффекты тела
+Cape|Umhang|Capa|Peleryna|Cape|Mantello|Плащ
+Capes|Umhänge|Capas|Peleryny|Capes|Mantelli|Плащи
+Pets|Haustiere|Mascotas|Zwierzaki|Animaux|Animaletti|Питомцы
+Hats|Hüte|Sombreros|Czapki|Chapeaux|Cappelli|Шляпы
+Wings|Flügel|Alas|Skrzydła|Ailes|Ali|Крылья
+Halo|Heiligenschein|Halo|Aureola|Auréole|Aureola|Нимб
+Glasses|Brillen|Gafas|Okulary|Lunettes|Occhiali|Очки
+Bandanas|Bandanas|Bandanas|Bandany|Bandanas|Bandane|Банданы
+Shoulder pet|Schultertier|Mascota de hombro|Zwierzak na ramieniu|Animal d'épaule|Animaletto sulla spalla|Питомец на плече
+Own cape picture|Eigenes Umhang-Bild|Imagen de capa propia|Własny obraz peleryny|Image de cape perso|Immagine mantello propria|Своя картинка плаща
+Face|Gesicht|Cara|Twarz|Visage|Viso|Лицо
+Above Head|Über dem Kopf|Sobre la cabeza|Nad głową|Au-dessus de la tête|Sopra la testa|Над головой
+Neck|Hals|Cuello|Szyja|Cou|Collo|Шея
+Shoulders|Schultern|Hombros|Ramiona|Épaules|Spalle|Плечи
+Left shoulder|Linke Schulter|Hombro izquierdo|Lewe ramię|Épaule gauche|Spalla sinistra|Левое плечо
+Right shoulder|Rechte Schulter|Hombro derecho|Prawe ramię|Épaule droite|Spalla destra|Правое плечо
+My Files|Meine Dateien|Mis archivos|Moje pliki|Mes fichiers|I miei file|Мои файлы
+My models|Meine Modelle|Mis modelos|Moje modele|Mes modèles|I miei modelli|Мои модели
+Favourites|Favoriten|Favoritos|Ulubione|Favoris|Preferiti|Избранное
+Open folder|Ordner öffnen|Abrir carpeta|Otwórz folder|Ouvrir le dossier|Apri cartella|Открыть папку
+Reload|Neu laden|Recargar|Odśwież|Recharger|Ricarica|Перезагрузить
+Hotkey|Taste|Tecla|Skrót|Raccourci|Tasto|Клавиша
+Command key|Befehls-Taste|Tecla de comando|Klawisz komendy|Touche de commande|Tasto comando|Клавиша команды
+Armor warning|Rüstungs-Warnung|Aviso de armadura|Ostrzeżenie o zbroi|Alerte d'armure|Avviso armatura|Предупреждение о броне
+Light beam|Lichtstrahl|Rayo de luz|Promień światła|Rayon de lumière|Raggio di luce|Луч света
+Sparkles|Funkeln|Destellos|Iskierki|Étincelles|Scintille|Блёстки
+Chat filter|Chat-Filter|Filtro de chat|Filtr czatu|Filtre de chat|Filtro chat|Фильтр чата
+Extra chat window|Extra Chatfenster|Ventana de chat extra|Dodatkowe okno czatu|Fenêtre de chat en plus|Finestra chat extra|Доп. окно чата
+Cooldown bar|Abkling-Leiste|Barra de recarga|Pasek odnowienia|Barre de recharge|Barra di ricarica|Полоса перезарядки
+Highlight players|Spieler hervorheben|Resaltar jugadores|Podświetl graczy|Mettre en valeur les joueurs|Evidenzia giocatori|Подсветить игроков
+Also in the front view|Auch in der Vorderansicht|También de frente|Także z przodu|Aussi de face|Anche di fronte|И при виде спереди
+Also while sneaking|Auch beim Ducken|También agachado|Także przy skradaniu|Aussi accroupi|Anche accovacciato|И крадучись
+Open emotes|Emotes öffnen|Abrir gestos|Otwórz emotki|Ouvrir les emotes|Apri emote|Открыть эмоции
+Freelook key|Taste für freie Sicht|Tecla de vista libre|Klawisz swobodnego widoku|Touche de vue libre|Tasto visuale libera|Клавиша обзора
+Emote key|Emote-Taste|Tecla de gestos|Klawisz emotek|Touche d'emote|Tasto emote|Клавиша эмоций
+Menu key|Menü-Taste|Tecla del menú|Klawisz menu|Touche du menu|Tasto menu|Клавиша меню
+Camera behind me|Kamera hinter mir|Cámara detrás de mí|Kamera za mną|Caméra derrière moi|Camera dietro di me|Камера за мной
+Press instead of hold|Drücken statt halten|Pulsar en vez de mantener|Naciśnij zamiast trzymać|Appuyer au lieu de maintenir|Premi invece di tenere|Нажать вместо удержания
+Invert up / down|Hoch / runter umkehren|Invertir arriba / abajo|Odwróć góra / dół|Inverser haut / bas|Inverti su / giù|Инверсия вверх / вниз
+Mouse speed|Maus-Tempo|Velocidad del ratón|Szybkość myszy|Vitesse de la souris|Velocità mouse|Скорость мыши
+Colour style|Farbstil|Estilo de color|Styl kolorów|Style de couleur|Stile colore|Стиль цвета
+Colour sets|Farb-Sets|Juegos de colores|Zestawy kolorów|Jeux de couleurs|Set di colori|Наборы цветов
+Colour speed|Farb-Tempo|Velocidad del color|Tempo kolorów|Vitesse des couleurs|Velocità colore|Скорость цвета
+Rainbow speed|Regenbogen-Tempo|Velocidad del arcoíris|Tempo tęczy|Vitesse arc-en-ciel|Velocità arcobaleno|Скорость радуги
+Rainbow colours|Regenbogen-Farben|Colores del arcoíris|Kolory tęczy|Couleurs arc-en-ciel|Colori arcobaleno|Цвета радуги
+Wave length|Wellenlänge|Longitud de onda|Długość fali|Longueur d'onde|Lunghezza d'onda|Длина волны
+Also in the tab list|Auch in der Tab-Liste|También en la lista Tab|Także na liście graczy|Aussi dans la liste Tab|Anche nella lista Tab|И в списке игроков
+Playtime|Spielzeit|Tiempo de juego|Czas gry|Temps de jeu|Tempo di gioco|Время игры
+Players online|Spieler online|Jugadores en línea|Gracze online|Joueurs en ligne|Giocatori online|Игроков онлайн
+Title colour|Titelfarbe|Color del título|Kolor tytułu|Couleur du titre|Colore del titolo|Цвет заголовка
+Name colour|Namensfarbe|Color del nombre|Kolor nicku|Couleur du nom|Colore del nome|Цвет имени
+Move left / right|Links / rechts schieben|Mover izq. / der.|Przesuń lewo / prawo|Déplacer gauche / droite|Sposta sinistra / destra|Сдвиг влево / вправо
+Move up / down|Hoch / runter schieben|Mover arriba / abajo|Przesuń góra / dół|Déplacer haut / bas|Sposta su / giù|Сдвиг вверх / вниз
+Helmet|Helm|Casco|Hełm|Casque|Elmo|Шлем
+Chestplate|Brustplatte|Pechera|Napierśnik|Plastron|Corazza|Нагрудник
+Leggings|Hose|Grebas|Spodnie|Jambières|Gambali|Поножи
+Boots|Stiefel|Botas|Buty|Bottes|Stivali|Ботинки
+Number|Zahl|Número|Liczba|Nombre|Numero|Число
+Percent|Prozent|Porcentaje|Procent|Pourcentage|Percentuale|Процент
+Bar|Leiste|Barra|Pasek|Barre|Barra|Полоса
+Nothing|Nichts|Nada|Nic|Rien|Niente|Ничего
+Side by side|Nebeneinander|Lado a lado|Obok siebie|Côte à côte|Affiancati|Рядом
+Warn at|Warnen bei|Avisar a|Ostrzegaj przy|Alerter à|Avvisa a|Предупредить при
+Warning sound|Warnton|Sonido de aviso|Dźwięk ostrzeżenia|Son d'alerte|Suono di avviso|Звук предупреждения
+Sound volume|Ton-Lautstärke|Volumen del sonido|Głośność dźwięku|Volume du son|Volume suono|Громкость звука
+Test warning|Warnung testen|Probar aviso|Testuj ostrzeżenie|Tester l'alerte|Prova avviso|Проверить
+Pieces|Teile|Piezas|Części|Pièces|Pezzi|Части
+Shown|Sichtbar|Visible|Widoczne|Affiché|Visibile|Показано
+Hidden|Versteckt|Oculto|Ukryte|Masqué|Nascosto|Скрыто
+Own colour|Eigene Farbe|Color propio|Własny kolor|Couleur perso|Colore proprio|Свой цвет
+Own color|Eigene Farbe|Color propio|Własny kolor|Couleur perso|Colore proprio|Свой цвет
+Auto colour|Auto-Farbe|Color automático|Kolor auto|Couleur auto|Colore auto|Автоцвет
+Delete|Löschen|Eliminar|Usuń|Supprimer|Elimina|Удалить
+Remove|Entfernen|Quitar|Usuń|Retirer|Rimuovi|Убрать
+Remove all|Alle entfernen|Quitar todo|Usuń wszystko|Tout retirer|Rimuovi tutto|Убрать всё
+Click to type...|Klicken zum Schreiben...|Clic para escribir...|Kliknij, aby pisać...|Clique pour écrire...|Clicca per scrivere...|Нажми, чтобы писать...
+Enable Chat Hotkeys|Chat-Tasten an|Activar teclas de chat|Włącz skróty czatu|Activer les raccourcis|Attiva tasti chat|Включить клавиши чата
+Enable Waypoints|Wegpunkte an|Activar puntos|Włącz punkty|Activer les repères|Attiva punti|Включить метки
+Enable Cleaner Hit|Sauberer Schlag an|Activar golpe limpio|Włącz czysty cios|Activer coup propre|Attiva colpo pulito|Включить чистый удар
+Death Waypoints|Todes-Wegpunkte|Puntos de muerte|Punkty śmierci|Repères de mort|Punti di morte|Метки смерти
+Remove when reached|Bei Ankunft entfernen|Quitar al llegar|Usuń po dotarciu|Retirer à l'arrivée|Rimuovi all'arrivo|Убрать по прибытии
+Show distance|Abstand zeigen|Mostrar distancia|Pokaż odległość|Afficher la distance|Mostra distanza|Показать расстояние
+Show coordinates|Koordinaten zeigen|Mostrar coordenadas|Pokaż koordynaty|Afficher les coordonnées|Mostra coordinate|Показать координаты
+Marker size|Größe der Markierung|Tamaño del marcador|Rozmiar znacznika|Taille du repère|Dimensione segno|Размер метки
+Your waypoints|Deine Wegpunkte|Tus puntos|Twoje punkty|Tes repères|I tuoi punti|Твои метки
+Join a world first|Geh erst in eine Welt|Entra primero en un mundo|Najpierw wejdź do świata|Rejoins d'abord un monde|Entra prima in un mondo|Сначала зайди в мир
+This world|Diese Welt|Este mundo|Ten świat|Ce monde|Questo mondo|Этот мир
+All worlds|Alle Welten|Todos los mundos|Wszystkie światy|Tous les mondes|Tutti i mondi|Все миры
+Quick colours|Schnellfarben|Colores rápidos|Szybkie kolory|Couleurs rapides|Colori rapidi|Быстрые цвета
+Move here|Hierher holen|Mover aquí|Przenieś tutaj|Déplacer ici|Sposta qui|Переместить сюда
+Front|Vorne|Frente|Przód|Face|Davanti|Спереди
+Side|Seite|Lado|Bok|Côté|Lato|Сбоку
+Turn|Drehen|Girar|Obrót|Tourner|Ruota|Поворот
+Turn by itself|Dreht sich selbst|Gira solo|Obraca się samo|Tourne tout seul|Gira da solo|Вращается само
+Wearing now|Gerade an|Llevas ahora|Teraz założone|Porté maintenant|Indossi ora|Сейчас надето
+Distance behind you|Abstand hinter dir|Distancia detrás de ti|Odległość za tobą|Distance derrière toi|Distanza dietro di te|Расстояние за тобой
+On your body|An deinem Körper|En tu cuerpo|Na twoim ciele|Sur ton corps|Sul tuo corpo|На теле
+Around you|Um dich herum|A tu alrededor|Wokół ciebie|Autour de toi|Intorno a te|Вокруг тебя
+Aura colour|Aura-Farbe|Color del aura|Kolor aury|Couleur de l'aura|Colore aura|Цвет ауры
+Alive|Lebendig|Vivo|Żywe|Vivant|Vivo|Живой
+Size, height and look|Größe, Höhe und Aussehen|Tamaño, altura y aspecto|Rozmiar, wysokość i wygląd|Taille, hauteur et aspect|Dimensione, altezza e aspetto|Размер, высота и вид
+Normal colours|Normale Farben|Colores normales|Zwykłe kolory|Couleurs normales|Colori normali|Обычные цвета
+Now|Jetzt|Ahora|Teraz|Maintenant|Ora|Сейчас
+One colour|Eine Farbe|Un color|Jeden kolor|Une couleur|Un colore|Один цвет
+Two colours|Zwei Farben|Dos colores|Dwa kolory|Deux couleurs|Due colori|Два цвета
+At the feet|An den Füßen|A los pies|Przy stopach|Aux pieds|Ai piedi|У ног
+Whole body|Ganzer Körper|Todo el cuerpo|Całe ciało|Tout le corps|Tutto il corpo|Всё тело
+Ring around you|Ring um dich|Anillo a tu alrededor|Pierścień wokół ciebie|Anneau autour de toi|Anello intorno a te|Кольцо вокруг тебя
+Amount|Menge|Cantidad|Ilość|Quantité|Quantità|Количество
+Spread|Streuung|Dispersión|Rozrzut|Dispersion|Dispersione|Разброс
+Rises|Steigt auf|Sube|Unosi się|Monte|Sale|Поднимается
+Only while sprinting|Nur beim Sprinten|Solo al correr|Tylko podczas sprintu|Seulement en sprint|Solo in corsa|Только при беге
+Also while standing|Auch im Stehen|También parado|Także stojąc|Aussi à l'arrêt|Anche da fermo|И стоя
+Clean title screen|Sauberer Startbildschirm|Pantalla de título limpia|Czysty ekran tytułowy|Écran titre épuré|Schermata titolo pulita|Чистый главный экран
+Giveaway|Verlosung|Sorteo|Rozdanie|Concours|Giveaway|Розыгрыш
+Mod icon in the chat|Mod-Icon im Chat|Icono del mod en el chat|Ikona moda na czacie|Icône du mod dans le chat|Icona mod in chat|Иконка мода в чате
+Your own head|Dein eigener Kopf|Tu propia cabeza|Twoja głowa|Ta propre tête|La tua testa|Твоя голова
+Which hand|Welche Hand|Qué mano|Która ręka|Quelle main|Quale mano|Какая рука
+Main hand|Haupthand|Mano principal|Główna ręka|Main principale|Mano principale|Главная рука
+Other hand|Andere Hand|Otra mano|Druga ręka|Autre main|Altra mano|Другая рука
+Off hand|Nebenhand|Mano secundaria|Druga ręka|Main secondaire|Mano secondaria|Вторая рука
+Offhand|Nebenhand|Mano secundaria|Druga ręka|Main secondaire|Mano secondaria|Вторая рука
+The shield too|Auch der Schild|También el escudo|Także tarcza|Le bouclier aussi|Anche lo scudo|И щит
+Which items|Welche Items|Qué objetos|Które przedmioty|Quels objets|Quali oggetti|Какие предметы
+Every item|Jedes Item|Todos los objetos|Każdy przedmiot|Chaque objet|Ogni oggetto|Каждый предмет
+Only picked items|Nur gewählte Items|Solo los elegidos|Tylko wybrane|Seulement les choisis|Solo quelli scelti|Только выбранные
+Glow size|Größe vom Leuchten|Tamaño del brillo|Rozmiar blasku|Taille de la lueur|Dimensione bagliore|Размер свечения
+Glow colour|Leucht-Farbe|Color del brillo|Kolor blasku|Couleur de la lueur|Colore bagliore|Цвет свечения
+Soft pulse|Sanftes Pulsieren|Pulso suave|Miękkie pulsowanie|Pulsation douce|Pulsazione dolce|Мягкая пульсация
+Pulse|Pulsieren|Pulso|Pulsowanie|Pulsation|Pulsazione|Пульсация
+Pulse speed|Puls-Tempo|Velocidad del pulso|Tempo pulsowania|Vitesse de pulsation|Velocità pulsazione|Скорость пульсации
+Your hotbar|Deine Hotbar|Tu barra rápida|Twój pasek|Ta barre d'accès|La tua hotbar|Твоя панель
+Search an item|Item suchen|Buscar un objeto|Szukaj przedmiotu|Chercher un objet|Cerca un oggetto|Найти предмет
+Search any item|Beliebiges Item suchen|Buscar cualquier objeto|Szukaj dowolnego przedmiotu|Chercher un objet|Cerca qualsiasi oggetto|Найти любой предмет
+Add an item|Item hinzufügen|Añadir un objeto|Dodaj przedmiot|Ajouter un objet|Aggiungi un oggetto|Добавить предмет
+What you see|Was du siehst|Lo que ves|Co widzisz|Ce que tu vois|Cosa vedi|Что ты видишь
+Size and place|Größe und Platz|Tamaño y lugar|Rozmiar i miejsce|Taille et place|Dimensione e posto|Размер и место
+Item pictures|Item-Bilder|Imágenes de objetos|Obrazki przedmiotów|Images des objets|Immagini oggetti|Картинки предметов
+Item names|Item-Namen|Nombres de objetos|Nazwy przedmiotów|Noms des objets|Nomi oggetti|Названия предметов
+Show stacks|Stapel zeigen|Mostrar pilas|Pokaż stosy|Afficher les piles|Mostra pile|Показать стаки
+Background colour|Hintergrundfarbe|Color de fondo|Kolor tła|Couleur du fond|Colore sfondo|Цвет фона
+What is counted|Was gezählt wird|Qué se cuenta|Co jest liczone|Ce qui est compté|Cosa si conta|Что считается
+Look into shulker boxes|In Shulkerkisten schauen|Mirar en cajas de shulker|Zaglądaj do shulkerów|Regarder dans les shulkers|Guarda nelle shulker|Смотреть в шалкеры
+Ender chests too|Auch Endertruhen|También cofres de Ender|Także skrzynie Endu|Coffres de l'Ender aussi|Anche bauli dell'Ender|И эндер-сундуки
+Red lock in the inventory|Rotes Schloss im Inventar|Candado rojo en el inventario|Czerwona kłódka w ekwipunku|Cadenas rouge (inventaire)|Lucchetto rosso (inventario)|Красный замок в инвентаре
+Red lock in the hotbar|Rotes Schloss in der Hotbar|Candado rojo en la barra|Czerwona kłódka na pasku|Cadenas rouge (barre)|Lucchetto rosso (hotbar)|Красный замок на панели
+Picked|Ausgewählt|Elegidos|Wybrane|Choisis|Scelti|Выбрано
+Select All|Alle auswählen|Elegir todo|Zaznacz wszystko|Tout choisir|Seleziona tutto|Выбрать всё
+Select None|Keine auswählen|No elegir nada|Odznacz wszystko|Ne rien choisir|Deseleziona tutto|Снять выбор
+Show Selected|Auswahl zeigen|Mostrar elegidos|Pokaż wybrane|Afficher la sélection|Mostra selezionati|Показать выбранное
+Show a warning|Warnung zeigen|Mostrar un aviso|Pokaż ostrzeżenie|Afficher une alerte|Mostra un avviso|Показать предупреждение
+What is blocked|Was gesperrt wird|Qué se bloquea|Co jest blokowane|Ce qui est bloqué|Cosa viene bloccato|Что блокируется
+Hitting and mining|Schlagen und Abbauen|Golpear y minar|Bicie i kopanie|Frapper et miner|Colpire e scavare|Удары и добыча
+Using|Benutzen|Usar|Używanie|Utilisation|Uso|Использование
+Quick add|Schnell hinzufügen|Añadir rápido|Szybkie dodanie|Ajout rapide|Aggiunta rapida|Быстро добавить
+Item in hand|Item in der Hand|Objeto en mano|Przedmiot w ręce|Objet en main|Oggetto in mano|Предмет в руке
+All particles|Alle Partikel|Todas las partículas|Wszystkie cząsteczki|Toutes les particules|Tutte le particelle|Все частицы
+Search particles|Partikel suchen|Buscar partículas|Szukaj cząsteczek|Chercher des particules|Cerca particelle|Найти частицы
+Show all particles again|Alle Partikel wieder zeigen|Mostrar todas otra vez|Pokaż znów wszystkie|Tout réafficher|Mostra di nuovo tutte|Показать все снова
+Only when you are fast|Nur wenn du schnell bist|Solo si vas rápido|Tylko gdy jesteś szybki|Seulement si tu vas vite|Solo quando sei veloce|Только на скорости
+Also in menus|Auch in Menüs|También en menús|Także w menu|Aussi dans les menus|Anche nei menu|И в меню
+Menus|Menüs|Menús|Menu|Menus|Menu|Меню
+MENU|MENÜ|MENÚ|MENU|MENU|MENU|МЕНЮ
+Reset Motion Blur|Bewegungsunschärfe zurücksetzen|Restablecer desenfoque|Resetuj rozmycie|Réinit. le flou|Reimposta sfocatura|Сбросить размытие
+Only on your screen.|Nur auf deinem Bildschirm.|Solo en tu pantalla.|Tylko na twoim ekranie.|Seulement sur ton écran.|Solo sul tuo schermo.|Только на твоём экране.
+Blocks stand upright|Blöcke stehen aufrecht|Bloques de pie|Bloki stoją prosto|Blocs debout|Blocchi in piedi|Блоки стоят прямо
+Lying flat|Flach liegend|Tumbado|Leżące płasko|À plat|Sdraiato|Лежит
+Standing still|Still stehend|Quieto|Nieruchome|Immobile|Fermo|Неподвижно
+Flat tiles|Flache Kacheln|Baldosas planas|Płaskie kafelki|Tuiles plates|Tessere piatte|Плоские плитки
+Spin speed|Dreh-Tempo|Velocidad de giro|Tempo obrotu|Vitesse de rotation|Velocità rotazione|Скорость вращения
+Error|Fehler|Error|Błąd|Erreur|Errore|Ошибка
+ERROR|FEHLER|ERROR|BŁĄD|ERREUR|ERRORE|ОШИБКА
+Item poses|Item-Haltung|Poses de objetos|Pozy przedmiotów|Poses des objets|Pose oggetti|Позы предметов
+Still hands while walking|Ruhige Hände beim Laufen|Manos quietas al andar|Nieruchome ręce w marszu|Mains stables en marchant|Mani ferme camminando|Руки не качаются
+Smooth|Weich|Suave|Płynne|Fluide|Fluido|Плавно
+Also on other players|Auch bei anderen Spielern|También en otros jugadores|Także u innych graczy|Aussi sur les autres|Anche su altri giocatori|И у других игроков
+Other players|Andere Spieler|Otros jugadores|Inni gracze|Autres joueurs|Altri giocatori|Другие игроки
+Eating and drinking|Essen und Trinken|Comer y beber|Jedzenie i picie|Manger et boire|Mangiare e bere|Еда и питьё
+Climbing ladders|Leitern klettern|Subir escaleras|Wspinanie po drabinie|Grimper aux échelles|Salire scale|Подъём по лестнице
+Rowing a boat|Boot rudern|Remar|Wiosłowanie|Ramer|Remare|Гребля
+Riding (reins)|Reiten (Zügel)|Montar (riendas)|Jazda (wodze)|Monter (rênes)|Cavalcare (redini)|Езда (поводья)
+Falling|Fallen|Caer|Spadanie|Chute|Caduta|Падение
+Reset Animations|Animationen zurücksetzen|Restablecer animaciones|Resetuj animacje|Réinit. les animations|Reimposta animazioni|Сбросить анимации
+Cards|Karten|Tarjetas|Karty|Cartes|Schede|Карточки
+No background|Kein Hintergrund|Sin fondo|Bez tła|Sans fond|Senza sfondo|Без фона
+Colour bar|Farbleiste|Barra de color|Pasek koloru|Barre de couleur|Barra colore|Цветная полоса
+Compact|Kompakt|Compacto|Zwarty|Compact|Compatto|Компактно
+Only the left side|Nur die linke Seite|Solo el lado izquierdo|Tylko lewa strona|Seulement à gauche|Solo il lato sinistro|Только слева
+Values|Werte|Valores|Wartości|Valeurs|Valori|Значения
+Other text|Anderer Text|Otro texto|Inny tekst|Autre texte|Altro testo|Другой текст
+How it works|So geht es|Cómo funciona|Jak to działa|Comment ça marche|Come funziona|Как это работает
+Click twice|Zweimal klicken|Doble clic|Kliknij dwa razy|Cliquer deux fois|Clicca due volte|Нажать дважды
+Countdown|Countdown|Cuenta atrás|Odliczanie|Compte à rebours|Conto alla rovescia|Отсчёт
+Click sound|Klick-Ton|Sonido de clic|Dźwięk kliknięcia|Son de clic|Suono clic|Звук клика
+Window|Fenster|Ventana|Okno|Fenêtre|Finestra|Окно
+Name of the chat|Name vom Chat|Nombre del chat|Nazwa czatu|Nom du chat|Nome della chat|Название чата
+Remove from normal chat|Aus normalem Chat entfernen|Quitar del chat normal|Usuń ze zwykłego czatu|Retirer du chat normal|Togli dalla chat normale|Убрать из обычного чата
+Reset position|Position zurücksetzen|Restablecer posición|Resetuj pozycję|Réinit. la position|Reimposta posizione|Сбросить позицию
+Player name|Spielername|Nombre del jugador|Nick gracza|Nom du joueur|Nome giocatore|Имя игрока
+Underwater view|Sicht unter Wasser|Vista bajo el agua|Widok pod wodą|Vue sous l'eau|Vista subacquea|Вид под водой
+Pumpkin overlay|Kürbis-Bild|Máscara de calabaza|Nakładka dyni|Masque de citrouille|Maschera di zucca|Маска тыквы
+Small Handheld Items|Kleine Hand-Items|Objetos de mano pequeños|Małe przedmioty w ręce|Petits objets en main|Oggetti in mano piccoli|Маленькие предметы в руке
+Small totem|Kleines Totem|Tótem pequeño|Mały totem|Petit totem|Totem piccolo|Маленький тотем
+Item sizes|Item-Größen|Tamaños de objetos|Rozmiary przedmiotów|Tailles des objets|Dimensioni oggetti|Размеры предметов
+Editing|Bearbeite|Editando|Edytujesz|Modification|Modifica|Изменяешь
+In my hand|In meiner Hand|En mi mano|W mojej ręce|Dans ma main|Nella mia mano|В моей руке
+Me in F5|Ich in F5|Yo en F5|Ja w F5|Moi en F5|Io in F5|Я в F5
+Forward / back|Vor / zurück|Adelante / atrás|Przód / tył|Avant / arrière|Avanti / indietro|Вперёд / назад
+Rotation|Drehung|Rotación|Obrót|Rotation|Rotazione|Вращение
+Tilt forward|Nach vorne kippen|Inclinar adelante|Pochyl do przodu|Incliner vers l'avant|Inclina in avanti|Наклон вперёд
+Roll|Rollen|Alabeo|Przechył|Roulis|Rollio|Крен
+Copy to|Kopieren nach|Copiar a|Kopiuj do|Copier vers|Copia in|Копировать в
+Reset this view|Diese Ansicht zurücksetzen|Restablecer esta vista|Resetuj ten widok|Réinit. cette vue|Reimposta questa vista|Сбросить этот вид
+What glows|Was leuchtet|Qué brilla|Co świeci|Ce qui brille|Cosa brilla|Что светится
+Only my list|Nur meine Liste|Solo mi lista|Tylko moja lista|Seulement ma liste|Solo la mia lista|Только мой список
+Groups + my list|Gruppen + meine Liste|Grupos + mi lista|Grupy + moja lista|Groupes + ma liste|Gruppi + la mia lista|Группы + мой список
+My list|Meine Liste|Mi lista|Moja lista|Ma liste|La mia lista|Мой список
+Valuable|Wertvoll|Valioso|Cenne|Précieux|Prezioso|Ценное
+PvP items|PvP-Items|Objetos de PvP|Przedmioty PvP|Objets PvP|Oggetti PvP|Предметы PvP
+Enchanted items|Verzauberte Items|Objetos encantados|Zaklęte przedmioty|Objets enchantés|Oggetti incantati|Зачарованные предметы
+Rare items|Seltene Items|Objetos raros|Rzadkie przedmioty|Objets rares|Oggetti rari|Редкие предметы
+Ores and minerals|Erze und Mineralien|Menas y minerales|Rudy i minerały|Minerais et minéraux|Minerali|Руды и минералы
+XP orbs|XP-Kugeln|Orbes de XP|Kule XP|Orbes d'XP|Sfere XP|Сферы опыта
+Item name colour|Farbe vom Item-Namen|Color del nombre|Kolor nazwy przedmiotu|Couleur du nom d'objet|Colore nome oggetto|Цвет названия
+Per group|Pro Gruppe|Por grupo|Według grupy|Par groupe|Per gruppo|По группам
+Enchanted|Verzaubert|Encantado|Zaklęte|Enchanté|Incantato|Зачаровано
+Rare|Selten|Raro|Rzadkie|Rare|Raro|Редкое
+Ores|Erze|Menas|Rudy|Minerais|Minerali|Руды
+How it glows|Wie es leuchtet|Cómo brilla|Jak świeci|Comment ça brille|Come brilla|Как светится
+Glow haze|Leucht-Nebel|Neblina brillante|Świecąca mgiełka|Brume lumineuse|Alone luminoso|Светящаяся дымка
+Turning ring|Drehender Ring|Anillo giratorio|Obracający się pierścień|Anneau tournant|Anello rotante|Вращающееся кольцо
+Range|Reichweite|Alcance|Zasięg|Portée|Raggio|Дальность
+Box and frame|Kasten und Rahmen|Caja y marco|Pole i ramka|Fond et cadre|Riquadro e cornice|Фон и рамка
+Only the box|Nur der Kasten|Solo la caja|Tylko pole|Seulement le fond|Solo il riquadro|Только фон
+Only the frame|Nur der Rahmen|Solo el marco|Tylko ramka|Seulement le cadre|Solo la cornice|Только рамка
+Frame width|Rahmen-Breite|Ancho del marco|Szerokość ramki|Largeur du cadre|Larghezza cornice|Ширина рамки
+Frame colour|Rahmen-Farbe|Color del marco|Kolor ramki|Couleur du cadre|Colore cornice|Цвет рамки
+Own colour for the frame|Eigene Rahmen-Farbe|Color propio del marco|Własny kolor ramki|Couleur de cadre perso|Colore cornice proprio|Свой цвет рамки
+Hit colour|Treffer-Farbe|Color de golpe|Kolor trafienia|Couleur de coup|Colore colpo|Цвет удара
+Own crosshair|Eigenes Fadenkreuz|Mira propia|Własny celownik|Viseur perso|Mirino proprio|Свой прицел
+Also in F5|Auch in F5|También en F5|Także w F5|Aussi en F5|Anche in F5|И в F5
+Paint color|Malfarbe|Color de pintura|Kolor pędzla|Couleur du pinceau|Colore pennello|Цвет кисти
+Eraser|Radierer|Borrador|Gumka|Gomme|Gomma|Ластик
+Colour when aiming|Farbe beim Zielen|Color al apuntar|Kolor przy celowaniu|Couleur en visant|Colore mirando|Цвет при наведении
+Dot size|Punktgröße|Tamaño del punto|Rozmiar kropki|Taille du point|Dimensione punto|Размер точки
+Outline colour|Rand-Farbe|Color del contorno|Kolor obrysu|Couleur du contour|Colore contorno|Цвет контура
+Low|Niedrig|Bajo|Niski|Bas|Basso|Низкий
+Middle|Mittel|Medio|Średni|Moyen|Medio|Средний
+Hard|Hoch|Alto|Wysoki|Élevé|Alto|Высокий
+Low (weak PC)|Niedrig (schwacher PC)|Bajo (PC débil)|Niski (słaby PC)|Bas (PC faible)|Basso (PC debole)|Низкий (слабый ПК)
+Hard (strong PC)|Hoch (starker PC)|Alto (PC potente)|Wysoki (mocny PC)|Élevé (PC puissant)|Alto (PC potente)|Высокий (мощный ПК)
+Apply settings below|Einstellungen anwenden|Aplicar ajustes|Zastosuj ustawienia|Appliquer les réglages|Applica impostazioni|Применить настройки
+Block entity distance|Block-Objekt-Abstand|Distancia de entidades de bloque|Odległość bytów bloków|Distance des entités-blocs|Distanza entità blocco|Дальность блок-сущностей
+Simple far players and mobs|Ferne Spieler und Mobs einfach|Jugadores y mobs lejanos simples|Uproszczeni dalecy gracze i moby|Joueurs et mobs lointains simples|Giocatori e mob lontani semplici|Дальние игроки и мобы проще
+Detail distance|Detail-Abstand|Distancia de detalle|Odległość szczegółów|Distance des détails|Distanza dettagli|Дальность деталей
+Hide far dropped items|Ferne Drops verstecken|Ocultar drops lejanos|Ukryj dalekie dropy|Masquer drops lointains|Nascondi drop lontani|Скрыть дальние предметы
+Dropped item distance|Drop-Abstand|Distancia de drops|Odległość dropów|Distance des drops|Distanza drop|Дальность предметов
+HUD updates|HUD-Aktualisierung|Actualización del HUD|Odświeżanie HUD|Mises à jour du HUD|Aggiornamenti HUD|Обновления HUD
+Squares|Quadrate|Cuadrados|Kwadraty|Carrés|Quadrati|Квадраты
+Snow|Schnee|Nieve|Śnieg|Neige|Neve|Снег
+Save setup|Setup speichern|Guardar configuración|Zapisz zestaw|Sauver la config|Salva configurazione|Сохранить набор
+Use a code|Code benutzen|Usar un código|Użyj kodu|Utiliser un code|Usa un codice|Использовать код
+Copied|Kopiert|Copiado|Skopiowano|Copié|Copiato|Скопировано
+Save preset|Preset speichern|Guardar preset|Zapisz preset|Sauver le preset|Salva preset|Сохранить пресет
+Saved|Gespeichert|Guardado|Zapisano|Enregistré|Salvato|Сохранено
+Deleted|Gelöscht|Eliminado|Usunięto|Supprimé|Eliminato|Удалено
+Import file|Datei importieren|Importar archivo|Importuj plik|Importer un fichier|Importa file|Импорт файла
+Import preset|Preset importieren|Importar preset|Importuj preset|Importer un preset|Importa preset|Импорт пресета
+All Presets|Alle Presets|Todos los presets|Wszystkie presety|Tous les presets|Tutti i preset|Все пресеты
+Your presets|Deine Presets|Tus presets|Twoje presety|Tes presets|I tuoi preset|Твои пресеты
+No presets yet|Noch keine Presets|Aún no hay presets|Brak presetów|Aucun preset|Ancora nessun preset|Пресетов пока нет
+Last used|Zuletzt benutzt|Último usado|Ostatnio użyty|Dernier utilisé|Ultimo usato|Последний
+Code|Code|Código|Kod|Code|Codice|Код
+Crystal|Kristall|Cristal|Kryształ|Cristal|Cristallo|Кристалл
+Explosion|Explosion|Explosión|Eksplozja|Explosion|Esplosione|Взрыв
+Crystal Beam|Kristall-Strahl|Rayo de cristal|Promień kryształu|Rayon de cristal|Raggio di cristallo|Луч кристалла
+Totem|Totem|Tótem|Totem|Totem|Totem|Тотем
+Netherite Armor|Netheritrüstung|Armadura de netherita|Zbroja z netherytu|Armure en netherite|Armatura di netherite|Незеритовая броня
+Diamond Armor|Diamantrüstung|Armadura de diamante|Diamentowa zbroja|Armure en diamant|Armatura di diamante|Алмазная броня
+Gapple|Goldapfel|Manzana dorada|Złote jabłko|Pomme dorée|Mela d'oro|Золотое яблоко
+Enchanted Gapple|Verzauberter Goldapfel|Manzana dorada encantada|Zaklęte złote jabłko|Pomme dorée enchantée|Mela d'oro incantata|Зачарованное золотое яблоко
+Pearl|Enderperle|Perla de Ender|Perła Endu|Perle de l'Ender|Perla dell'Ender|Эндер-жемчуг
+XP Bottle|XP-Flasche|Botella de XP|Butelka XP|Fiole d'XP|Bottiglia XP|Бутыль опыта
+Glint|Glanz|Brillo|Połysk|Reflet|Luccichio|Блеск
+Glints|Glanz|Brillos|Połyski|Reflets|Luccichii|Блеск
+Item Glint|Item-Glanz|Brillo de objeto|Połysk przedmiotów|Reflet des objets|Luccichio oggetti|Блеск предметов
+Entity Glint|Rüstungs-Glanz|Brillo de entidad|Połysk bytów|Reflet des entités|Luccichio entità|Блеск брони
+Enchantment glint|Verzauberungs-Glanz|Brillo de encantamiento|Połysk zaklęcia|Reflet d'enchantement|Luccichio incantesimo|Блеск чар
+Shulker|Shulkerkiste|Caja de shulker|Skrzynia shulkera|Boîte de Shulker|Scatola di shulker|Шалкер
+Potions|Tränke|Pociones|Mikstury|Potions|Pozioni|Зелья
+Steak|Steak|Filete|Stek|Steak|Bistecca|Стейк
+Firework|Feuerwerk|Fuego artificial|Fajerwerk|Feu d'artifice|Fuoco d'artificio|Фейерверк
+Fireworks|Feuerwerk|Fuegos artificiales|Fajerwerki|Feux d'artifice|Fuochi d'artificio|Фейерверки
+TNT Cart|TNT-Lore|Vagoneta con TNT|Wagonik z TNT|Wagonnet TNT|Carrello con TNT|Вагонетка с ТНТ
+Flint & Steel|Feuerzeug|Mechero|Krzesiwo|Briquet|Acciarino|Огниво
+Hearts|Herzen|Corazones|Serca|Cœurs|Cuori|Сердца
+Armor Bar|Rüstungsleiste|Barra de armadura|Pasek zbroi|Barre d'armure|Barra armatura|Полоса брони
+XP Bar|XP-Leiste|Barra de XP|Pasek XP|Barre d'XP|Barra XP|Полоса опыта
+Air Bubbles|Luftblasen|Burbujas de aire|Bąbelki powietrza|Bulles d'air|Bolle d'aria|Пузырьки
+Jump Bar|Sprungleiste|Barra de salto|Pasek skoku|Barre de saut|Barra salto|Полоса прыжка
+Effect Icons|Effekt-Icons|Iconos de efectos|Ikony efektów|Icônes d'effets|Icone effetti|Иконки эффектов
+Boss Bar|Bossleiste|Barra de jefe|Pasek bossa|Barre de boss|Barra boss|Полоса босса
+Netherite Block|Netheritblock|Bloque de netherita|Blok netherytu|Bloc de netherite|Blocco di netherite|Незеритовый блок
+Diamond Block|Diamantblock|Bloque de diamante|Blok diamentu|Bloc de diamant|Blocco di diamante|Алмазный блок
+Gold Block|Goldblock|Bloque de oro|Blok złota|Bloc d'or|Blocco d'oro|Золотой блок
+Iron Block|Eisenblock|Bloque de hierro|Blok żelaza|Bloc de fer|Blocco di ferro|Железный блок
+Half Snow|Halber Schnee|Media nieve|Połowa śniegu|Demi-neige|Mezza neve|Половина снега
+Eye of Ender|Enderauge|Ojo de Ender|Oko Endu|Œil de l'Ender|Occhio dell'Ender|Око Эндера
+Sword|Schwert|Espada|Miecz|Épée|Spada|Меч
+Axe|Axt|Hacha|Topór|Hache|Ascia|Топор
+Spear|Speer|Lanza|Włócznia|Lance|Lancia|Копьё
+LINKED|VERLINKT|VINCULADO|POŁĄCZONE|LIÉ|COLLEGATO|ПРИВЯЗАНО
+PREINSTALLED|VORINSTALLIERT|PREINSTALADO|WBUDOWANE|PRÉINSTALLÉ|PREINSTALLATO|ВСТРОЕННЫЕ
+Discard|Verwerfen|Descartar|Odrzuć|Abandonner|Scarta|Отменить
+In use|Benutzt|En uso|W użyciu|Utilisé|In uso|Используется
+Click to preview|Klicken für Vorschau|Clic para ver|Kliknij, aby zobaczyć|Clique pour voir|Clicca per vedere|Нажми для просмотра
+Hide armor|Rüstung verstecken|Ocultar armadura|Ukryj zbroję|Masquer l'armure|Nascondi armatura|Скрыть броню
+Window size|Fenstergröße|Tamaño de ventana|Rozmiar okna|Taille de fenêtre|Dimensione finestra|Размер окна
+Protection|Schutz|Protección|Ochrona|Protection|Protezione|Защита
+Online counter|Online-Zähler|Contador en línea|Licznik online|Compteur en ligne|Contatore online|Счётчик онлайн
+Mod icons|Mod-Icons|Iconos del mod|Ikony moda|Icônes du mod|Icone mod|Иконки мода
+Mod icons next to names|Mod-Icons neben Namen|Iconos junto a los nombres|Ikony moda przy nickach|Icônes à côté des noms|Icone accanto ai nomi|Иконки мода у имён
+Button colour|Knopf-Farbe|Color de botones|Kolor przycisków|Couleur des boutons|Colore pulsanti|Цвет кнопок
+Panel colour|Fenster-Farbe|Color del panel|Kolor panelu|Couleur du panneau|Colore pannello|Цвет панели
+Line colour|Linien-Farbe|Color de línea|Kolor linii|Couleur des lignes|Colore linee|Цвет линий
+Backgrounds|Hintergründe|Fondos|Tła|Fonds|Sfondi|Фоны
+Own pictures|Eigene Bilder|Imágenes propias|Własne obrazy|Images perso|Immagini proprie|Свои картинки
+Window opacity|Fenster-Deckkraft|Opacidad de ventana|Przezroczystość okna|Opacité de fenêtre|Opacità finestra|Прозрачность окна
+Updates|Updates|Actualizaciones|Aktualizacje|Mises à jour|Aggiornamenti|Обновления
+TXT textures|TXT-Texturen|Texturas TXT|Tekstury TXT|Textures TXT|Texture TXT|Текстуры TXT
+Tuto|Anleitung|Tutorial|Poradnik|Tuto|Tutorial|Обучение
+Change|Ändern|Cambiar|Zmień|Changer|Cambia|Изменить
+Change emote|Emote ändern|Cambiar gesto|Zmień emotkę|Changer l'emote|Cambia emote|Изменить эмоцию
+Click a place|Klick einen Platz an|Elige un lugar|Kliknij miejsce|Clique un emplacement|Clicca un posto|Нажми на место
+Put on the wheel|Aufs Rad legen|Poner en la rueda|Dodaj do koła|Mettre sur la roue|Metti sulla ruota|Добавить на колесо
+Front camera|Kamera von vorne|Cámara frontal|Kamera z przodu|Caméra de face|Camera frontale|Камера спереди
+Stop|Stopp|Parar|Stop|Arrêter|Ferma|Стоп
+Test|Testen|Probar|Test|Tester|Prova|Тест
+Emoji|Emoji|Emoji|Emoji|Emoji|Emoji|Эмодзи
+Sideways|Seitlich|De lado|W bok|Sur le côté|Di lato|Вбок
+Wave|Welle|Onda|Fala|Vague|Onda|Волна
+Glow pulse|Leucht-Puls|Pulso brillante|Pulsujący blask|Pulsation lumineuse|Pulsazione luminosa|Пульс свечения
+Typewriter|Schreibmaschine|Máquina de escribir|Maszyna do pisania|Machine à écrire|Macchina da scrivere|Печатная машинка
+Bounce in|Reinhüpfen|Entrar rebotando|Podskok|Rebond|Rimbalzo|Отскок
+Shine|Glänzen|Brillo|Połysk|Éclat|Lucentezza|Сияние
+Title colour & your skin|Titelfarbe & dein Skin|Color del título y tu skin|Kolor tytułu i twój skin|Couleur du titre et ton skin|Colore titolo e la tua skin|Цвет заголовка и твой скин
+Both|Beide|Ambos|Oba|Les deux|Entrambi|Оба
+Your skin|Dein Skin|Tu skin|Twój skin|Ton skin|La tua skin|Твой скин
+Left|Links|Izquierda|Lewo|Gauche|Sinistra|Слева
+Right|Rechts|Derecha|Prawo|Droite|Destra|Справа
+Head|Kopf|Cabeza|Głowa|Tête|Testa|Голова
+Your pictures|Deine Bilder|Tus imágenes|Twoje obrazy|Tes images|Le tue immagini|Твои картинки
+MY IMAGES|MEINE BILDER|MIS IMÁGENES|MOJE OBRAZY|MES IMAGES|LE MIE IMMAGINI|МОИ КАРТИНКИ
+Add picture|Bild hinzufügen|Añadir imagen|Dodaj obraz|Ajouter une image|Aggiungi immagine|Добавить картинку
+Multiplayer|Mehrspieler|Multijugador|Tryb wieloosobowy|Multijoueur|Multigiocatore|Сетевая игра
+Quit|Beenden|Salir|Wyjdź|Quitter|Esci|Выйти
+Quit Game|Spiel beenden|Salir del juego|Wyjdź z gry|Quitter le jeu|Esci dal gioco|Выйти из игры
+DOWNLOADED|HERUNTERGELADEN|DESCARGADO|POBRANO|TÉLÉCHARGÉ|SCARICATO|СКАЧАНО
+DOWNLOADING|LÄDT HERUNTER|DESCARGANDO|POBIERANIE|TÉLÉCHARGEMENT|DOWNLOAD IN CORSO|СКАЧИВАНИЕ
+Checking...|Prüfe...|Comprobando...|Sprawdzam...|Vérification...|Controllo...|Проверка...
+Download|Herunterladen|Descargar|Pobierz|Télécharger|Scarica|Скачать
+Next|Weiter|Siguiente|Dalej|Suivant|Avanti|Далее
+Skip|Überspringen|Saltar|Pomiń|Passer|Salta|Пропустить
+Tip|Tipp|Consejo|Porada|Astuce|Consiglio|Совет
+Confirm|Bestätigen|Confirmar|Potwierdź|Confirmer|Conferma|Подтвердить
+Check|Prüfen|Comprobar|Sprawdź|Vérifier|Controlla|Проверить
+Check for updates|Nach Updates suchen|Buscar actualizaciones|Sprawdź aktualizacje|Chercher des mises à jour|Cerca aggiornamenti|Проверить обновления
+Release page|Download-Seite|Página de descarga|Strona wydania|Page de version|Pagina release|Страница релиза
+Open mods folder|Mods-Ordner öffnen|Abrir carpeta de mods|Otwórz folder modów|Ouvrir le dossier mods|Apri cartella mod|Открыть папку модов
+UP TO DATE|AKTUELL|ACTUALIZADO|AKTUALNE|À JOUR|AGGIORNATO|АКТУАЛЬНО
+UPDATE AVAILABLE|UPDATE VERFÜGBAR|ACTUALIZACIÓN DISPONIBLE|DOSTĘPNA AKTUALIZACJA|MISE À JOUR DISPONIBLE|AGGIORNAMENTO DISPONIBILE|ЕСТЬ ОБНОВЛЕНИЕ
+RESTART NEEDED|NEUSTART NÖTIG|REINICIO NECESARIO|WYMAGANY RESTART|REDÉMARRAGE REQUIS|RIAVVIO NECESSARIO|НУЖЕН ПЕРЕЗАПУСК
+Installed|Installiert|Instalado|Zainstalowane|Installé|Installato|Установлено
+Newest|Neueste|Más reciente|Najnowsze|Dernière|Più recente|Новейшая
+WHAT'S NEW|WAS IST NEU|NOVEDADES|CO NOWEGO|NOUVEAUTÉS|NOVITÀ|ЧТО НОВОГО
+Yellow|Gelb|Amarillo|Żółty|Jaune|Giallo|Жёлтый
+Cyan|Cyan|Cian|Cyjan|Cyan|Ciano|Голубой
+Pink|Pink|Rosa|Różowy|Rose|Rosa|Розовый
+Gold|Gold|Dorado|Złoty|Or|Oro|Золотой
+Galaxy|Galaxie|Galaxia|Galaktyka|Galaxie|Galassia|Галактика
+Confetti|Konfetti|Confeti|Konfetti|Confettis|Coriandoli|Конфетти
+Thunderstorm|Gewitter|Tormenta|Burza|Orage|Temporale|Гроза
+Underwater|Unter Wasser|Bajo el agua|Pod wodą|Sous l'eau|Sott'acqua|Под водой
+Autumn Leaves|Herbstblätter|Hojas de otoño|Jesienne liście|Feuilles d'automne|Foglie d'autunno|Осенние листья
+Sakura Petals|Kirschblüten|Pétalos de sakura|Płatki sakury|Pétales de sakura|Petali di sakura|Лепестки сакуры
+Northern Lights|Nordlichter|Aurora boreal|Zorza polarna|Aurore boréale|Aurora boreale|Северное сияние
+Christmas Tree|Weihnachtsbaum|Árbol de Navidad|Choinka|Sapin de Noël|Albero di Natale|Ёлка
+Christmas Lights|Lichterkette|Luces de Navidad|Lampki świąteczne|Guirlandes de Noël|Luci di Natale|Гирлянды
+Snowy Village|Verschneites Dorf|Aldea nevada|Zaśnieżona wioska|Village enneigé|Villaggio innevato|Снежная деревня
+Santa's Sleigh|Schlitten vom Weihnachtsmann|Trineo de Papá Noel|Sanie Mikołaja|Traîneau du père Noël|Slitta di Babbo Natale|Сани Санты
+Fireplace|Kamin|Chimenea|Kominek|Cheminée|Camino|Камин
+Golden Stars|Goldene Sterne|Estrellas doradas|Złote gwiazdy|Étoiles dorées|Stelle dorate|Золотые звёзды
+Lava Lamp|Lavalampe|Lámpara de lava|Lampa lawowa|Lampe à lave|Lampada lava|Лава-лампа
+Fog|Nebel|Niebla|Mgła|Brouillard|Nebbia|Туман
+Constellation|Sternbild|Constelación|Gwiazdozbiór|Constellation|Costellazione|Созвездие
+Quiet Snow|Stiller Schnee|Nieve tranquila|Cichy śnieg|Neige calme|Neve quieta|Тихий снег
+Christmas|Weihnachten|Navidad|Święta|Noël|Natale|Рождество
+Winter|Winter|Invierno|Zima|Hiver|Inverno|Зима
+Ocean|Ozean|Océano|Ocean|Océan|Oceano|Океан
+Oak Wood|Eichenholz|Madera de roble|Drewno dębowe|Bois de chêne|Legno di quercia|Дуб

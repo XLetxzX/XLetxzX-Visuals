@@ -145,32 +145,63 @@ public final class BgImages {
         i = new Img();
         CACHE.put(name, i);
         try {
-            byte[] b = Files.readAllBytes(dir().resolve(name));
-            if (!name.toLowerCase(Locale.ROOT).endsWith(".png")) b = toPng(b);   // JPG, BMP, GIF -> PNG
-            // very big pictures are made smaller (the menu never needs more than 2560 pixels)
-            java.awt.image.BufferedImage bi = javax.imageio.ImageIO.read(new ByteArrayInputStream(b));
-            try { i.color = mainColor(bi); } catch (Throwable ignored) {}
-            if (bi != null && Math.max(bi.getWidth(), bi.getHeight()) > 2560) {
-                double s = 2560.0 / Math.max(bi.getWidth(), bi.getHeight());
-                int w = (int) (bi.getWidth() * s), h = (int) (bi.getHeight() * s);
-                java.awt.image.BufferedImage sm = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-                java.awt.Graphics2D g = sm.createGraphics();
-                g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                g.drawImage(bi, 0, 0, w, h, null);
-                g.dispose();
-                ByteArrayOutputStream bo = new ByteArrayOutputStream();
-                javax.imageio.ImageIO.write(sm, "png", bo);
-                b = bo.toByteArray();
-            }
-            NativeImage img = NativeImage.read(new ByteArrayInputStream(b));
-            i.w = img.getWidth();
-            i.h = img.getHeight();
-            i.id = Identifier.fromNamespaceAndPath("xletxzx", "bg/img" + (counter++));
-            Minecraft.getInstance().getTextureManager().register(i.id, new DynamicTexture(() -> "xletxzx bg " + name, img));
+            register(name, i, read(name, i));
         } catch (Throwable e) {
             i.id = null;
         }
         return i;
+    }
+
+    /** Reads the picture (any thread). */
+    private static NativeImage read(String name, Img i) throws Exception {
+        byte[] b = Files.readAllBytes(dir().resolve(name));
+        if (!name.toLowerCase(Locale.ROOT).endsWith(".png")) b = toPng(b);   // JPG, BMP, GIF -> PNG
+        // very big pictures are made smaller (the menu never needs more than 2560 pixels)
+        java.awt.image.BufferedImage bi = javax.imageio.ImageIO.read(new ByteArrayInputStream(b));
+        try { i.color = mainColor(bi); } catch (Throwable ignored) {}
+        if (bi != null && Math.max(bi.getWidth(), bi.getHeight()) > 2560) {
+            double s = 2560.0 / Math.max(bi.getWidth(), bi.getHeight());
+            int w = (int) (bi.getWidth() * s), h = (int) (bi.getHeight() * s);
+            java.awt.image.BufferedImage sm = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D g = sm.createGraphics();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(bi, 0, 0, w, h, null);
+            g.dispose();
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(sm, "png", bo);
+            b = bo.toByteArray();
+        }
+        return NativeImage.read(new ByteArrayInputStream(b));
+    }
+
+    private static void register(String name, Img i, NativeImage img) {
+        i.w = img.getWidth();
+        i.h = img.getHeight();
+        i.id = Identifier.fromNamespaceAndPath("xletxzx", "bg/img" + (counter++));
+        Minecraft.getInstance().getTextureManager().register(i.id, new DynamicTexture(() -> "xletxzx bg " + name, img));
+    }
+
+    private static final java.util.Set<String> READING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Can the picture be drawn now? If it was not read yet, that is done next to the game, so nothing stands still. */
+    public static boolean ready(String name) {
+        Img i = CACHE.get(name);
+        if (i != null) return i.id != null;
+        if (!READING.add(name)) return false;
+        Thread t = new Thread(() -> {
+            Img n = new Img();
+            NativeImage[] img = {null};
+            try { img[0] = read(name, n); } catch (Throwable e) { System.err.println("[XLetxzX] background picture: " + e); }
+            Minecraft.getInstance().execute(() -> {
+                READING.remove(name);
+                if (CACHE.containsKey(name)) { if (img[0] != null) img[0].close(); return; }   // somebody else needed it at once
+                CACHE.put(name, n);
+                if (img[0] != null) try { register(name, n, img[0]); } catch (Throwable e) { n.id = null; }
+            });
+        }, "XLetxzX picture");
+        t.setDaemon(true);
+        t.start();
+        return false;
     }
 
     private static byte[] toPng(byte[] b) throws Exception {
@@ -186,14 +217,20 @@ public final class BgImages {
 
     /** alpha 0..255: how visible the picture is (window opacity). */
     static boolean draw(GuiGraphics ctx, String name, int x, int y, int w, int h, int alpha) {
+        return paint(ctx, name, x, y, w, h, (Math.max(0, Math.min(255, alpha)) << 24) | 0xFFFFFF);
+    }
+
+    /** Full window, multiplied with this colour (0xAARRGGBB). */
+    public static boolean drawTinted(GuiGraphics ctx, String name, int w, int h, int argb) { return paint(ctx, name, 0, 0, w, h, argb); }
+
+    private static boolean paint(GuiGraphics ctx, String name, int x, int y, int w, int h, int argb) {
         if (name == null || name.isEmpty()) return false;
         Img i = get(name);
         if (i.id == null || i.w <= 0 || i.h <= 0) return false;
         float s = Math.max(w / (float) i.w, h / (float) i.h);
         int rw = Math.max(1, Math.round(w / s)), rh = Math.max(1, Math.round(h / s));
         int u = (i.w - rw) / 2, v = (i.h - rh) / 2;
-        int a = Math.max(0, Math.min(255, alpha));
-        ctx.blit(RenderPipelines.GUI_TEXTURED, i.id, x, y, (float) u, (float) v, w, h, rw, rh, i.w, i.h, (a << 24) | 0xFFFFFF);
+        ctx.blit(RenderPipelines.GUI_TEXTURED, i.id, x, y, (float) u, (float) v, w, h, rw, rh, i.w, i.h, argb);
         return true;
     }
 }

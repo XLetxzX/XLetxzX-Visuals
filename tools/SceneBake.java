@@ -206,7 +206,33 @@ public class SceneBake {
         new Scene("Neon Silk", 0x08060C, .5f, (c, x, y, z) -> { set(c, 0x020203); c[3] = 1; silk(c, x, y, z, true); }),
         new Scene("Giant Planet", 0x2E2648, .9f, SceneBake::giant), new Scene("Lava Planet", 0x4A2414, 0, SceneBake::lava),
         new Scene("Jellyfish Night", 0x7A2CB8, 1, SceneBake::jelly), new Scene("Fire Bird", 0x242E50, 1, SceneBake::bird), new Scene("White Storm", 0x22242C, 0, SceneBake::storm), new Scene("Eclipse", 0xD89080, .8f, SceneBake::eclipse), new Scene("Black Hole", 0x2A0C58, .7f, SceneBake::hole),
-        new Scene("Living Aurora", 0x0C3A44, .9f, SceneBake::polar), new Scene("Spiral Galaxy", 0x2A2060, 1f, SceneBake::spiral), new Scene("Cyberspace", 0x0A0618, 0f, SceneBake::cyber)};
+        new Scene("Living Aurora", 0x0C3A44, .9f, SceneBake::polar), new Scene("Spiral Galaxy", 0x2A2060, 1f, SceneBake::spiral), new Scene("Cyberspace", 0x0A0618, 0f, SceneBake::cyber),
+        new Scene("Whale Ocean", 0x0C5C88, 0f, SceneBake::water), new Scene("Sky Islands", 0xC4E4F8, 0f, SceneBake::day), new Scene("Balloon Sunset", 0xF0A078, .25f, SceneBake::evening), new Scene("Ringed Planet", 0x182450, 1f, SceneBake::deep)};
+
+    // ------------------------------------------------------------ behind the 3D things (Sky3D in the mod draws them)
+    static void water(float[] c, float x, float y, float z) {
+        float up = cl(y), n = fbm(x * 1.3f, y * 2.2f, z * 1.3f, 521, 5), sun = Math.max(0, x * (float) (Math.sin(1.5) * Math.cos(1.15)) + y * (float) Math.sin(1.15) + z * (float) (Math.cos(1.5) * Math.cos(1.15)));
+        set(c, ramp((float) Math.pow(up, .8), 0x0B5480, 0x0F6E9E, 0x1C94C0, 0x3CB8D8, 0x5CD0E4)); add(c, 0x0A3C5C, .55f * (n - .5f)); add(c, 0xA8F0FF, .16f * (float) Math.pow(sun, 5) + .42f * (float) Math.pow(sun, 28)); c[3] = 0;
+    }
+    static void puffs(float[] c, float x, float y, float z, int seed, int lit, int dark, float low, float high, float amount) {
+        if (y < -.02f) return; float f = 1 / (y + .16f), u = x * f * 1.25f, v = z * f * 1.25f, a = fbm(u, seed * .37f, v, seed, 6), b = fbm(u + .16f, seed * .37f, v + .10f, seed, 5), d = sm(low, high, a);
+        over(c, mix(dark, lit, cl(.62f + (a - b) * 4.5f)), d * amount * sm(-.02f, .10f, y));
+    }
+    static void day(float[] c, float x, float y, float z) {
+        float up = cl(y), sun = Math.max(0, x * (float) (Math.sin(1.9) * Math.cos(.75)) + y * (float) Math.sin(.75) + z * (float) (Math.cos(1.9) * Math.cos(.75)));
+        set(c, ramp((float) Math.pow(up, .72), 0xD8EEFA, 0x9CD0F6, 0x5CA8EC, 0x3484DC, 0x2468C4)); add(c, 0xFFF0C8, .20f * (float) Math.pow(sun, 8) + .8f * sm(.9985f, .9993f, sun) + .35f * (float) Math.pow(sun, 260)); c[3] = 0;
+        puffs(c, x, y, z, 531, 0xFFFFFF, 0xB4CCEC, .52f, .70f, .88f);
+    }
+    static void evening(float[] c, float x, float y, float z) {
+        float up = cl(y), az = .25f, sun = Math.max(0, x * (float) (Math.sin(az) * Math.cos(.16)) + y * (float) Math.sin(.16) + z * (float) (Math.cos(az) * Math.cos(.16)));
+        set(c, ramp((float) Math.pow(up, .66), 0xFFC07C, 0xFC9470, 0xDC6C84, 0x90509C, 0x4C3C88, 0x2A2A68)); add(c, 0xFFB04C, .42f * (float) Math.pow(sun, 6)); c[3] = sm(.45f, .8f, y);
+        puffs(c, x, y * 1.05f, z, 541, 0xFFC49C, 0x8C4C80, .50f, .70f, .80f); add(c, 0xFFE8B0, .9f * sm(.9975f, .9986f, sun) + .45f * (float) Math.pow(sun, 130)); if (up > .4f) c[3] *= .8f;
+    }
+    static void deep(float[] c, float x, float y, float z) {
+        float n = fbm(x * 1.5f, y * 1.8f, z * 1.5f, 551, 6), m = fbm(x * 2.6f + 7, y * 2.6f, z * 2.6f, 552, 6), k = fbm(x * 1.1f + 3, y * 1.4f, z * 1.1f, 553, 5), up = cl(y);
+        set(c, ramp((float) Math.sqrt(up), 0x1A2858, 0x101A40, 0x0A102C, 0x060A1E)); add(c, 0x1C78A8, .55f * sm(.46f, .82f, n)); add(c, 0xC87848, .34f * sm(.52f, .84f, m) * sm(.40f, .70f, k)); add(c, 0x7848C0, .30f * sm(.50f, .85f, k)); over(c, 0x04060F, .45f * sm(.52f, .75f, fbm(x * 2.1f, y * 2.4f, z * 2.1f, 554, 6)));
+        c[3] = 1 - .4f * sm(.55f, .85f, n);
+    }
 
     // ------------------------------------------------------------ the still part of the moving skies (the rest: SkyLive in the mod)
     static void polar(float[] c, float x, float y, float z) {

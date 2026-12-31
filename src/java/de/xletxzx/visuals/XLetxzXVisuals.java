@@ -129,7 +129,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         InvseeCounter.register();
         ShulkerTip.register();
         ChatMove.register();
-        InvIcon.register();
+        InvIcon.register(); MouseTrail.register();
         DisconnectGuard.register();
         SecondChat.register();
         //#if MC >= 26.1
@@ -242,6 +242,7 @@ public class XLetxzXVisuals implements ClientModInitializer {
         Glow.tick(mc);
         OnlineCounter.tick(mc);
         try { Emotes.tick(mc); } catch (Throwable ignored) {}
+        if (V.overlay(mc) != null && mc.level == null) Bridge.warmSkin(mc);
         XTitleScreen.ensure(mc);
         Updater.tick(mc);
         OnlineCounter.checkUsers(mc);

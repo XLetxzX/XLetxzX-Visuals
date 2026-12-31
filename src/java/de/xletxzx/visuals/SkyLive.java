@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 
-/** The moving parts of two Custom Skies: curtains of light that wave (Living Aurora) and a galaxy that turns (Spiral Galaxy). */
+/** The moving parts of some Custom Skies: curtains of light that wave (Living Aurora), a galaxy that turns (Spiral Galaxy) and the 3D skies (Sky3D). */
 final class SkyLive {
     private SkyLive() {}
 
@@ -21,6 +21,7 @@ final class SkyLive {
     /** Before something is drawn (SkyDraw.prepare). */
     static void prepare() {
         boolean aurora = is("Living Aurora"), galaxy = is("Spiral Galaxy");
+        three();
         if (!aurora && !galaxy) return;
         if (aurora && curtain[0] == null) for (int i = 0; i < curtain.length; i++) curtain[i] = curtain(i);
         if (galaxy && disc == null) { paint(); disc = SkyGl.mesh("sky spiral", 1, b -> {
@@ -33,6 +34,10 @@ final class SkyLive {
 
     static void draw(Identifier white, float d) {
         double t = System.currentTimeMillis() % 86_400_000L / 1000.0;
+        if (scene != null) {
+            SkyGl.draw(SkyGl.view().rotateY(SkyDraw.turn()), scene[at], white, false, d, d, d, 1, SkyGl.ALPHA);
+            drawnAt = System.currentTimeMillis();
+        }
         if (is("Living Aurora") && curtain[0] != null) {
             for (int i = 0; i < curtain.length; i++) {   // two shapes per curtain that fade into each other and drift apart
                 int k = i / 2;
@@ -45,6 +50,70 @@ final class SkyLive {
         if (is("Spiral Galaxy") && disc != null) {
             SkyGl.draw(SkyGl.view().rotateY(1.0f).rotateX(0.92f).rotateY((float) (t / 80 * Math.PI * 2 % (Math.PI * 2))), disc, SPIRAL, false, d, d, d, 1, SkyGl.ADD);
             drawnAt = System.currentTimeMillis();
+        }
+    }
+
+    // ---------------------------------------------------------------- 3D skies: a thread of its own makes the shape, here it only goes to the graphics card
+    private static final int EVERY = 30;           // milliseconds between two shapes (turning your head is smooth at every FPS)
+    private static SkyGl.Mesh[] scene;             // the newest and the ones before, the card may still draw those
+    private static int at;
+    private static final Sky3D.Out shape = new Sky3D.Out();
+    private static volatile String shapeOf;        // the shape is ready and belongs to this sky
+    private static volatile boolean working, broken3d;
+    private static long asked;
+    private static java.util.concurrent.ExecutorService maker;
+
+    private static void three() {
+        int s = CustomSky.shown;
+        String name = s >= 0 && s < SkyArt.COUNT ? SkyArt.NAMES[s] : "";
+        if (broken3d || !Sky3D.has(name)) {
+            if (scene != null) { for (SkyGl.Mesh m : scene) if (m != null) m.close(); scene = null; }
+            return;
+        }
+        String done = shapeOf;
+        if (done != null) {
+            if (done.equals(name) && shape.n > 0) {
+                if (scene == null) { scene = new SkyGl.Mesh[4]; at = 0; }
+                int next = (at + 1) % scene.length;
+                if (scene[next] != null) scene[next].close();
+                scene[next] = SkyGl.mesh("sky 3d", shape.n, SkyLive::fill);
+                at = next;
+            }
+            shapeOf = null;
+            working = false;
+        }
+        if (scene != null) SkyGl.ready(scene[at].quads, SkyGl.ALPHA);
+        long now = System.currentTimeMillis();
+        if (working || now - asked < EVERY && now >= asked) return;
+        asked = now;
+        working = true;
+        if (maker == null) maker = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "XLetxzX-Sky3D");
+            t.setDaemon(true);
+            t.setPriority(Thread.NORM_PRIORITY - 1);
+            return t;
+        });
+        maker.execute(() -> {
+            try {
+                Sky3D.build(name, now % 86_400_000L / 1000.0, shape);
+                shapeOf = name;
+            } catch (Throwable e) {   // never crash the game because of a sky: the picture behind it stays
+                broken3d = true;
+                System.err.println("[XLetxzX] 3D sky failed: " + e);
+            }
+        });
+    }
+
+    private static void fill(com.mojang.blaze3d.vertex.VertexConsumer b) {
+        for (int n = 0; n < shape.n; n++) {
+            int q = shape.order[n];
+            boolean dot = shape.soft[q];
+            for (int e = 0; e < 4; e++) {
+                int p = q * 12 + e * 3;
+                // the middle of the sun picture is plain white, the star picture is a soft dot
+                float u = dot ? (e < 2 ? 0.669f : 0.998f) : 1 / 6f, v = dot ? (e == 0 || e == 3 ? 0.002f : 0.998f) : 0.5f;
+                b.addVertex(shape.pos[p], shape.pos[p + 1], shape.pos[p + 2]).setUv(u, v).setColor(shape.col[q * 4 + e]);
+            }
         }
     }
 

@@ -20,6 +20,7 @@ final class SearchIndex {
         o(SOUNDS, "Custom sounds", "Volume", "Pitch", "Also other players' hits");
         o(EFFECTS, "Effect enabled", "Second colour", "Any death", "Mob kills", "Only players", "Lowest fall height", "My own pops", "Only this close to me", "Volume", "Pitch", "Sound range", "Own mace sound", "Without Minecraft's mace sound", "Own totem pop sound");
         o(CHAMS, "Totem pop chams", "Opacity", "Duration", "Grows while it fades", "Float up", "How high", "Also my own pops", "Rainbow");
+        o(MTRAIL, "Mouse Trail", "Colour", "Length", "Thickness", "Glow", "Small stars", "Rainbow");
         o(SHADE, "Simply No Shading");
         o(FULLB, "Fullbright", "Strength", "Bright menus", "Darkness behind menus");
         o(SFIX, "Shield Fixes", "Fix stuck shields", "Shown down for", "Show missed blocks", "Shown up for");
@@ -29,7 +30,7 @@ final class SearchIndex {
         o(CCODE, "Creator Code", "Enter a code", "Your own code");
         o(ISCALE, "Item Scale", "On the ground", "Hotbar", "Inventory", "All items", "Single items");
         o(SWINGSP, "Swing speed", "Speed", "Custom FOV", "FOV");
-        o(CSKY, "Custom Sky", "Clear Blue", "Fluffy Clouds", "Anime Sky", "Tropical", "Pink Clouds", "Cotton Candy", "Peach", "Rose", "Sunset", "Golden Hour", "Crimson", "Purple Dream", "Lavender", "Ice Mint", "Emerald", "Northern Lights", "Pink Aurora", "Galaxy", "Nebula", "Midnight", "Silk Night", "Neon Silk", "Giant Planet", "Lava Planet", "Jellyfish Night", "Fire Bird", "White Storm", "Eclipse", "Black Hole", "Living Aurora", "Spiral Galaxy", "Cyberspace");
+        o(CSKY, "Custom Sky", "Clear Blue", "Fluffy Clouds", "Anime Sky", "Tropical", "Pink Clouds", "Cotton Candy", "Peach", "Rose", "Sunset", "Golden Hour", "Crimson", "Purple Dream", "Lavender", "Ice Mint", "Emerald", "Northern Lights", "Pink Aurora", "Galaxy", "Nebula", "Midnight", "Silk Night", "Neon Silk", "Giant Planet", "Lava Planet", "Jellyfish Night", "Fire Bird", "White Storm", "Eclipse", "Black Hole", "Living Aurora", "Spiral Galaxy", "Cyberspace", "Whale Ocean", "Sky Islands", "Balloon Sunset", "Ringed Planet");
         o(SPOTIFY, "Spotify HUD", "Cover", "Progress bar", "Background opacity", "Position X", "Position Y", "Spotify Lyrics", "Lyrics size", "Position", "Distance", "How far to the side", "Height", "Rainbow", "Words still to come", "Word by word", "Word speed", "Timing (if they are early / late)", "Font", "Bold", "Italic", "Underlined", "ALL CAPS", "Text shadow", "Outline around the letters", "Box behind the text", "Box opacity", "Box padding", "Box border", "Show the next line", "Next line size", "Next line visible", "Effect speed", "Effect strength", "New line comes in", "Come-in time", "Old line goes away", "Go-away time", "Karaoke");
         o(BLOCK, "Gradient (secondary color)", "Rainbow", "Enable mod rendering", "Show vanilla outline", "Pulse (breathing opacity)", "On players", "On mobs too", "Fill on players", "2nd / 3rd layer on players", "Speed", "Delay", "Saturation", "Brightness", "Opacity", "Mode", "Shape style", "Face mode", "Glide to the next block", "Grow in", "Fade in", "Animation speed");
         o(FONTS, "Bold text", "Italic text", "Underlined text", "Menu opacity", "Corner radius", "Snow in menu");

@@ -63,6 +63,7 @@ final class Previews {
                 case ExtrasPanel.SFIX -> sfix(x, y, w);
                 case ExtrasPanel.AURA -> aura(x, y, w);
                 case ExtrasPanel.TITLE -> title(x, y, w);
+                case ExtrasPanel.MTRAIL -> { if (Config.get().mtrail.on) MouseTrail.demo(Ui.g, x, y, w, H); else Ui.textC("Mouse Trail is off", x + w / 2, y + H / 2 - 4, 0xFF777A90); }
                 case ExtrasPanel.CLEANF3 -> f3(x, y, w);
                 case ExtrasPanel.ZOOM -> zoom(x, y, w);
                 case ExtrasPanel.WAVY -> wavy(x, y, w);
@@ -127,7 +128,7 @@ final class Previews {
             || tab == ExtrasPanel.SCHAT || tab == ExtrasPanel.WAYPOINTS || tab == ExtrasPanel.ARMORT || tab == ExtrasPanel.CHATK
             || tab == ExtrasPanel.CPVP || tab == ExtrasPanel.SOUNDS || tab == ExtrasPanel.SKY || tab == ExtrasPanel.DURA
             || tab == ExtrasPanel.PARTS || tab == ExtrasPanel.SHADE || tab == ExtrasPanel.FULLB || tab == ExtrasPanel.SFIX
-            || tab == ExtrasPanel.AURA || tab == ExtrasPanel.TITLE || tab == ExtrasPanel.CLEANF3 || tab == ExtrasPanel.ZOOM
+            || tab == ExtrasPanel.AURA || tab == ExtrasPanel.MTRAIL || tab == ExtrasPanel.TITLE || tab == ExtrasPanel.CLEANF3 || tab == ExtrasPanel.ZOOM
             || GENERIC.containsKey(tab);
     }
 
@@ -1004,14 +1005,15 @@ final class Previews {
         int sw = Math.min(w - 12, 220), sx = x + (w - sw) / 2, sy = y + 12, sh = H - 18;
         if (c.cleanTitle) {
             Ui.fill(sx, sy, sw, sh, 0xFF0C0C0C);
-            Ui.textC("XLetxzX Visual´s", sx + sw / 2, sy + 10, 0xFFFFFFFF);
-            String[] bt = {"Play", "Options", "Quit"};
-            for (int i = 0; i < 3; i++) {
-                int bw = 80, bx = sx + sw / 2 - bw / 2, by = sy + 26 + i * 18;
-                boolean hv = (System.currentTimeMillis() / 900) % 3 == i;   // the hover slide, one button after the other
-                int off = hv && c.slideButtons ? 4 : 0;
-                Ui.rrect(bx + off, by, bw, 14, 3, hv ? 0xFF2A2A2A : 0xFF1A1A1A);
-                Ui.textC(bt[i], bx + off + bw / 2, by + 3, 0xFFFFFFFF);
+            if (XTitleScreen.cfg().bg == 3) StarSky.live((star, px, py, z, col) -> { if (star) MouseTrail.star(Ui.g, sx + px, sy + py, z * 0.7f, col); }, sw, sh, 0, 0, System.currentTimeMillis(), 0.8f);
+            Ui.textC("XLetxzX Visual´s", sx + sw / 2, sy + 5, XTitleScreen.cfg().gold ? Ui.mix(XTitleScreen.GOLD, 0xFFFFFFFF, (float) (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 650.0))) : 0xFFFFFFFF);
+            String[] bt = {"Singleplayer", "Multiplayer", "Mods", "Options", "Quit"};
+            for (int i = 0; i < 5; i++) {
+                int bw = i < 3 ? 130 : 63, bx = sx + sw / 2 - 65 + (i == 4 ? 67 : 0), by = sy + 18 + Math.min(i, 3) * 15 + (i > 2 ? 4 : 0);
+                boolean hv = (System.currentTimeMillis() / 900) % 5 == i;   // under the mouse, one button after the other
+                Ui.rrect(bx, by, bw, 13, 3, hv ? 0xFF8A7A66 : 0xFF4C4238);
+                Ui.rrect(bx + 1, by + 1, bw - 2, 11, 2, hv ? 0xFF3A3028 : 0xFF1A1511);
+                Ui.textC(Ui.fit(bt[i], bw - 6), bx + bw / 2 + (hv ? 2 : 0), by + 3, 0xFFFFFFFF);
             }
         } else {
             scene(sx, sy, sw, sh);

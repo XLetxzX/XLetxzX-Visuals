@@ -533,9 +533,10 @@ public class Config {
         public int speed = 100;                        // percent
         public int color1 = 0xFFFFFFFF, color2 = 0xFFFFC84A, button = 0xFFFFC84A;
         public boolean rainbow = false, useAccent = true, line = false;
-        public int skin = 1;                           // your skin on the title screen: 0 off, 1 right, 2 left
+        public int skin = 2;                           // your skin on the title screen: 0 off, 1 right, 2 left (user 2026-12-30: left for everybody)
         public boolean rainbow2 = false;               // rainbow of the second word (rainbow = the first one)
-        public int bg = 0;                             // title screen background: 0 = clean dark, 1 = your head + floating squares, 2 = own picture
+        public boolean gold = true;                    // the whole title in moving gold and white (off as soon as a colour is picked)
+        public int bg = 3;                             // title screen background: 0 = clean dark, 1 = your head + floating squares, 2 = own picture, 3 = stars
         public String bgImage = "";                    // picture of "XLetxzX Backgrounds" for bg 2
         public int ver = 0;                            // settings version: below 2 = old save, gets the calm defaults once
     }
@@ -553,6 +554,16 @@ public class Config {
         public int spread = 100, rise = 0, colorSpeed = 100;   // percent
     }
     public Trail trail = new Trail();
+
+    /** Mouse Trail (Extras): a glowing line behind the mouse in menus. */
+    public static class MTrail {
+        public boolean on = true, glow = true, stars = true;
+        public int where = 1;                       // 0 start screen, 1 menus (not inventories and chat), 2 everywhere
+        public int mode = 0;                        // 0 one colour, 1 two colours, 2 rainbow
+        public int color = 0xFFFFC84A, color2 = 0xFFFF5FB4;
+        public int length = 100, width = 100, speed = 100;   // percent
+    }
+    public MTrail mtrail = new MTrail();
 
     /** Custom scoreboard (sidebar). */
     public static class Sb {
@@ -1272,6 +1283,7 @@ public class Config {
         cos.fix();
         if (cos.effect == null) cos.effect = "";
         if (trail == null) trail = new Trail();
+        if (mtrail == null) mtrail = new MTrail();
         if (cos.cape == null) cos.cape = "";
         if (cos.pets == null) cos.pets = new ArrayList<>();
         if (chatKeys == null) chatKeys = new ChatKeys();

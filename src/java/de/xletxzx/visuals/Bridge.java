@@ -98,11 +98,11 @@ public final class Bridge {
     private static void turn(net.minecraft.client.model.geom.ModelPart p, float x, float y, float z) { p.xRot = x; p.yRot = y; p.zRot = z; }
 
     /** Pose of the skin: t = seconds since the movement started (below 0 = stands still), headX / headY = where the head looks. */
-    private static void pose(net.minecraft.client.model.geom.ModelPart r, float t, float headX, float headY) {
+    static void pose(net.minecraft.client.model.geom.ModelPart r, float t, float headX, float headY) {
         float br = t < 0 ? 0 : (float) Math.sin(t * 1.9) * 0.035f, rest = t < 0 ? 0 : 0.07f;
         float rx = 0, rz = rest + br, lx = 0, lz = -rest - br, leg = 0, body = 0;
         if (t >= 0) {
-            float c = t % 16f;
+            float c = t % 19f;
             float wave = part(c, 0.3f, 3.0f), walk = part(c, 5.0f, 9.0f), cheer = part(c, 11.5f, 14.0f);
             // waves with one arm
             rz += wave * (2.45f + 0.32f * (float) Math.sin(t * 9.5));
@@ -112,6 +112,9 @@ public final class Bridge {
             // both arms up
             float up = cheer * (2.7f + 0.18f * (float) Math.sin(t * 11));
             rz += up; lz -= up;
+            // both arms to the front (the picture of the user, 2026-12-31)
+            float front = part(c, 14.6f, 18.2f) * (1.0f + 0.06f * (float) Math.sin(t * 3));
+            rx -= front; lx -= front;
         }
         turn(r.getChild("head"), headX, headY, 0);
         turn(r.getChild("body"), 0, body, 0);
@@ -126,6 +129,35 @@ public final class Bridge {
         float v = Math.max(0f, Math.min(1f, Math.min(c - from, to - c) / 0.35f));
         return v * v * (3 - 2 * v);
     }
+    //#if MC >= 1.21.9
+    /** Your own skin with cape and model as Minecraft knows it, also without a world. Null = not there yet. */
+    static net.minecraft.world.entity.player.PlayerSkin mySkin() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (skinLookup == null) skinLookup = mc.getSkinManager().createLookup(mc.getGameProfile(), false);
+        return skinLookup.get();
+    }
+    //#endif
+    private static boolean skinAsked;
+    /** While Minecraft is still loading: your skin is fetched already, so it is there when the title screen opens. */
+    static void warmSkin(net.minecraft.client.Minecraft mc) {
+        if (skinAsked) return;
+        skinAsked = true;
+        Thread t = new Thread(() -> {
+            try {
+                mc.getGameProfile();             // can wait for the internet, so not in the game thread
+                mc.execute(Bridge::skinInfo);
+            } catch (Throwable ignored) {}
+        }, "XLetxzX skin");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Is your own skin there? false = still Minecraft's standard one (Steve, Alex ...). */
+    static boolean skinReady() {
+        String s = skinInfo();
+        return s != null && !s.contains("textures/entity/");
+    }
+
     /** Your skin texture id and model: "namespace:path|slim" or "...|wide" (null when not known yet). */
     public static String skinInfo() {
         try {

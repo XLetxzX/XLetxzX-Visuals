@@ -24,14 +24,12 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MenuScreen extends Screen {
     private static final Identifier LOGO = Identifier.fromNamespaceAndPath("xletxzx", "icon.png");
-    private static final String VERSION = "1.5";
+    private static final String VERSION = "2.0";
     private static final String DISCORD_URL = "https://discord.gg/kwnCPZ4YKe";
 
     private static final String[] TABS = {"HOME", "TXT", "EXTRAS"};
@@ -1126,7 +1124,7 @@ public class MenuScreen extends Screen {
             de.xletxzx.visuals.XTitleScreen.round(ctx, A[0] + 8, A[1] + 5, 5, 4, 2, (glow << 24) | 0x3DDC84, false);
             ctx.drawString(font, lit(s), A[0] + 18, A[1] + 3, tc(0xFFE6E8F0), false);
         }
-        // (version + Christmas countdown are on the Settings page now)
+        // (the version is on the Settings page now)
     }
 
     /** Area of the start page the current tour step points at (window coordinates). */
@@ -4403,14 +4401,9 @@ public class MenuScreen extends Screen {
                 int cx = (regionStart + regionEnd) / 2;
                 int gy = H < 300 ? 25 : 28;
                 int by = Math.max(80, H / 2 - 10 - (H < 300 ? 28 : 0));
-                panel(ctx, cx - 115, by - 62, 230, gy * 2 + 22 + 62 + 32, acc);
-                drawCentered(ctx, "XLetxzX Visual´s", cx, by - 50, acc);
-                drawCentered(ctx, "v" + VERSION, cx, by - 38, 0xFF8888AA);
-                java.time.LocalDateTime now = java.time.LocalDateTime.now();
-                java.time.LocalDateTime xmas = java.time.LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
-                if (now.isAfter(xmas)) xmas = xmas.plusYears(1);
-                java.time.Duration d = java.time.Duration.between(now, xmas);
-                drawCentered(ctx, "Christmas in " + d.toDays() + "d " + d.toHoursPart() + "h " + d.toMinutesPart() + "m", cx, by - 24, 0xFFFFD27A);
+                panel(ctx, cx - 115, by - 54, 230, gy * 2 + 22 + 54 + 32, acc);
+                drawCentered(ctx, "XLetxzX Visual´s", cx, by - 42, acc);
+                drawCentered(ctx, "v" + VERSION, cx, by - 28, 0xFF8888AA);
             } else {
                 drawCentered(ctx, who, 20 + img / 2, top + boxH + 8, 0xFFFFFFFF);
                 drawHomeHead(ctx, owner, onl, hovA, acc, t, lmx, lmy);
@@ -4429,15 +4422,9 @@ public class MenuScreen extends Screen {
             ctx.pose().translate((float) (SET_X - 20), 0f);
             drawSection(ctx, "LANGUAGES", LANG_Y - 14, 190);
             ctx.pose().popMatrix();
-            // version and the Christmas countdown (was at the bottom of the start page)
+            // version
             int iy = 201;
-            if (iy + 10 < H - 26) {
-                LocalDateTime now = LocalDateTime.now();
-                LocalDateTime xmas = LocalDateTime.of(now.getYear(), 12, 25, 0, 0);
-                if (now.isAfter(xmas)) xmas = xmas.plusYears(1);
-                Duration d = Duration.between(now, xmas);
-                ctx.drawString(font, lit("v" + VERSION + "  ·  Christmas in " + d.toDays() + "d " + d.toHoursPart() + "h"), 20, iy, tc(0xB0FFFFFF), false);
-            }
+            if (iy + 10 < H - 26) ctx.drawString(font, lit("v" + VERSION), 20, iy, tc(0xB0FFFFFF), false);
         } else if (page == PRESETS) {
             ctx.drawString(font, lit("Presets"), 90, 40, tc(0xFFFFFFFF), false);
         } else if (page == CREDITS) {
@@ -4473,6 +4460,30 @@ public class MenuScreen extends Screen {
             ctx.drawString(font, lit("Changelog"), 90, 40, tc(0xFFFFFFFF), false);
             String[] log = {
                 "v" + VERSION + " - XLetxzX Visual´s",
+                "* Version 2.0",
+                "* Cosmetics: all kinds (Capes, Wings, Hats ...) are on the left next to your figure, each one has its own colour, and the background is calm and clean now",
+                "* Emotes: you can click the places of the small wheel now - your skin plays that emote, a free place lets you pick one",
+                "- The Christmas countdown is gone everywhere",
+                "+ Extras > Custom Sky: four real 3D skies that move - Whale Ocean (whales, manta rays and fish under water), Sky Islands with waterfalls, Balloon Sunset and Ringed Planet with flying rocks",
+                "* Title screen: only your own skin is shown now, without cape, shoulder buddies and other cosmetics",
+                "+ Title screen: your whole figure is there - with your cape, shoulder buddies, body effects and everything else from Cosmetics",
+                "* Title screen: your name is below your skin in Minecraft's own white letters, without the thin line",
+                "+ Joining a server, loading a world and the short messages have the background of the title screen too",
+                "+ Your own background picture is already there on the loading screen when Minecraft starts",
+                "+ Options, Mods and the other menus outside of a world have the same background as the title screen",
+                "- Title screen: the Minecraft Realms button is gone",
+                "* Title screen: your name is much further below your skin now",
+                "+ Title screen: new sky with more in it - fine clouds of colour, many stars, two constellations (one is an X), shooting stars and golden dust that rises",
+                "+ The loading screen of Minecraft has the same moving sky, it goes over into the title screen without a jump",
+                "! Title screen: the night sky is much cleaner - one smooth dark colour, few small stars, almost none behind the title and the buttons",
+                "! Clean start: the loading screen is dark instead of red and goes over into the title screen faster, stars and your skin are there at once",
+                "! Title screen: your skin stands a bit higher, your name and the thin line are below it now",
+                "- Title screen: the small line with the version is gone",
+                "+ Title screen: a dark night sky with twinkling stars and shooting stars (button bottom left: Stars, Dark, Head or your own picture)",
+                "+ Title screen: the title moves in gold and white, your skin stands on the left with your name and a thin line above it",
+                "+ Mouse Trail (Extras > View): a glowing line with small stars follows your mouse in the menus - every colour, two colours or rainbow, length, thickness and where it is shown",
+                "* Title screen: new buttons (dark glass with a thin line), Minecraft Realms is there too, Options and Quit Game are next to each other",
+                "* Languages: the names of the whole mod are now translated into German, Spanish, Polish, French, Italian and Russian, items use Minecraft's own names",
                 "* Version 1.5",
                 "! Chat command: /xv opens the menu now (before: /XLetxzXVisuals)",
                 "! Simply No Shading: works again when the pack of the mod was missing in the pack list, right pack number for 26.4, clouds in 1.21.4",

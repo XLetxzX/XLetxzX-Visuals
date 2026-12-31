@@ -50,6 +50,7 @@ TEXT.put(ExtrasPanel.CCODE, "Type in the code of a creator and get their icon. W
         TEXT.put(ExtrasPanel.EMOTES, "Your player dances, waves or claps. Open the wheel in the game with the emote key and click an emote. Walking for half a second stops it. Players with the mod near you see it too, and you see theirs.");
         TEXT.put(ExtrasPanel.WAVY, "Capes move like real cloth when you walk, jump or turn.");
         TEXT.put(ExtrasPanel.ICONT, "Choose the icon of the mod: star, or star with hat.");
+        TEXT.put(ExtrasPanel.MTRAIL, "A glowing line follows your mouse in the menus. Pick any colour you like, or rainbow.");
         TEXT.put(ExtrasPanel.AURA, "Leaves particles behind you while you walk. Only you see them.");
         TEXT.put(ExtrasPanel.NEA, "More natural movements, for example when eating, climbing or rowing a boat.");
         TEXT.put(ExtrasPanel.NICK, "Shows you with another name. Only you see it, others still see your real name.");

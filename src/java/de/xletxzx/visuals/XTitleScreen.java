@@ -15,8 +15,9 @@ import java.util.Map;
 
 /**
  * The clean XLetxzX Visual´s title screen: big animated title instead of the Minecraft logo,
- * Singleplayer, Multiplayer, then Mods, Options, Quit; your head left of Singleplayer opens the
- * XLetxzX menu; Discord bottom right, a plain black background. No Realms, no copyright, no version, no language / accessibility icons.
+ * below it Singleplayer, Multiplayer, Mods and a bit lower Options and Quit (dark glass with a thin line, Minecraft's
+ * own font and words, so they are right in every language - user 2026-12-30); your head left of Singleplayer opens the
+ * XLetxzX menu; Discord bottom right, a dark sky with stars (StarSky). Your skin stands left, your name and a thin line below it. No copyright, no language / accessibility icons.
  * The name is fixed; its colour: the small colour button bottom left.
  */
 public class XTitleScreen extends TitleScreen {
@@ -24,11 +25,12 @@ public class XTitleScreen extends TitleScreen {
     static final Identifier ICON = Identifier.fromNamespaceAndPath("xletxzx", "icon.png");
     static final Identifier DC = Identifier.fromNamespaceAndPath("xletxzx", "discord.png");
     /** Title and button fonts, one for every GUI scale (1 - 4): drawn exactly in screen pixels, so no jagged letters. */
-    private static final Style[] TITLES = new Style[5], BTNS = new Style[5];
+    private static final Style[] TITLES = new Style[5], BTNS = new Style[5], NAMES = new Style[5];
     static {
         for (int i = 1; i <= 4; i++) {
             TITLES[i] = Style.EMPTY.withFont(de.xletxzx.visuals.V.font(Identifier.fromNamespaceAndPath("xletxzx", "titlehd" + i)));
             BTNS[i] = Style.EMPTY.withFont(de.xletxzx.visuals.V.font(Identifier.fromNamespaceAndPath("xletxzx", "btnhd" + i)));
+            NAMES[i] = Style.EMPTY.withFont(de.xletxzx.visuals.V.font(Identifier.fromNamespaceAndPath("xletxzx", "namehd" + i)));
         }
     }
     /** Screen pixels per GUI point. */
@@ -68,10 +70,17 @@ public class XTitleScreen extends TitleScreen {
 
     @Override
     protected void init() {
-        opened = System.currentTimeMillis();
-        last = opened;
+        long now = System.currentTimeMillis();
         prevDown = true;   // a click that is still held from the screen before does not count here
+        if (V.overlay(Minecraft.getInstance()) != null) {   // the game starts: everything is there at once, nothing slides in or comes later
+            opened = now - 700;
+        } else if (now - last > 400) opened = now;          // only when it really opens, not when the window gets another size
+        last = now;
     }
+
+    // your skin is loaded from the internet: it is shown when it is there, not Steve first (after 3 seconds in any case)
+    private static boolean skinSeen;
+    private long skinAt;
 
     @Override
     public void tick() {}
@@ -92,7 +101,7 @@ public class XTitleScreen extends TitleScreen {
         return v;
     }
 
-    static Component btn(String s) { return Component.literal(s).withStyle(BTNS[Math.min(4, gs())]); }
+    static Component btn(String s) { return Component.literal(Tr.t(s)).withStyle(BTNS[Math.min(4, gs())]); }
 
     static Config.Title cfg() {
         Config.Title t = Config.get().title;
@@ -102,11 +111,18 @@ public class XTitleScreen extends TitleScreen {
             t.color1 = t.color2 = t.button = 0xFFFFFFFF; t.ver = 5; Config.save();
         }
         if (t.ver < 6) { t.color2 = t.color1; t.rainbow2 = t.rainbow; t.ver = 6; Config.save(); }   // each word has its own colour now
+        if (t.ver < 7) {   // user 2026-12-30: stars, the title in gold and white, the skin left - once for everybody
+            if (t.bg == 0) t.bg = 3;
+            if (t.skin == 1) t.skin = 2;
+            t.gold = true; t.ver = 7; Config.save();
+        }
         return t;
     }
     static int accent() { return 0xFF000000 | (Config.get().accent & 0xFFFFFF); }
     /** Colour of the buttons (hover fill, bar, borders). */
-    static int btnColor() { Config.Title t = cfg(); return t.useAccent ? accent() : 0xFF000000 | t.button; }
+    static int btnColor() { Config.Title t = cfg(); return t.gold ? GOLD : t.useAccent ? accent() : 0xFF000000 | t.button; }
+
+    static final int GOLD = 0xFFFFC23C;
 
     private final Mouse.Poll mouse = new Mouse.Poll(0);
 
@@ -119,18 +135,19 @@ public class XTitleScreen extends TitleScreen {
         float in = ease((now - opened) / 700f);   // everything slides in when the screen opens
         Config.Title tc = cfg();
 
-        drawBackground(g, tc, mx, my, now);
+        drawBackground(g, width, height, tc, mx, my, now, dt);
 
         boolean d = mouse.down();
-        boolean click = d && !prevDown && now - opened > 200;
+        boolean click = d && !prevDown && now - opened > 200 && V.overlay(mc) == null;   // not through the loading screen
         prevDown = d;
 
         // ---------------- layout: the wide title near the top, the buttons in the middle of the screen
         float ts = fitTitle();
         boolean small = height < 250;
-        int bw = 200, bh = small ? 18 : 22, gap = small ? 4 : 6, block = 4 * bh + 3 * gap;
+        boolean mods = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("modmenu");
+        int bw = 200, bh = small ? 18 : 20, gap = small ? 3 : 4, extra = small ? 5 : 12, rows = mods ? 4 : 3, block = rows * bh + (rows - 1) * gap + extra;
         int top = Math.max(10, (int) (height * 0.15f));
-        int under = top + Math.round(26 * ts) + 11 + 8;                        // title plus room for the small line above the buttons
+        int under = top + Math.round(26 * ts) + 8;                             // below the title
         int by = Math.max(under + (small ? 12 : 22), (height - block) / 2 + 16);
         // low window: everything moves up a little, so Quit Game stays visible
         int up = Math.max(0, by + block + 8 - height);
@@ -147,14 +164,9 @@ public class XTitleScreen extends TitleScreen {
         drawTitle(g, tc, (mx - cx) / ts, (my - ty) / ts, now, dt, in);
         g.pose().popMatrix();
 
-        // small line right above the buttons: version and Minecraft version
-        Component ic = btn("v" + OnlineCounter.VERSION + "  ·  Minecraft " + Updater.mcVersion());
-        g.drawString(font, ic, cx - font.width(ic) / 2, by - (small ? 13 : 16) + (int) ((1 - in) * 30), Ui.alpha(0xFF767676, a), false);
-
-        // ---------------- buttons: Singleplayer, Multiplayer right under it, then Mods / Options and Quit Game
+        // ---------------- buttons: Singleplayer, Multiplayer, Mods (no Realms: user 2026-12-31), a bit lower Options and Quit Game next to each other
         int bx = cx - bw / 2, y = by + (int) ((1 - in) * 30);
-        boolean mods = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("modmenu");
-        if (button(g, "Singleplayer", "Singleplayer", bx, y, bw, bh, a, mx, my, click, dt, false, true)) act = "Singleplayer";
+        if (glass(g, "menu.singleplayer", "Singleplayer", bx, y, bw, bh, a, mx, my, click, dt)) act = "Singleplayer";
         // your head left of Singleplayer, as high as the button, no box: opens the XLetxzX menu; it grows a little under the mouse
         float hs = Math.max(1, bh * gs() / 8) * 8f / gs();                     // whole screen pixels, so its squares stay even
         float hx = bx - 8 - hs, hy = y + (bh - hs) / 2f;
@@ -167,22 +179,31 @@ public class XTitleScreen extends TitleScreen {
         g.pose().popMatrix();
         if (hh && click) act = "Mod";
         y += bh + gap;
-        if (button(g, "Multiplayer", "Multiplayer", bx, y, bw, bh, a, mx, my, click, dt, false, false)) act = "Multiplayer";
+        if (glass(g, "menu.multiplayer", "Multiplayer", bx, y, bw, bh, a, mx, my, click, dt)) act = "Multiplayer";
         y += bh + gap;
-        int half = mods ? (bw - gap) / 2 : bw;
-        if (mods && button(g, "Mods", "Mods", bx, y, half, bh, a, mx, my, click, dt, false, false)) act = "Mods";
-        if (button(g, "Options", "Options", bx + bw - half, y, half, bh, a, mx, my, click, dt, false, false)) act = "Options";
-        y += bh + gap;
-        if (button(g, "Quit Game", "Quit Game", bx, y, bw, bh, a, mx, my, click, dt, false, false)) act = "Quit Game";
+        if (mods) {
+            if (glass(g, "modmenu.title", "Mods", bx, y, bw, bh, a, mx, my, click, dt)) act = "Mods";
+            Emoji.draw(g, "gem", bx + bw - 14, y + (bh - 8) / 2f, 8, Ui.alpha(0xFFFFFFFF, a));
+            y += bh + gap;
+        }
+        y += extra;
+        int half = (bw - gap) / 2;
+        if (glass(g, "menu.options", "Options", bx, y, half, bh, a, mx, my, click, dt)) act = "Options";
+        if (glass(g, "menu.quit", "Quit Game", bx + bw - half, y, half, bh, a, mx, my, click, dt)) act = "Quit Game";
 
         // ---------------- your own skin next to the buttons: it waves, walks on the spot, cheers and looks at the mouse
-        if (tc.skin != 0) {
+        if (tc.skin != 0 && !skinSeen && (Bridge.skinReady() || now - opened > 3000)) {
+            skinSeen = true;
+            if (V.overlay(mc) == null) skinAt = now;
+        }
+        if (tc.skin != 0 && skinSeen) {
+            float sin = Math.min(in, ease((now - skinAt) / 600f));
             boolean right = tc.skin == 1;
             int ax = right ? cx + bw / 2 + 14 : 14, aw = (right ? width - 14 : (int) hx - 14) - ax;   // free room beside the buttons
             int ay = Math.max(8, top + Math.round(26 * ts) + 4 + up), ah = height - 44 - ay;            // below the title, above the corner buttons
-            int sh = Math.min(ah, Math.min(300, (int) (aw * 1.05f)));
+            int sh = Math.min(ah - 20, Math.min(300, (int) (aw * 1.05f)));                              // 20: your name below it
             if (sh >= 70) {
-                int scx = ax + aw / 2, sw = Math.min(aw, sh), sy0 = ay + (ah - sh) / 2 + (int) ((1 - in) * 30);
+                int scx = ax + aw / 2, sw = Math.min(aw, sh), sy0 = ay + Math.max(0, (ah - sh - 20) / 2) - Math.min(10, sh / 16) + (int) ((1 - sin) * 30);
                 boolean over = mx >= scx - sh / 5 && mx < scx + sh / 5 && my >= sy0 && my < sy0 + sh;
                 if (over && click && !colOpen) skinFrom = now - 200;   // a click: waves again
                 float look = (mx - scx) / (float) width, lookY = (my - (sy0 + sh * 0.2f)) / (float) height;
@@ -190,8 +211,15 @@ public class XTitleScreen extends TitleScreen {
                 skinPitch += (lookY - skinPitch) * Math.min(1f, dt * 6f);
                 long sinceClick = now - skinFrom;
                 if (skinFrom == 0) { skinFrom = now; sinceClick = 0; }
-                Bridge.drawSkin(g, scx - sw / 2, sy0, scx + sw / 2, sy0 + sh, -4f, skinYaw + (right ? -14f : 14f), 0.84f,
-                    sinceClick / 1000f, Math.max(-0.5f, Math.min(0.5f, skinPitch * 0.9f)), Math.max(-0.7f, Math.min(0.7f, (float) Math.toRadians(-skinYaw * 0.6f))));
+                float turn = skinYaw + (right ? -14f : 14f), hx2 = Math.max(-0.5f, Math.min(0.5f, skinPitch * 0.9f)), hy2 = Math.max(-0.7f, Math.min(0.7f, (float) Math.toRadians(-skinYaw * 0.6f)));
+                // only the player's own skin, no cape and no cosmetics (user 2026-12-31)
+                boolean there = Bridge.drawSkin(g, scx - sw / 2, sy0, scx + sw / 2, sy0 + sh, -4f, turn, 0.84f, sinceClick / 1000f, hx2, hy2);
+                if (there) {   // the feet are at 96 % of the box; the name below them like in the picture of the user (2026-12-31), but never on the corner buttons
+                    int slide = (int) ((1 - sin) * 30), room = Math.min(aw, sh), side = Math.max(110, font.width(mc.getUser().getName()) + 60) / 2;
+                    boolean free = right ? scx + side < width - 110 : scx - side > 70;       // room beside the corner buttons: it may go down to the edge
+                    int ny = Math.min(sy0 - slide + Math.round(sh * 0.96f) + Math.max(10, Math.round(sh * 0.06f)), height - (free ? 20 : 50));
+                    nameTag(g, mc.getUser().getName(), scx, ny + slide, room, (int) (sin * 255));
+                }
             }
         }
 
@@ -252,12 +280,14 @@ public class XTitleScreen extends TitleScreen {
     private int side;   // which word gets the colour: 0 = XLetxzX, 1 = Visual´s, 2 = both
 
     private void setColour(Config.Title tc, int rgb) {
+        tc.gold = false;
         tc.useAccent = false;
         if (side != 1) { tc.color1 = tc.button = 0xFF000000 | rgb; tc.rainbow = false; }
         if (side != 0) { tc.color2 = 0xFF000000 | rgb; tc.rainbow2 = false; }
     }
 
     private boolean isColour(Config.Title tc, int rgb) {
+        if (tc.gold) return false;
         boolean one = !tc.rainbow && (tc.color1 & 0xFFFFFF) == rgb, two = !tc.rainbow2 && (tc.color2 & 0xFFFFFF) == rgb;
         return side == 0 ? one : side == 1 ? two : one && two;
     }
@@ -267,7 +297,12 @@ public class XTitleScreen extends TitleScreen {
         boolean h = mx >= x && mx < x + w && my >= y && my < y + 18;
         rr(g, x, y, w, 18, 5, Ui.alpha(on ? 0xFFE6E6E6 : h ? 0xFF2A2A2A : 0xFF1A1A1A, a));
         Component t = btn(s);
-        g.drawString(font, t, x + w / 2 - font.width(t) / 2, y + 5, Ui.alpha(on ? 0xFF0C0C0C : 0xFFFFFFFF, a), false);
+        float sc = Math.min(1f, (w - 6) / (float) Math.max(1, font.width(t)));   // longer words in other languages stay inside
+        g.pose().pushMatrix();
+        g.pose().translate(sc == 1f ? x + w / 2 - font.width(t) / 2 : x + 3, y + 5 + (1 - sc) * 4);
+        g.pose().scale(sc, sc);
+        g.drawString(font, t, 0, 0, Ui.alpha(on ? 0xFF0C0C0C : 0xFFFFFFFF, a), false);
+        g.pose().popMatrix();
         return h && click;
     }
 
@@ -312,15 +347,16 @@ public class XTitleScreen extends TitleScreen {
         }
         iy += 12 + 8;
 
-        // ---- rainbow / reset of the chosen word
+        // ---- rainbow of the chosen word / the whole title in moving gold and white
         int bw2 = (fw - gp) / 2;
-        boolean rb = side == 0 ? tc.rainbow : side == 1 ? tc.rainbow2 : tc.rainbow && tc.rainbow2;
+        boolean rb = !tc.gold && (side == 0 ? tc.rainbow : side == 1 ? tc.rainbow2 : tc.rainbow && tc.rainbow2);
         if (chip(g, "Rainbow", x + pad, iy, bw2, rb, mx, my, click, a)) {
+            tc.gold = false;
             if (side != 1) tc.rainbow = !rb;
             if (side != 0) tc.rainbow2 = !rb;
             Config.save();
         }
-        if (chip(g, "Reset", x + pad + bw2 + gp, iy, bw2, false, mx, my, click, a)) { setColour(tc, 0xFFFFFF); Config.save(); }
+        if (chip(g, "Gold", x + pad + bw2 + gp, iy, bw2, tc.gold, mx, my, click, a)) { tc.gold = true; Config.save(); }
         iy += 18 + 10;
 
         // ---- your skin beside the buttons
@@ -380,7 +416,8 @@ public class XTitleScreen extends TitleScreen {
     private long bgListAt;
 
     /** The chosen background: clean dark, your head with floating squares, or your own picture (darkened, so the buttons stay easy to read). */
-    private void drawBackground(GuiGraphics g, Config.Title tc, int mx, int my, long now) {
+    private static void drawBackground(GuiGraphics g, int width, int height, Config.Title tc, int mx, int my, long now, float dt) {
+        if (tc.bg == 3 && stars(g, width, height, mx, my, now, dt)) return;
         if (tc.bg == 1) { background(g, width, height, mx, my, now); return; }
         if (tc.bg == 2 && de.xletxzx.visuals.menu.BgImages.draw(g, tc.bgImage, 0, 0, width, height)) {
             g.fill(0, 0, width, height, 0x8C000000);
@@ -390,6 +427,156 @@ public class XTitleScreen extends TitleScreen {
         cleanBackground(g, width, height);
     }
 
+    private static long menuLast;
+    private static boolean menuBroken;
+
+    /** Our background was drawn right now: no blur and no dark layer over it. */
+    public static boolean menuJustDrawn() { return System.currentTimeMillis() - menuLast < 50; }
+
+    /** The same background for Options, Mods and the other menus outside of a world (MenuSkyMixin). false: Minecraft draws its own one. */
+    public static boolean menuBackground(GuiGraphics g) {
+        if (menuBroken || !TitleGuard.on()) return false;
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            int w = g.guiWidth(), h = g.guiHeight();
+            //#if MC >= 26.1
+            //$$ int mx = (int) mc.mouseHandler.getScaledXPos(mc.getWindow()), my = (int) mc.mouseHandler.getScaledYPos(mc.getWindow());
+            //#else
+            int mx = (int) (mc.mouseHandler.xpos() * w / Math.max(1, mc.getWindow().getScreenWidth())), my = (int) (mc.mouseHandler.ypos() * h / Math.max(1, mc.getWindow().getScreenHeight()));
+            //#endif
+            long now = System.currentTimeMillis();
+            float dt = Math.min(0.1f, (now - menuLast) / 1000f);
+            menuLast = now;
+            drawBackground(g, w, h, cfg(), mx, my, now, dt);
+            return true;
+        } catch (Throwable t) {
+            menuBroken = true;
+            System.err.println("[XLetxzX] background of the menus: " + t);
+            return false;
+        }
+    }
+
+    // everything that stands still is one picture as big as the window; a new one only when the window has another size
+    private static Identifier sky;
+    private static int skyW, skyH, seenW, seenH;
+    private static long seenAt, skySince;
+    private static volatile boolean skyBroken, skyBusy;
+    private static volatile com.mojang.blaze3d.platform.NativeImage skyMade;
+    private static float moveX, moveY;
+
+    /** Makes the picture when there is none yet or the window has another size - in the background, so nothing stands still meanwhile. */
+    private static void sky(int width, int height, long now) {
+        com.mojang.blaze3d.platform.NativeImage img = skyMade;
+        if (img != null) {
+            skyMade = null;
+            Identifier id = Identifier.fromNamespaceAndPath("xletxzx", "dyn/title_sky");
+            int iw = img.getWidth(), ih = img.getHeight();
+            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "xletxzx sky", img));
+            sky = id; skyW = iw; skyH = ih;
+            if (skySince == 0) skySince = now;
+            skyBusy = false;
+        }
+        int s = gs(), e = StarSky.EDGE, w = (width + 2 * e) * s, h = (height + 2 * e) * s;
+        if (w != seenW || h != seenH) { seenW = w; seenH = h; seenAt = now; }
+        if (skyBusy || skyBroken || width < 1 || height < 1 || sky != null && (w == skyW && h == skyH || now - seenAt <= 300)) return;   // not again and again while the window is pulled
+        skyBusy = true;
+        Thread t = new Thread(() -> {
+            try {
+                int[] px = StarSky.bake(w, h, s);
+                com.mojang.blaze3d.platform.NativeImage made = new com.mojang.blaze3d.platform.NativeImage(w, h, false);
+                for (int y = 0, k = 0; y < h; y++) for (int x = 0; x < w; x++) made.setPixel(x, y, px[k++]);
+                skyMade = made;
+            } catch (Throwable x) {
+                skyBroken = true;   // the plain dark one is shown
+                System.err.println("[XLetxzX] stars: " + x);
+            }
+        }, "XLetxzX sky");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Is this sky the chosen background? Then the loading screen of Minecraft has it too. */
+    public static boolean skyOn() {
+        try {
+            if (!TitleGuard.on()) return false;
+            Config.Title t = cfg();
+            return t.bg == 3 && !skyBroken || t.bg == 2 && !pictureBroken && t.bgImage != null && !t.bgImage.isEmpty();
+        } catch (Throwable t) { return false; }
+    }
+
+    /** The sky on the loading screen: the same picture at the same place as on the start screen, so nothing jumps in between. a = 0..1. */
+    public static void loadingSky(GuiGraphics g, float a) {
+        long now = System.currentTimeMillis();
+        if (cfg().bg == 2) { loadingPicture(g, a, now); return; }        try {
+            sky(g.guiWidth(), g.guiHeight(), now);
+            drawSky(g, g.guiWidth(), g.guiHeight(), now, a);
+        } catch (Throwable t) {
+            skyBroken = true;
+            System.err.println("[XLetxzX] stars on the loading screen: " + t);
+        }
+    }
+
+    private static boolean pictureBroken;
+    private static long pictureSince;
+
+    /** Your own picture on the loading screen, as dark as on the title screen; it is read next to the loading and comes softly. */
+    private static void loadingPicture(GuiGraphics g, float a, long now) {
+        int w = g.guiWidth(), h = g.guiHeight();
+        try {
+            String name = cfg().bgImage;
+            boolean there = de.xletxzx.visuals.menu.BgImages.ready(name);
+            if (there && pictureSince == 0) pictureSince = now;
+            float in = there ? ease((now - pictureSince) / 600f) : 0;
+            if (in < 1) g.fill(0, 0, w, h, Ui.alpha(0xFF08080C, (int) (a * 255)));
+            if (!there) return;
+            de.xletxzx.visuals.menu.BgImages.drawTinted(g, name, w, h, Ui.alpha(0xFF737373, (int) (a * in * 255)));   // 0x73 = what the dark layer (0x8C) leaves
+            g.fillGradient(0, h / 2, w, h, 0x00000000, Ui.alpha(0xFF000000, (int) (a * in * 0xB4)));
+        } catch (Throwable t) {
+            pictureBroken = true;
+            System.err.println("[XLetxzX] picture on the loading screen: " + t);
+        }
+    }
+
+    private static void drawSky(GuiGraphics g, int width, int height, long now, float a) {
+        float in = sky == null ? 0 : ease((now - skySince) / 600f);   // comes softly the first time
+        if (in < 1) g.fill(0, 0, width, height, Ui.alpha(0xFF08080C, (int) (a * 255)));
+        if (sky == null) return;
+        int s = gs(), e = StarSky.EDGE, w = (width + 2 * e) * s, h = (height + 2 * e) * s;
+        g.pose().pushMatrix();
+        g.pose().scale(1f / s, 1f / s);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sky, Math.round((moveX * 4 - e) * s), Math.round((moveY * 4 - e) * s), 0f, 0f, w, h, skyW, skyH, skyW, skyH, Ui.alpha(0xFFFFFFFF, (int) (a * in * 255)));
+        g.pose().popMatrix();
+        StarSky.live((star, x, y, size, c) -> { if (star) MouseTrail.star(g, x, y, size, c); else MouseTrail.dot(g, x, y, size, c); }, width, height, moveX * 8, moveY * 8, now, a * in);
+    }
+
+    private static boolean stars(GuiGraphics g, int width, int height, int mx, int my, long now, float dt) {
+        if (skyBroken) return false;
+        try {
+            sky(width, height, now);
+            if (V.overlay(Minecraft.getInstance()) == null) {   // it follows the mouse a little, but stands still until the loading screen is gone
+                float tx = (mx / (float) Math.max(1, width) - 0.5f) * -2f, ty = (my / (float) Math.max(1, height) - 0.5f) * -2f;
+                moveX += (Math.max(-1, Math.min(1, tx)) - moveX) * Math.min(1f, dt * 4f);
+                moveY += (Math.max(-1, Math.min(1, ty)) - moveY) * Math.min(1f, dt * 4f);
+            }
+            drawSky(g, width, height, now, 1f);
+            return true;
+        } catch (Throwable t) {
+            skyBroken = true;   // the plain dark one is shown
+            System.err.println("[XLetxzX] stars: " + t);
+            return false;
+        }
+    }
+
+    /** Your name below your skin: Minecraft's own letters, white with a shadow, no line (picture of the user, 2026-12-31). y = its top. */
+    private void nameTag(GuiGraphics g, String name, int cx, int y, int room, int a) {
+        int s = gs(), w = font.width(name);
+        float sc = Math.min(1f, room / (float) Math.max(1, w));   // a long name in a small window
+        g.pose().pushMatrix();
+        g.pose().translate(Math.round((cx - w * sc / 2f) * s) / (float) s, y);
+        g.pose().scale(sc, sc);
+        g.drawString(font, name, 0, 0, Ui.alpha(0xFFFFFFFF, a), true);
+        g.pose().popMatrix();
+    }
     /** Small picture icon (frame, sun, hill) for the background button, 12 x 10. */
     private static void pictureIcon(GuiGraphics g, int x, int y, int c) {
         g.fill(x, y, x + 12, y + 1, c); g.fill(x, y + 9, x + 12, y + 10, c);
@@ -413,9 +600,10 @@ public class XTitleScreen extends TitleScreen {
 
         g.drawString(font, btn("Background"), x + pad, iy, Ui.alpha(0xFFA0A0A0, a), false);
         iy += 12;
-        int hw = (fw - gp) / 2;
-        if (chip(g, "Dark", x + pad, iy, hw, tc.bg == 0, mx, my, click, a)) { tc.bg = 0; Config.save(); }
-        if (chip(g, "Head", x + pad + hw + gp, iy, hw, tc.bg == 1, mx, my, click, a)) { tc.bg = 1; Config.save(); }
+        int hw = (fw - 2 * gp) / 3;
+        if (chip(g, "Stars", x + pad, iy, hw, tc.bg == 3, mx, my, click, a)) { tc.bg = 3; Config.save(); }
+        if (chip(g, "Dark", x + pad + hw + gp, iy, hw, tc.bg == 0, mx, my, click, a)) { tc.bg = 0; Config.save(); }
+        if (chip(g, "Head", x + pad + 2 * (hw + gp), iy, hw, tc.bg == 1, mx, my, click, a)) { tc.bg = 1; Config.save(); }
         iy += 18 + 10;
 
         g.drawString(font, btn("Your pictures"), x + pad, iy, Ui.alpha(0xFFA0A0A0, a), false);
@@ -511,11 +699,19 @@ public class XTitleScreen extends TitleScreen {
             lift[i] += (target - lift[i]) * Math.min(1f, dt * 10f);
             boolean one = i < FIRST;   // XLetxzX, then Visual´s
             int col = (one ? tc.rainbow : tc.rainbow2) ? Ui.hsv((float) (((now - opened) / 1000.0 * 0.06 + i * 0.03) % 1.0), 0.45f, 1f) : 0xFF000000 | (one ? tc.color1 : tc.color2);
+            float shine = 0;
+            if (tc.gold) {   // gold and white flow through the letters, now and then a light runs over them
+                double t = (now - opened) / 1000.0;
+                float f = (float) (0.5 + 0.5 * Math.sin(t * 1.5 - i * 0.42));
+                shine = Math.max(0f, 1f - Math.abs(i - (float) ((t % 4.5) / 1.5 * (NAME.length() + 5) - 3)) / 2.4f);
+                col = Ui.mix(Ui.mix(GOLD, 0xFFFFFFFF, f * f * (3 - 2 * f)), 0xFFFFFFFF, shine);
+            }
             // slides in single screen pixels: smooth while it moves, sharp when it stands still
             int px = Math.max(gs(), titleFont);
             g.pose().pushMatrix();
             g.pose().translate(0f, Math.round(-lift[i] * 7f * px) / (float) px);
             g.drawString(font, c, x, 0, Ui.alpha(col, alpha), false);
+            if (shine > 0.05f && NAME.charAt(i) != ' ') MouseTrail.star(g, x + cw - 2, -15, 15 * shine, Ui.alpha(0xFFFFF3D0, (int) (alpha * shine)));
             g.pose().popMatrix();
             x += cw + space(i);
         }
@@ -545,6 +741,27 @@ public class XTitleScreen extends TitleScreen {
         Component t = btn(label);
         int tx = x + bw / 2 - font.width(t) / 2 + Math.round(v * 5);
         g.drawString(font, t, tx, y + (bh - 8) / 2, Ui.alpha(text, a), false);
+        return h && click;
+    }
+
+    /**
+     * Button of the start screen: dark glass, a thin warm line around it, white Minecraft letters with a shadow. Under the mouse
+     * the line gets the colour of the buttons and the text slides a little. key = Minecraft's own word (right in every language).
+     */
+    private boolean glass(GuiGraphics g, String key, String id, int x, int y, int bw, int bh, int a, int mx, int my, boolean click, float dt) {
+        if (a < 8) return false;
+        boolean h = mx >= x && mx < x + bw && my >= y && my < y + bh;
+        float v = hv(id, h, dt);
+        rr(g, x, y, bw, bh, 5, Ui.alpha(Ui.mix(0xFF1A1511, 0xFF3A3028, v), (int) (a * 0.82f)));
+        border(g, x, y, bw, bh, 5, Ui.alpha(Ui.mix(0xFF4C4238, btnColor(), v * 0.85f), a));
+        Component t = Component.translatable(key);
+        int tw = font.width(t), room = bw - 12 - (id.equals("Mods") ? 24 : 0);
+        float sc = Math.min(1f, room / (float) Math.max(1, tw));   // a very long word is made smaller
+        g.pose().pushMatrix();
+        g.pose().translate(x + bw / 2f - tw * sc / 2f + Math.round(v * 4), y + (bh - 8 * sc) / 2f);
+        g.pose().scale(sc, sc);
+        g.drawString(font, t, 0, 0, Ui.alpha(Ui.mix(0xFFE4E0DC, 0xFFFFFFFF, v), a), true);
+        g.pose().popMatrix();
         return h && click;
     }
 

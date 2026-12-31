@@ -19,7 +19,7 @@
 // Before compiling, the preprocessor copies src/java into versions/<mc>/build/pp and blanks out the parts that
 // are not for this version (line numbers stay the same, so compile errors point to the right line in src/).
 //
-// Build all:   gradlew buildAll         -> build/libs/XLetxzX-Visuals-1.5-<mc>.jar for every version
+// Build all:   gradlew buildAll         -> build/libs/XLetxzX-Visuals-2.0-<mc>.jar for every version
 // Build one:   gradlew :1.21.4:modJar
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' apply false
@@ -254,7 +254,7 @@ subprojects { p ->
                 it.name + ' ' + java.security.MessageDigest.getInstance('SHA-256').digest(it.bytes).encodeHex().toString()
             }.join('\n') + '\n', 'UTF-8')
         }
-        // Fabric loads the highest version when two files are in the mods folder: 1.5.<yyMMdd>.<HHmm>, so the newest build wins
+        // Fabric loads the highest version when two files are in the mods folder: 2.0.<yyMMdd>.<HHmm>, so the newest build wins
         String bn = rootProject.file('src/res/xletxzx_build.txt').text.trim()
         String modV = rootProject.mod_version + '.' + bn.substring(2, 8) + '.' + (bn.substring(8) as int)
         inputs.property('v', modV)
@@ -265,7 +265,7 @@ subprojects { p ->
     }
     jar { exclude 'com/terraformersmc/**' }
 
-    // the finished jar of this version -> Projekt/build/libs/XLetxzX-Visuals-1.5-<mc>.jar
+    // the finished jar of this version -> Projekt/build/libs/XLetxzX-Visuals-2.0-<mc>.jar
     tasks.register('modJar', Copy) {
         def src = remap ? tasks.named('remapJar') : tasks.named('jar')
         dependsOn src

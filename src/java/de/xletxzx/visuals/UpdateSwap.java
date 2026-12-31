@@ -75,7 +75,7 @@ public final class UpdateSwap {
         return l;
     }
 
-    /** Old name or "... (1).jar" -> "XLetxzX-Visuals-1.5-1.21.11.jar"; a name the player made up stays. */
+    /** Old name or "... (1).jar" -> "XLetxzX-Visuals-2.0-1.21.11.jar"; a name the player made up stays. */
     static String niceName(String n) {
         if (!n.endsWith(".jar") || !n.startsWith(OldName.JAR) && !n.startsWith("XLetxzX-Visuals-")) return n;
         if (n.startsWith(OldName.JAR)) n = "XLetxzX-Visuals-" + n.substring(OldName.JAR.length());

@@ -15,14 +15,14 @@ import java.util.Set;
 
 /** EXTRAS content of the XLetxzX menu (drawn inside the menu window). */
 final class ExtrasPanel {
-    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58, CSKY = 59, SWINGSP = 60, ISCALE = 61, LINK = 62, CCODE = 63, SHULK = 64;
+    static final int HUD = 1, FEATURES = 2, TWEAKS = 3, PERF = 4, PACKLIST = 5, BLOCK = 6, FONTS = 7, CROSS = 8, HIT = 9, NICK = 10, ITEMHL = 11, SCORE = 12, SHIELD = 13, PHYS = 14, BLUR = 15, SATU = 16, CPVP = 17, OPAC = 18, VIEWMODEL = 19, SPOTIFY = 20, KILL = 21, POP = 22, SKY = 23, HAND = 24, CHAMS = 25, SFIX = 26, SHADE = 27, FULLB = 28, NAMES = 29, DURA = 30, PARTS = 31, ARMORT = 32, GLOWT = 33, CHATK = 34, COS = 35, AURA = 36, TITLE = 37, EFFECTS = 38, SOUNDS = 39, WAYPOINTS = 40, LOOT = 41, DISC = 42, SCHAT = 43, NEA = 44, DROPS = 45, CLEANF3 = 46, DROPT = 47, GLOWH = 48, INVSEE = 49, ZOOM = 50, ICONT = 51, GAMES = 52, CHATH = 53, CHIT = 54, ANAMES = 55, FREELOOK = 56, WAVY = 57, EMOTES = 58, CSKY = 59, SWINGSP = 60, ISCALE = 61, LINK = 62, CCODE = 63, SHULK = 64, MTRAIL = 65;
     /** The Extras: 12 cards, in each one 4 or 5 pages (user 2026-12-22). A new page goes into one of these groups. Performance, Link and Creator Code are cards that open their page at once (user 2026-12-24). */
     static final String[] GROUP = {"Screen", "View", "PvP", "Hand", "Armor and shield", "Items", "World", "Light and colours", "Motion", "Player", "Names", "Chat and server", "Performance", "Link", "Creator Code"};
     private static final String[] GROUP_GLYPH = {"monitor", "eye", "swords", "hand", "shield", "box", "globe", "bulb", "wind", "cape", "tag", "chat", "rocket", "discord", "key"};
     private static int[][] GROUP_TABS = groups();
     private static int[][] groups() { return new int[][]{
         visibleTabs(new int[]{HUD, SCORE, SPOTIFY, CLEANF3, SHULK}),
-        visibleTabs(new int[]{CROSS, ZOOM, FREELOOK, TWEAKS}),
+        visibleTabs(new int[]{CROSS, ZOOM, FREELOOK, TWEAKS, MTRAIL}),
         visibleTabs(new int[]{CPVP, POP, CHAMS, EFFECTS, SOUNDS}),
         visibleTabs(new int[]{HAND, VIEWMODEL, SWINGSP, GLOWH, OPAC}),
         visibleTabs(new int[]{ARMORT, SHIELD, SFIX, DURA}),
@@ -42,9 +42,9 @@ final class ExtrasPanel {
     private static int[] visibleTabs(int[] all) {
         return java.util.Arrays.stream(all).filter(t -> t != CSKY || CustomSky.available()).toArray();
     }
-    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed", "Item Scale", "Link", "Creator Code", "Shulker Box Tooltip"};
-    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket","#box","#discord","#key","#box"};
-    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3, 0xFF7DA8FF, 0xFFD94BFF, 0xFF3DDC84, 0xFF5865F2, 0xFFFFC83D, 0xFFB07CFF};
+    static final String[] TABS = {"", "HUD Modules", "Features", "Tweaks", "Performance", "Pack list", "Block Highlight", "Fonts", "Crosshair", "Hit Color", "Nick", "Item Highlighter", "Scoreboard", "Shield Status", "Item Physics", "Motion Blur", "Colour Saturation", "CPvP", "Opacity Editor", "View Model", "Spotify HUD + Lyrics", "Kill Animation", "Pop Counter", "Skys", "Small Handheld Items", "Pop Chams", "Shield Fixes", "Simply No Shading", "Fullbright", "Names", "Durability Guard", "Particles", "Armor HUD", "Glow Items", "Chat Hotkeys", "Cosmetics", "Aura", "Title Screen", "Effects", "Sounds", "Waypoints", "Fancy Loot", "Disconnect Cooldown", "Second Chat", "Not Enough Animations", "Item drops", "Clean F3", "Drop Tweaks", "Glow outline", "Invsee Counter", "Zoom", "Icon", "Games", "Chat Heads", "Cleaner Hit", "Animated Names", "Freelook", "Wavy Capes", "Emotes", "Custom Sky", "Custom Swingspeed", "Item Scale", "Link", "Creator Code", "Shulker Box Tooltip", "Mouse Trail"};
+    static final String[] GLYPH = {"","#grid","#star","#sliders","#rocket","#folder","#frame","#font","#crosshair","#impact","#cool","#marker","#board","#shield","#box","#wind","#palette","#swords","#eye","#camera","#note","#skull","#minus","#cloud","#hand","#ghost","#shieldcheck","#moon","#bulb","#tag","#hammer","#sparkles","#armor","#gem","#keycap","#crown","#comet","#monitor","#bomb","#speaker","#pin","#gift","#door","#chat","#dance","#drop","#code","#lock","#atom","#folder","#camera","#star","#hammer","#smile","#swords","#rainbow","#eye","#cape","#dance","#moon","#rocket","#box","#discord","#key","#box","#mouse"};
+    private static final int[] GCOL = {0, 0xFF3D8BFF, 0xFFFFB02E, 0xFFFF5C5C, 0xFFFF8A3D, 0xFFB07CFF, 0xFF3DD5FF, 0xFFFF4FA3, 0xFF3DDC84, 0xFFFF5C5C, 0xFFFFB02E, 0xFF3DD5FF, 0xFFB07CFF, 0xFF3D8BFF, 0xFFFFB02E, 0xFF3DD5FF, 0xFFFF4FA3, 0xFFFF5C5C, 0xFFB07CFF, 0xFF3DDC84, 0xFF1DB954, 0xFFFF4040, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFB07CFF, 0xFF3D8BFF, 0xFF9A9CB8, 0xFFFFC83D, 0xFF3DD5FF, 0xFFFF8A3D, 0xFFFFB02E, 0xFF3DD5FF, 0xFF3DDC84, 0xFFFFB02E, 0xFFFF4FA3, 0xFFB07CFF, 0xFFFFC84A, 0xFFB48CFF, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DD5FF, 0xFFFF5C5C, 0xFF3DDC84, 0xFFFFB02E, 0xFFB07CFF, 0xFF7DD3FC, 0xFFFFC83D, 0xFFB07CFF, 0xFF3DDC84, 0xFF3D8BFF, 0xFFFFC83D, 0xFFFFD24A, 0xFF3DDC84, 0xFF3DD5FF, 0xFFFFC83D, 0xFF56C8FF, 0xFFB07CFF, 0xFFFF4FA3, 0xFF7DA8FF, 0xFFD94BFF, 0xFF3DDC84, 0xFF5865F2, 0xFFFFC83D, 0xFFB07CFF, 0xFFFFC84A};
     private static final String[] MODES = {"Text", "Border", "Background"};
 
     static int tab = HUD;
@@ -108,6 +108,7 @@ final class ExtrasPanel {
             packs(cx, cy, cw, ch);
         } else {
             viewTop = cy; viewBot = cy + ch;
+            if (tab == COS) Ui.rrect(cx - 8, cy - 4, cw + 16, ch + 8, 8, Ui.alpha(Ui.surface(), 240));   // calm background: the world does not shine through here
             Ui.clip(cx - 2, cy - 2, cw + 4, ch + 4);
             int end;
             // "how it looks" picture at the top of the page (HUD Modules has the HUD Editor instead)
@@ -165,6 +166,7 @@ final class ExtrasPanel {
                 case DROPT: end = dropTweaksTab(cx, py, cw); break;
                 case INVSEE: end = invseeTab(cx, py, cw); break;
                 case SHULK: end = shulkTab(cx, py, cw); break;
+                case MTRAIL: end = mouseTrailTab(cx, py, cw); break;
                 case ZOOM: end = zoomTab(cx, py, cw); break;
                 case ICONT: end = iconTab(cx, py, cw); break;
                 case GAMES: end = gamesTab(cx, py, cw); break;
@@ -227,7 +229,7 @@ final class ExtrasPanel {
      * Config.seenNew). For a page that gets something new later, give it a NEW tag (e.g. "nea2") and it shows again.
      */
     static final java.util.Map<Integer, String> NEW_TAG = newTags(
-        COS, "art2", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", CCODE, "new1", ANAMES, "prem1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", SHULK, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
+        COS, "art2", TWEAKS, "inv1", AURA, "ego1", FREELOOK, "new1", WAVY, "new1", EMOTES, "dance1", CSKY, "new1", SWINGSP, "new1", ISCALE, "new1", LINK, "new1", CCODE, "new1", ANAMES, "prem1", ICONT, "new1", GAMES, "new1", CHATH, "new1", ZOOM, "new1", DROPT, "lock1", CHIT, "bed1", GLOWH, "world1", INVSEE, "new1", SHULK, "new1", MTRAIL, "new1", EFFECTS, "snd1", POP, "set1", CROSS, "set1", ITEMHL, "set1", PHYS, "set1");
 
     private static java.util.Map<Integer, String> newTags(Object... kv) {
         java.util.Map<Integer, String> m = new java.util.HashMap<>();
@@ -524,7 +526,7 @@ final class ExtrasPanel {
 
     /** Text on the right of a page in the list: on / off or how many are on. */
     private String count(int i, int hudOn) {
-        return i == ISCALE ? (Config.get().iscale.on ? "on" : "off") : i == SWINGSP ? (Config.get().swing.on || Config.get().swing.fovOn ? "on" : "off") : i == CSKY ? (Config.get().csky.on ? "on" : "off") : i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
+        return i == MTRAIL ? (Config.get().mtrail.on ? "on" : "off") : i == ISCALE ? (Config.get().iscale.on ? "on" : "off") : i == SWINGSP ? (Config.get().swing.on || Config.get().swing.fovOn ? "on" : "off") : i == CSKY ? (Config.get().csky.on ? "on" : "off") : i == ZOOM ? (Config.get().zm.on ? "on" : "off") : i == HUD ? hudOn + "/" + listedHud()
                 : i == FEATURES ? featuresOn() + "/2" : i == KILL ? (Config.get().kill.on ? "on" : "off") : i == SOUNDS ? (Sounds.cfg().on ? (Sounds.cfg().hit.values().stream().filter(v -> v != null && !v.isEmpty()).count() + Sounds.cfg().ev.values().stream().filter(v -> v != null && !v.isEmpty()).count()) + " set" : "off") : i == EFFECTS ? ((Config.get().kill.on ? 1 : 0) + (KillFx.fx().mace.on ? 1 : 0) + (KillFx.fx().pop.on ? 1 : 0)) + "/3" : i == POP ? (Config.get().cpvp.popCounter ? "on" : "off") : i == SKY ? String.valueOf(Skys.found.size()) : i == SPOTIFY ? ((Config.get().hud.get("spotify").on ? 1 : 0) + (Config.get().hud.get("lyrics").on ? 1 : 0)) + "/2" : i == TWEAKS ? tweaksOn() + "/5" : i == BLOCK ? blockOn() + "/4" : i == CROSS ? (Config.get().cross.on ? "on" : "off") : i == HIT ? (Config.get().hit.on ? "on" : "off") : i == NICK ? (Config.get().nick.on ? "on" : "off") : i == NAMES ? (Config.get().names.own ? "on" : "off") : i == ANAMES ? (!NameAnim.unlocked() ? "locked" : NameAnim.selfOn() ? "on" : "off") : i == SCORE ? (Config.get().sb.replace ? "on" : "off") : i == DURA ? (Config.get().dur.on ? "on" : "off") : i == ARMORT ? (Config.get().hud.get("armor").on ? "on" : "off") : i == CHATK ? Config.get().chatKeys.list.size() + "/10" : i == WAYPOINTS ? (Waypoints.cfg().on ? String.valueOf(Waypoints.cfg().list.size()) : "off") : i == COS ? cosOn() : i == AURA ? (Config.get().trail.on ? "on" : "off") : i == TITLE ? (Config.get().cleanTitle ? "on" : "off") :i == GLOWT ? (Config.get().hud.get("glow").on ? "on" : "off") :i == PARTS ? String.valueOf(partsOff()) :i == ITEMHL ? (Config.get().ihl.on ? "on" : "off") : i == SHIELD ? (Config.get().shield.on ? "on" : "off") : i == PHYS ? (Config.get().phys.on ? "on" : "off") : i == LOOT ? (Config.get().loot.on ? "on" : "off") : i == DISC ? (Config.get().dc.on ? "on" : "off") : i == NEA ? (Config.get().nea.on ? "on" : "off") : i == GLOWH ? (Config.get().glowH.on ? "on" : "off") : i == SHULK ? (ShulkerTip.active() ? "on" : "off") : i == INVSEE ? (Config.get().invsee.on ? String.valueOf(Config.get().invsee.items.size()) : "off") : i == DROPT ? (Config.get().dropT.on ? String.valueOf(Config.get().dropT.items.size()) : "off") : i == CLEANF3 ? (Config.get().f3.on ? "on" : "off") : i == DROPS ? ((Config.get().hud.get("glow").on ? 1 : 0) + (Config.get().loot.on ? 1 : 0)) + "/2" : i == SCHAT ? (Config.get().schat.on ? String.valueOf(Config.get().schat.wins.size()) : "off") : i == BLUR ? (Config.get().post.blurOn ? "on" : "off") : i == SATU ? (Config.get().post.satOn ? "on" : "off") : i == CPVP ? cpvpOn() + "/7" : i == CHAMS ? (Config.get().cpvp.popChams ? "on" : "off") : i == SFIX ? (Config.get().shieldFix.on ? "on" : "off") : i == SHADE ? (Config.get().light.noShade ? "on" : "off") : i == FULLB ? (Config.get().light.fullbright ? "on" : "off") : i == HAND ? handOn() + "/6" : i == OPAC ? (Config.get().opac.any() ? "on" : "off") : i == VIEWMODEL ? (Config.get().vm.on ? "on" : "off") : i == CCODE ? (CreatorCodes.active() == null ? "" : CreatorCodes.active().name()) : i == ICONT ? new String[]{"star", "hat", "Kai", "DX", "XLetxzX"}[ModLogo.now()] : i == GAMES ? (Auction.state == Auction.State.RUNNING ? "live" : "") : i == CHATH ? ((Config.get().chatHeads.star ? 1 : 0) + (Config.get().chatHeads.ownHead ? 1 : 0)) + "/2" : i == CHIT ? (Config.get().chit.on || Config.get().chit.bedrock || Config.get().chit.old ? "on" : "off") : "";
     }
 
@@ -2973,8 +2975,8 @@ private int featuresOn() {
     private boolean cosTile(int x, int y, int sz, boolean on, String name) {
         if (y + sz < viewTop || y > viewBot) return false;
         boolean hv = Ui.hover(x, y, sz, sz) && Ui.hover(x, viewTop, sz, viewBot - viewTop);
-        Ui.rrect(x, y, sz, sz, 5, hv ? 0xFF2C3040 : 0xFF1B1E29);
-        Ui.g.fillGradient(x + 1, y + 1, x + sz - 1, y + sz / 2, 0x14FFFFFF, 0x00FFFFFF);
+        Ui.rrect(x, y, sz, sz, 5, tab == COS ? cosBack(cosColor(cosCat), hv) : hv ? 0xFF2C3040 : 0xFF1B1E29);
+        if (tab != COS) Ui.g.fillGradient(x + 1, y + 1, x + sz - 1, y + sz / 2, 0x14FFFFFF, 0x00FFFFFF);
         int fr = on ? 0xFF3DDC84 : hv ? 0x88FFFFFF : 0x30FFFFFF;
         Ui.border(x, y, sz, sz, fr);
         if (on) Ui.border(x + 1, y + 1, sz - 2, sz - 2, 0xAA3DDC84);
@@ -3047,7 +3049,7 @@ private int featuresOn() {
             boolean cape = k.slot.equals("cape");   // capes have no size or look of their own
             String cur = cape ? (c.cape == null ? "" : c.cape) : c.slot.getOrDefault(k.slot, "");
             boolean on = k.key.equals(cur), hv = Ui.hover(bx, by, cw, ch) && Ui.hover(bx, viewTop, cw, viewBot - viewTop);
-            Ui.rrect(bx, by, cw, ch, 6, hv ? 0xFF22252F : 0xFF1A1C24);
+            Ui.rrect(bx, by, cw, ch, 6, cosBack(cosColor(cosCat), hv));
             if (k.fresh() || on) Ui.grad(bx + 2, by + ch / 3, cw - 4, ch - ch / 3 - 16, 0x0032D27A, on ? 0x5032D27A : 0x2432D27A);
             if (k.shape == null) {   // "Nothing": a crossed circle
                 int r = cw / 7, mx = bx + cw / 2, my = by + cw / 2;
@@ -3061,7 +3063,7 @@ private int featuresOn() {
                     Ui.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, id, bx + 2, by + 2, 0f, 0f, cw - 4, cw - 4, t, t, t, t);
                 } catch (Throwable ignored) {}
             }
-            Ui.fill(bx + 1, by + ch - 16, cw - 2, 15, 0x30FFFFFF);
+            Ui.fill(bx + 1, by + ch - 16, cw - 2, 15, 0x40000000);
             Ui.textC(Ui.fit(k.name, cw - 8), bx + cw / 2, by + ch - 12, on ? 0xFF3DDC84 : 0xFFFFFFFF);
             Ui.border(bx, by, cw, ch, on ? 0xFF3DDC84 : hv ? 0x88FFFFFF : 0x22FFFFFF);
             boolean prem = PremiumThings.is(k.shape), lock = prem && !PremiumThings.can();   // role Premium: everybody sees them, dark and with a lock
@@ -3116,11 +3118,8 @@ private int featuresOn() {
     }
 
     /** Your player, turnable with the mouse, drawn by Minecraft itself (cape + cosmetics exactly like in the game). */
-    private int cosPreview(int x, int y, int w) {
-        int bw = Math.min(150, w / 2), bh = 180;
-        Ui.rrect(x, y, bw, bh, 4, 0xFF10121C);
-        Ui.border(x, y, bw, bh, 0x22FFFFFF);
-        Ui.g.fillGradient(x + 1, y + 1, x + bw - 1, y + bh - 1, 0xFF0B0E1E, 0xFF1A1530);
+    private void cosPreview(int x, int y, int bw, int bh) {
+        Ui.rrect(x, y, bw, bh, 8, cosBack(cosColor(cosCat), false));
         boolean hv = Ui.hover(x, y, bw, bh);
         if (hv && Ui.pressed) { Ui.pressed = false; cosDrag = true; cosLastMx = Ui.mx; }
         if (!Ui.down) cosDrag = false;
@@ -3130,64 +3129,94 @@ private int featuresOn() {
         boolean ok = false;
         try {
             Ui.g.enableScissor(x + 1, y + 1, x + bw - 1, y + bh - 1);
-            ok = Cosmetics3D.preview(x, y + 6, x + bw, y + bh - 4, 62, cosYaw);
+            ok = Cosmetics3D.preview(x, y + 6, x + bw, y + bh - 4, Math.min(62, bw * 45 / 100), cosYaw);
         } finally { try { Ui.g.disableScissor(); } catch (Throwable ignored) {} }
         if (!ok) Ui.textC("Join a world to see", x + bw / 2, y + bh / 2 - 4, Ui.muted());
-        int cx = x + bw + 10, cw = w - bw - 10;
-        Ui.text("Preview", cx, y + 2, Ui.text());
-        Ui.text(Ui.fit("Exactly like in the game. Drag to turn.", cw), cx, y + 14, Ui.muted());
-        int bwid = Math.min(70, (cw - 8) / 3);
-        if (Ui.button("Front", cx, y + 30, bwid, 16, false)) { cosYaw = 0; cosSpin = false; }
-        if (Ui.button("Side", cx + bwid + 4, y + 30, bwid, 16, false)) { cosYaw = 90; cosSpin = false; }
-        if (Ui.button("Back", cx + 2 * (bwid + 4), y + 30, bwid, 16, false)) { cosYaw = 180; cosSpin = false; }
-        cosSpin = tog("Turn by itself", cx, y + 54, cw, cosSpin);
+        int bwid = (bw - 8) / 3;
+        if (Ui.button("Front", x, y + bh + 4, bwid, 16, false)) { cosYaw = 0; cosSpin = false; }
+        if (Ui.button("Side", x + bwid + 4, y + bh + 4, bwid, 16, false)) { cosYaw = 90; cosSpin = false; }
+        if (Ui.button("Back", x + 2 * (bwid + 4), y + bh + 4, bw - 2 * (bwid + 4), 16, false)) { cosYaw = 180; cosSpin = false; }
+    }
+
+    /** What you wear right now, as many lines as there is room for. */
+    private void cosWearing(int cx, int y, int cw, int bottom) {
         Config.Cosmetics c = Config.get().cos;
-        c.animate = tog("Animations (wings, spinning ...)", cx, y + 76, cw, c.animate);
-        c.hideUnderHelmet = tog("Hide hat when wearing a helmet", cx, y + 98, cw, c.hideUnderHelmet);
-        Ui.text(Ui.fit("Wearing now:", cw), cx, y + 124, Ui.muted());
+        Ui.text(Ui.fit("Wearing now:", cw), cx, y, Ui.muted());
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < Cosmetics3D.SLOTS.length; i++) { String v = c.slot.get(Cosmetics3D.SLOTS[i]); if (v != null && !v.isEmpty()) sb.append(sb.length() > 0 ? ", " : "").append(Cosmetics3D.nameOf(v)); }
         if (c.cape != null && !c.cape.isEmpty()) sb.append(sb.length() > 0 ? ", " : "").append("Cape");
         String wear = sb.length() == 0 ? "nothing yet" : sb.toString();
-        int ly = y + 136;
-        while (!wear.isEmpty() && ly < y + bh) {   // simple line wrap
+        int ly = y + 12;
+        while (!wear.isEmpty() && ly + 9 <= bottom) {   // simple line wrap
             String line = Ui.fit(wear, cw);
             if (line.length() < wear.length()) { int sp = line.lastIndexOf(' '); if (sp > 4) line = wear.substring(0, sp); else line = wear.substring(0, Math.max(1, line.length())); }
             Ui.text(line, cx, ly, Ui.accent());
             wear = wear.substring(Math.min(wear.length(), line.length())).trim();
             ly += 10;
         }
-        return y + bh + 10;
     }
+
+    /** Every kind of cosmetic has its own colour (user 2026-12-31): its button, its cards and the box of the figure. */
+    private static int cosColor(String cat) {
+        return switch (cat) {
+            case "capes" -> 0xFFE5484D;
+            case "wings" -> 0xFF5B9DFF;
+            case "hat" -> 0xFF9A6BFF;
+            case "bandana" -> 0xFFFF7A45;
+            case "face" -> 0xFFC45CFF;
+            case "above" -> 0xFFFFD23D;
+            case "back" -> 0xFFE8963A;
+            case "body" -> 0xFFFF6FB0;
+            case "shoulder" -> 0xFF35C98A;
+            case "aura" -> 0xFF2FC6D9;
+            case "overlay" -> 0xFFF0B84A;
+            case "costume" -> 0xFF6CC04A;
+            case "weapon" -> 0xFFFF5A7A;
+            case "sky" -> 0xFF4FB8FF;
+            case "world" -> 0xFF2FB8A0;
+            case "effects" -> 0xFFA6D93A;
+            case "pets" -> 0xFFC79A6B;
+            default -> 0xFF8E9BB5;
+        };
+    }
+
+    /** One calm dark colour with a little of col in it, no pattern and no shine. */
+    private static int cosBack(int col, boolean hv) { return Ui.mix(0xFF161821, col, hv ? 0.36f : 0.22f); }
 
     private int cosTab(int x, int y, int w) {
         Config.Cosmetics c = Config.get().cos;
         y = header("#crown", "Cosmetics", "Capes, hats, wings, shoulder animals and pets - only you can see them", x, y, w);
-        Ui.rrect(x, y, w, 30, 4, 0x2232D27A);
-        Ui.text(Ui.fit("Only on your screen: other players never see this - not even other XLetxzX Visual´s users.", w - 16), x + 8, y + 5, 0xFF3DDC84);
-        Ui.text(Ui.fit("Cape not showing? Options > Skin Customization > Cape must be ON.", w - 16), x + 8, y + 17, Ui.muted());
-        y += 38;
-        y = cosPreview(x, y, w);
+        Ui.text(Ui.fit("Only on your screen: other players never see this - not even other XLetxzX Visual´s users.", w), x, y, Ui.muted());
+        Ui.text(Ui.fit("Cape not showing? Options > Skin Customization > Cape must be ON.", w), x, y + 11, Ui.muted());
+        y += 28;
 
-        // ---- sections: one at a time (Capes, Wings, Hats ...)
+        // ---- your figure on the right, on the left all kinds to click (Capes, Wings, Hats ...), one is open at a time
         String[][] cats = {{"capes", "Capes", "#cape"}, {"wings", "Wings", "#wings"}, {"hat", "Hats", "#hat"}, {"bandana", "Bandanas", "#bandana"}, {"face", "Face", "#glasses"},
             {"above", "Above Head", "#halo"}, {"back", "Back", "#bag"}, {"body", "Neck", "#scarf"}, {"shoulder", "Shoulders", "#bird"},
             {"aura", "Auras", "#atom"}, {"costume", "Costumes", "#creeper"}, {"weapon", "Weapons", "#impact"}, {"sky", "Skies", "#cloud"}, {"world", "World", "#wind"}, {"effects", "Effects", "#creeper"}, {"pets", "Pets", "#paw"}, {"files", "My Files", "#folder"}};
-        int cbw = Math.max(84, Math.min(118, (w - 3 * 4) / 4)), cx0 = x, cy0 = y;
+        int pw = Math.min(150, w / 3), rx = x, rw = w - pw - 10, ccols = rw >= 330 ? 3 : 2, crows = (cats.length + ccols - 1) / ccols;
+        int cbw = (rw - 4 * (ccols - 1)) / ccols, cx0 = rx, cy0 = y, bot = Math.max(y + 200, y + crows * 25 + 40);
+        cosPreview(x + w - pw, y, pw, bot - y - 20);
         for (String[] ct : cats) {
-            if (cx0 + cbw > x + w) { cx0 = x; cy0 += 24; }
-            boolean on = ct[0].equals(cosCat), hv = Ui.hover(cx0, cy0, cbw, 20);
-            Ui.rrect(cx0, cy0, cbw, 20, 4, on ? Ui.alpha(Ui.accent(), 150) : hv ? 0xFF2C3040 : 0xFF1B1E29);
-            Ui.border(cx0, cy0, cbw, 20, on ? 0xFF3DDC84 : 0x30FFFFFF);
-            badge(ct[2], 0xFF3DDC84, cx0 + 2, cy0 + 2);
+            if (cx0 + cbw > rx + rw) { cx0 = rx; cy0 += 25; }
+            boolean on = ct[0].equals(cosCat), hv = Ui.hover(cx0, cy0, cbw, 21);
+            int kc = cosColor(ct[0]);
+            Ui.rrect(cx0, cy0, cbw, 21, 6, on ? Ui.mix(0xFF161821, kc, 0.62f) : cosBack(kc, hv));
+            if (on) Ui.rrect(cx0, cy0 + 4, 2, 13, 1, 0xFFFFFFFF);
+            badge(ct[2], 0xFF3DDC84, cx0 + 4, cy0 + 3);
             boolean worn = cosWorn(ct[0], c);
-            Ui.text(Ui.fit(ct[1], cbw - 30), cx0 + 21, cy0 + 6, on || hv ? 0xFFFFFFFF : 0xFFDDDDEE);
-            if (ct[0].equals("costume") || ct[0].equals("weapon") || ct[0].equals("sky") || ct[0].equals("world")) NewMarks.option(COS, ct[1], cx0 + 22 + Ui.w(ct[1]), cy0 + 6, hv);
-            if (worn) Ui.rrect(cx0 + cbw - 7, cy0 + 3, 4, 4, 2, 0xFF3DDC84);
+            Ui.text(Ui.fit(ct[1], cbw - 34), cx0 + 24, cy0 + 7, on || hv ? 0xFFFFFFFF : 0xFFE4E6F0);
+            if (ct[0].equals("costume") || ct[0].equals("weapon") || ct[0].equals("sky") || ct[0].equals("world")) NewMarks.option(COS, ct[1], cx0 + 25 + Ui.w(ct[1]), cy0 + 7, hv);
+            if (worn) Ui.rrect(cx0 + cbw - 8, cy0 + 4, 4, 4, 2, 0xFF3DDC84);
             if (hv && Ui.pressed) { Ui.pressed = false; cosCat = ct[0]; }
             cx0 += cbw + 4;
         }
-        y = cy0 + 30;
+        cosWearing(rx, cy0 + 30, rw, bot);
+        y = bot + 10;
+        boolean wide = w >= 430; int half = wide ? (w - 20) / 2 : w;
+        cosSpin = tog("Turn by itself", x, y, half, cosSpin); if (!wide) y += 20;
+        c.animate = tog("Animations (wings, spinning ...)", wide ? x + half + 20 : x, y, half, c.animate); y += 20;
+        c.hideUnderHelmet = tog("Hide hat when wearing a helmet", x, y, half, c.hideUnderHelmet); y += 22;
         String catName = "";
         for (String[] ct : cats) if (ct[0].equals(cosCat)) catName = ct[1];
         y = section(catName, x, y, w);
@@ -3459,6 +3488,31 @@ private int featuresOn() {
             case "aura": return !c.slot.getOrDefault("aura", "").isEmpty() || (c.bodyAura != null && !c.bodyAura.isEmpty());
             default: return !c.slot.getOrDefault(cat, "").isEmpty();
         }
+    }
+
+    // ================================================================ MOUSE TRAIL
+    private int mouseTrailTab(int x, int y, int w) {
+        Config.MTrail t = Config.get().mtrail;
+        y = header("#mouse", "Mouse Trail", "A glowing line behind your mouse", x, y, w);
+        t.on = togD("Mouse Trail", "Follows your mouse in the menus. Only on your screen.", x, y, w, t.on); y += 32;
+
+        y = section("Colour", x, y, w);
+        t.mode = modes(MouseTrail.COLOURS, t.mode, x, y, w); y += 26;
+        if (t.mode != 2) { t.color = colourRow("mtc1", t.mode == 1 ? "First colour" : "Colour", t.color, x, y, w); y = nextY + 2; }
+        if (t.mode == 1) { t.color2 = colourRow("mtc2", "Second colour", t.color2, x, y, w); y = nextY + 2; }
+        if (t.mode == 2) { t.speed = sl("mtsp", "Colour speed", t.speed + " %", x, y, w, t.speed, 10, 400); y += 28; }
+
+        y = section("Look", x, y, w);
+        t.length = sl("mtl", "Length", t.length + " %", x, y, w, t.length, 25, 300); y += 28;
+        t.width = sl("mtw", "Thickness", t.width + " %", x, y, w, t.width, 30, 300); y += 30;
+        t.glow = togD("Glow", "A soft light around the line.", x, y, w, t.glow); y += 30;
+        t.stars = togD("Small stars", "Little stars fall off the line when you move the mouse.", x, y, w, t.stars); y += 32;
+
+        y = section("Where", x, y, w);
+        t.where = modes(MouseTrail.WHERE, t.where, x, y, w); y += 24;
+        Ui.text(Ui.fit(t.where == 0 ? "Only on the start screen." : t.where == 1 ? "In all menus, but not in inventories and the chat." : "Also in inventories, chests and the chat.", w), x, y, Ui.muted()); y += 18;
+        if (Ui.button("Reset", x, y, w, 16, false)) { boolean on = t.on; Config.get().mtrail = new Config.MTrail(); Config.get().mtrail.on = on; toast("Mouse Trail reset."); }
+        return y + 28;
     }
 
     // ================================================================ AURA (trail)

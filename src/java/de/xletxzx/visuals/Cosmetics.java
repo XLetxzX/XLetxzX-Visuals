@@ -256,7 +256,7 @@ public final class Cosmetics {
     /** Seconds for the moving pictures (starts again after an hour, so the numbers stay exact). */
     static float artTime() { return (System.currentTimeMillis() % 3600000L) / 1000f; }
     private static void moveCape(Minecraft mc) {
-        if (capeArt == null || capeTex == null || mc.player == null || !Config.get().cos.animate) return;
+        if (capeArt == null || capeTex == null || mc.player == null && !(V.screen(mc) instanceof XTitleScreen) || !Config.get().cos.animate) return;
         if (V.screen(mc) == null && mc.options.getCameraType().isFirstPerson()) return;
         NativeImage img = capeTex.getPixels();
         if (img == null) return;

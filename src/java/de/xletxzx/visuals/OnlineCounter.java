@@ -25,7 +25,7 @@ public final class OnlineCounter {
     private OnlineCounter() {}
 
     static final String URL = "https://xletxzx-online.xletxzx-xletxzx.workers.dev";
-    static final String VERSION = "1.5";
+    static final String VERSION = "2.0";
     /** every 20 s "I am still here" - the server counts you as offline 60 s after the last one ("live" versions) */
     // 2026-12-20: the free Cloudflare plan allows 100,000 requests a day for ALL players together - 5 s pings and a
     // 1 s owner list used 67,000 by the afternoon. Now: ping every 30 s (the server counts you online for 60 s),

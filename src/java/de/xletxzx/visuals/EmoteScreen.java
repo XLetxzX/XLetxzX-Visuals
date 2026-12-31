@@ -104,7 +104,8 @@ final class EmoteScreen extends Screen {
     void pickFor(int slot) { pickSlot = slot; }
 
     /** Opened with the + of the wheel: all 9 places at the top - pick a place, then the emote for it. */
-    private boolean wheelEdit;
+    private boolean wheelEdit, pickHere;   // pickHere: a free place of the small wheel was clicked, this screen stays open
+    private int wheelHover = -1;
     void editWheel() { wheelEdit = true; pickSlot = 0; }
 
     private void list() {
@@ -154,17 +155,29 @@ final class EmoteScreen extends Screen {
             if (Ui.button("Change", rx + 14 + hw, by, hc, 18, false)) { open(Emotes.isCustom(sel) ? sel : Emotes.copy(sel)); return; }
             // the wheel: 8 small places - click one to put the chosen emote there
             int wcx = rx + rw / 2, wcy = ry + rh - wheelH / 2 - 6, wr = 30;
-            Ui.textC(choosing ? "Click a place" : Tr.t("Your wheel") + " (" + Bridge.emoteKeyName() + ")", wcx, wcy - wr - 23, choosing ? Ui.accent() : 0xFFC9CBDA);   // above the places, not between them
+            Config.EmoteDef over = wheelHover < 0 ? null : Emotes.byId(Emotes.wheel().get(wheelHover));
+            wheelHover = -1;
+            Ui.textC(choosing ? "Click a place" : over != null ? Ui.fit(over.name, rw - 16) : Tr.t("Your wheel") + " (" + Bridge.emoteKeyName() + ")", wcx, wcy - wr - 23, choosing ? Ui.accent() : 0xFFC9CBDA);   // above the places, not between them
             List<String> w = Emotes.wheel();
             for (int i = 0; i < Emotes.WHEEL; i++) {
                 double a = Math.toRadians(i * 360.0 / Emotes.WHEEL - 90);
                 int sx2 = wcx + (int) Math.round(Math.cos(a) * (wr + 6)), sy2 = wcy + (int) Math.round(Math.sin(a) * wr);
                 Config.EmoteDef d = Emotes.byId(w.get(i));
                 boolean hv = Ui.hover(sx2 - 9, sy2 - 9, 18, 18), mine = d == sel;
-                Ui.rrect(sx2 - 9, sy2 - 9, 18, 18, 9, mine ? Ui.alpha(Ui.accent(), 200) : hv && choosing ? 0x48FFFFFF : 0x20FFFFFF);
+                Ui.rrect(sx2 - 9, sy2 - 9, 18, 18, 9, mine ? Ui.alpha(Ui.accent(), 200) : hv ? 0x48FFFFFF : 0x20FFFFFF);
+                if (hv) wheelHover = i;
+                if (i == pickSlot) XTitleScreen.round(Ui.g, sx2 - 9, sy2 - 9, 18, 18, 9, Ui.accent(), true);
                 if (choosing) XTitleScreen.round(Ui.g, sx2 - 9, sy2 - 9, 18, 18, 9, Ui.alpha(Ui.accent(), 160), true);
-                if (d != null) Ui.textC(String.valueOf(i + 1), sx2, sy2 - 4, mine ? 0xFFFFFFFF : 0xFFB8BACB);
-                if (hv && Ui.pressed && choosing) { Ui.pressed = false; Emotes.putOnWheel(sel, i); choosing = false; }
+                Ui.textC(d != null ? String.valueOf(i + 1) : "+", sx2, sy2 - 4, mine || hv ? 0xFFFFFFFF : d != null ? 0xFFB8BACB : 0x80FFFFFF);
+                if (hv && Ui.pressed) {
+                    Ui.pressed = false;
+                    if (choosing) { Emotes.putOnWheel(sel, i); choosing = false; }
+                    else if (wheelEdit) pickSlot = i;
+                    else if (d != null) { sel = d; selAt = System.currentTimeMillis(); if (pickHere) { pickHere = false; pickSlot = -1; } }   // a place with an emote: your skin plays it
+                    else if (pickHere && pickSlot == i) { pickHere = false; pickSlot = -1; }   // the same free place again: never mind
+                    else if (pickHere || pickSlot < 0) { pickHere = true; pickSlot = i; }      // a free place: now click an emote for it
+                    else pickSlot = i;
+                }
             }
         }
 
@@ -220,6 +233,7 @@ final class EmoteScreen extends Screen {
             if (hv && Ui.pressed) {
                 Ui.pressed = false;
                 if (wheelEdit) { Emotes.putOnWheel(d, pickSlot); pickSlot = (pickSlot + 1) % Emotes.WHEEL; sel = d; selAt = System.currentTimeMillis(); Ui.unclip(); return; }
+                if (pickHere) { Emotes.putOnWheel(d, pickSlot); pickHere = false; pickSlot = -1; sel = d; selAt = System.currentTimeMillis(); Ui.unclip(); return; }
                 if (pickSlot >= 0) { Emotes.putOnWheel(d, pickSlot); Ui.unclip(); V.setScreen(minecraft, new EmoteWheelScreen()); return; }
                 long now = System.currentTimeMillis();
                 if (on && now - lastClick < 350) { Ui.unclip(); playAndClose(d); return; }   // double click = play

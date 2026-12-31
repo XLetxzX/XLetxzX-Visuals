@@ -222,7 +222,7 @@ final class Ui {
     static void textC(String s, int cx, int y, int color) { text(s, cx - w(s) / 2, y, color); }
 
     static String fit(String s, int maxW) {
-        s = Tr.clean(s);   // before it is cut: never a piece of a path
+        s = Tr.t(s);   // translated (and without a path) before it is cut
         if (w(s) <= maxW) return s;
         while (s.length() > 1 && w(s + "...") > maxW) s = s.substring(0, s.length() - 1);
         return s + "...";
